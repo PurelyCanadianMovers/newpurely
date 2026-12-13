@@ -1,0 +1,33 @@
+.pcm-step46-trust {
+  padding:16px 20px;
+  background:#991b1b;
+  color:#fff;
+  text-align:center;
+  font-family:"Source Sans 3",Arial,sans-serif;
+  font-size:15px;
+  font-weight:700;
+}
+
+/* Match the approved Ottawa–Winnipeg hero treatment on this route pair only. */
+.pcm-static-route .pcm-hero {
+  background-image:
+    linear-gradient(90deg, rgba(17,24,39,.94), rgba(17,24,39,.78) 55%, rgba(17,24,39,.42)),
+    url("/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/hero-truck_dad4e475.png") !important;
+  background-position:center, center 56% !important;
+  background-size:cover, cover !important;
+}
+
+@media (max-width:800px) {
+  .pcm-static-route .pcm-hero {
+    background-image:
+      linear-gradient(180deg, rgba(17,24,39,.90), rgba(17,24,39,.82) 40%, rgba(17,24,39,.70) 68%, rgba(17,24,39,.35)),
+      url("/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/hero-truck_dad4e475.png") !important;
+    background-position:center, center !important;
+  }
+}
+
+@media (max-width:639px) {
+  .pcm-static-chat-button { bottom:84px; }
+  .pcm-static-chat-panel { bottom:156px; max-height:calc(100vh - 172px); }
+  .pcm-chat-nudge { display:none !important; }
+}

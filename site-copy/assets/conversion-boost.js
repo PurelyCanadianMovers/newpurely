@@ -5,6 +5,152 @@
   var GOOGLE_MAPS_ADDRESS_URL =
     "https://www.google.com/maps/search/?api=1&query=Unit%2016%2091%20Golden%20Dr%20Coquitlam%20BC%20V3K%206R2";
 
+  function installMobileNavChatMutualExclusion() {
+    document.addEventListener("click", function (event) {
+      if (!window.matchMedia || !window.matchMedia("(max-width: 1023px)").matches) return;
+      var target = event.target && event.target.closest ? event.target.closest("button") : null;
+      if (!target) return;
+
+      var chatOpening = /^(open chat assistant|open chat)$/i.test(target.getAttribute("aria-label") || "");
+      var navTrigger = target.matches('header button[aria-label="Open menu"]');
+
+      function chatButton() {
+        return document.querySelector('button[aria-label="Close chat"], button[aria-label="Close chat assistant"]');
+      }
+
+      function navIsOpen() {
+        var trigger = document.querySelector('header button[aria-label="Open menu"]');
+        return !!trigger && trigger.getAttribute("aria-expanded") === "true";
+      }
+
+      function closeNav() {
+        var staticClose = document.querySelector('.pcm-static-mobile.is-open button[aria-label="Close menu"]');
+        if (staticClose) {
+          staticClose.click();
+          return;
+        }
+        var trigger = document.querySelector('header button[aria-label="Open menu"]');
+        var dialog = document.querySelector('[role="dialog"]');
+        var dialogClose = dialog && dialog.querySelector("button");
+        if (trigger && trigger.getAttribute("aria-expanded") === "true" && dialogClose) dialogClose.click();
+      }
+
+      if (chatOpening && navIsOpen()) {
+        closeNav();
+      } else if (navTrigger && target.getAttribute("aria-expanded") !== "true") {
+        var openChat = chatButton();
+        if (openChat) openChat.click();
+      }
+    }, true);
+  }
+
+  installMobileNavChatMutualExclusion();
+
+  // One route-data source for both forms created by this runtime and forms
+  // already rendered by the SPA/static page. Every audited directional route
+  // and city hub is explicit so a missing mapping cannot masquerade as a real
+  // Toronto-to-Calgary move.
+  function directionalFormDefaults(from, to) {
+    return { from: from, to: to, fromPlaceholder: from, toPlaceholder: to };
+  }
+
+  function hubFormDefaults(from) {
+    return { from: from, to: "", fromPlaceholder: from, toPlaceholder: "City, Province" };
+  }
+
+  var ROUTE_FORM_DEFAULTS = {
+    "/bc-to-washington-movers/": directionalFormDefaults("British Columbia", "Washington State"),
+    "/calgary-to-edmonton-movers/": directionalFormDefaults("Calgary, AB", "Edmonton, AB"),
+    "/calgary-to-halifax-movers/": directionalFormDefaults("Calgary, AB", "Halifax, NS"),
+    "/calgary-to-montreal-movers/": directionalFormDefaults("Calgary, AB", "Montreal, QC"),
+    "/calgary-to-ottawa-movers/": directionalFormDefaults("Calgary, AB", "Ottawa, ON"),
+    "/calgary-to-toronto-movers/": directionalFormDefaults("Calgary, AB", "Toronto, ON"),
+    "/calgary-to-vancouver-movers/": directionalFormDefaults("Calgary, AB", "Vancouver, BC"),
+    "/calgary-to-winnipeg-movers/": directionalFormDefaults("Calgary, AB", "Winnipeg, MB"),
+    "/edmonton-to-calgary-movers/": directionalFormDefaults("Edmonton, AB", "Calgary, AB"),
+    "/edmonton-to-halifax-movers/": directionalFormDefaults("Edmonton, AB", "Halifax, NS"),
+    "/edmonton-to-montreal-movers/": directionalFormDefaults("Edmonton, AB", "Montreal, QC"),
+    "/edmonton-to-ottawa-movers/": directionalFormDefaults("Edmonton, AB", "Ottawa, ON"),
+    "/edmonton-to-toronto-movers/": directionalFormDefaults("Edmonton, AB", "Toronto, ON"),
+    "/edmonton-to-vancouver-movers/": directionalFormDefaults("Edmonton, AB", "Vancouver, BC"),
+    "/edmonton-to-winnipeg-movers/": directionalFormDefaults("Edmonton, AB", "Winnipeg, MB"),
+    "/halifax-to-calgary-movers/": directionalFormDefaults("Halifax, NS", "Calgary, AB"),
+    "/halifax-to-edmonton-movers/": directionalFormDefaults("Halifax, NS", "Edmonton, AB"),
+    "/halifax-to-toronto-movers/": directionalFormDefaults("Halifax, NS", "Toronto, ON"),
+    "/halifax-to-vancouver-movers/": directionalFormDefaults("Halifax, NS", "Vancouver, BC"),
+    "/montreal-to-calgary-movers/": directionalFormDefaults("Montreal, QC", "Calgary, AB"),
+    "/montreal-to-edmonton-movers/": directionalFormDefaults("Montreal, QC", "Edmonton, AB"),
+    "/montreal-to-toronto-movers/": directionalFormDefaults("Montreal, QC", "Toronto, ON"),
+    "/montreal-to-vancouver-movers/": directionalFormDefaults("Montreal, QC", "Vancouver, BC"),
+    "/montreal-to-victoria-movers/": directionalFormDefaults("Montreal, QC", "Victoria, BC"),
+    "/montreal-to-winnipeg-movers/": directionalFormDefaults("Montreal, QC", "Winnipeg, MB"),
+    "/ottawa-to-calgary-movers/": directionalFormDefaults("Ottawa, ON", "Calgary, AB"),
+    "/ottawa-to-edmonton-movers/": directionalFormDefaults("Ottawa, ON", "Edmonton, AB"),
+    "/ottawa-to-toronto-movers/": directionalFormDefaults("Ottawa, ON", "Toronto, ON"),
+    "/ottawa-to-vancouver-movers/": directionalFormDefaults("Ottawa, ON", "Vancouver, BC"),
+    "/ottawa-to-victoria-movers/": directionalFormDefaults("Ottawa, ON", "Victoria, BC"),
+    "/ottawa-to-winnipeg-movers/": directionalFormDefaults("Ottawa, ON", "Winnipeg, MB"),
+    "/seattle-to-vancouver-movers/": directionalFormDefaults("Seattle, WA", "Vancouver, BC"),
+    "/toronto-to-calgary-movers/": directionalFormDefaults("Toronto, ON", "Calgary, AB"),
+    "/toronto-to-edmonton-movers/": directionalFormDefaults("Toronto, ON", "Edmonton, AB"),
+    "/toronto-to-halifax-movers/": directionalFormDefaults("Toronto, ON", "Halifax, NS"),
+    "/toronto-to-montreal-movers/": directionalFormDefaults("Toronto, ON", "Montreal, QC"),
+    "/toronto-to-ottawa-movers/": directionalFormDefaults("Toronto, ON", "Ottawa, ON"),
+    "/toronto-to-vancouver-movers/": directionalFormDefaults("Toronto, ON", "Vancouver, BC"),
+    "/toronto-to-victoria-movers/": directionalFormDefaults("Toronto, ON", "Victoria, BC"),
+    "/toronto-to-winnipeg-movers/": directionalFormDefaults("Toronto, ON", "Winnipeg, MB"),
+    "/vancouver-to-bellevue-movers/": directionalFormDefaults("Vancouver, BC", "Bellevue, WA"),
+    "/vancouver-to-calgary-movers/": directionalFormDefaults("Vancouver, BC", "Calgary, AB"),
+    "/vancouver-to-edmonton-movers/": directionalFormDefaults("Vancouver, BC", "Edmonton, AB"),
+    "/vancouver-to-halifax-movers/": directionalFormDefaults("Vancouver, BC", "Halifax, NS"),
+    "/vancouver-to-montreal-movers/": directionalFormDefaults("Vancouver, BC", "Montreal, QC"),
+    "/vancouver-to-ottawa-movers/": directionalFormDefaults("Vancouver, BC", "Ottawa, ON"),
+    "/vancouver-to-seattle-movers/": directionalFormDefaults("Vancouver, BC", "Seattle, WA"),
+    "/vancouver-to-toronto-movers/": directionalFormDefaults("Vancouver, BC", "Toronto, ON"),
+    "/vancouver-to-winnipeg-movers/": directionalFormDefaults("Vancouver, BC", "Winnipeg, MB"),
+    "/victoria-to-montreal-movers/": directionalFormDefaults("Victoria, BC", "Montreal, QC"),
+    "/victoria-to-ottawa-movers/": directionalFormDefaults("Victoria, BC", "Ottawa, ON"),
+    "/victoria-to-toronto-movers/": directionalFormDefaults("Victoria, BC", "Toronto, ON"),
+    "/winnipeg-to-calgary-movers/": directionalFormDefaults("Winnipeg, MB", "Calgary, AB"),
+    "/winnipeg-to-edmonton-movers/": directionalFormDefaults("Winnipeg, MB", "Edmonton, AB"),
+    "/winnipeg-to-montreal-movers/": directionalFormDefaults("Winnipeg, MB", "Montreal, QC"),
+    "/winnipeg-to-ottawa-movers/": directionalFormDefaults("Winnipeg, MB", "Ottawa, ON"),
+    "/winnipeg-to-toronto-movers/": directionalFormDefaults("Winnipeg, MB", "Toronto, ON"),
+    "/winnipeg-to-vancouver-movers/": directionalFormDefaults("Winnipeg, MB", "Vancouver, BC"),
+
+    "/calgary-long-distance-movers/": hubFormDefaults("Calgary, AB"),
+    "/edmonton-long-distance-movers/": hubFormDefaults("Edmonton, AB"),
+    "/halifax-long-distance-movers/": hubFormDefaults("Halifax, NS"),
+    "/long-distance-movers-edmonton/": hubFormDefaults("Edmonton, AB"),
+    "/long-distance-movers-halifax/": hubFormDefaults("Halifax, NS"),
+    "/long-distance-movers-montreal/": hubFormDefaults("Montreal, QC"),
+    "/long-distance-movers-ottawa/": hubFormDefaults("Ottawa, ON"),
+    "/long-distance-movers-toronto/": hubFormDefaults("Toronto, ON"),
+    "/long-distance-movers-victoria/": hubFormDefaults("Victoria, BC"),
+    "/montreal-long-distance-movers/": hubFormDefaults("Montreal, QC"),
+    "/ottawa-long-distance-movers/": hubFormDefaults("Ottawa, ON"),
+    "/toronto-long-distance-movers/": hubFormDefaults("Toronto, ON"),
+    "/vancouver-long-distance-movers/": hubFormDefaults("Vancouver, BC"),
+    "/victoria-long-distance-movers/": hubFormDefaults("Victoria, BC"),
+    "/winnipeg-long-distance-movers/": hubFormDefaults("Winnipeg, MB"),
+
+    "/corporate-moves-employee-relocation-in-coquitlam-bc/": { from: "", to: "", fromPlaceholder: "", toPlaceholder: "" },
+    "/port-moody/": { from: "Port Moody, BC", to: "", fromPlaceholder: "Port Moody, BC", toPlaceholder: "City or province" },
+  };
+
+  var HOMEPAGE_FORM_DEFAULTS = directionalFormDefaults("Toronto, ON", "Calgary, AB");
+  var NEUTRAL_FORM_DEFAULTS = {
+    from: "",
+    to: "",
+    fromPlaceholder: "City, Province",
+    toPlaceholder: "City, Province",
+  };
+
+  function getRouteFormDefaults(path) {
+    if (path === "/") return HOMEPAGE_FORM_DEFAULTS;
+    return ROUTE_FORM_DEFAULTS[path] || NEUTRAL_FORM_DEFAULTS;
+  }
+
   // Track only a confirmed successful final estimate request. The short estimate
   // form stores intent and navigates to /contact/; it does not call this endpoint.
   function installEstimateConversionTracking() {
@@ -207,9 +353,9 @@
       body: "Support employee moves, office relocation, packing, storage, long-distance coordination, and clear accountability from one team.",
     },
     "/surrey/": {
-      eyebrow: "Surrey long-distance movers",
-      title: "Plan a long-distance move from Surrey, BC.",
-      body: "Get help with Surrey long-distance routes, packing, storage, valuation coverage, route timing, and a written estimate from a direct mover.",
+      eyebrow: "Surrey movers",
+      title: "Plan your Surrey move with local and long-distance support.",
+      body: "Get help with local Surrey moves, long-distance routes, packing, storage, access planning, and a written estimate from our Coquitlam-based team.",
     },
     "/local-movers-burnaby-bc/": {
       eyebrow: "Burnaby local movers",
@@ -281,7 +427,6 @@
     "/cross-country-movers/": "Cross-Country Movers Canada | Coast-to-Coast Moving",
     "/cross-country-moving-guide/": "Cross-Country Moving Guide | Canada Moving Tips",
     "/distance/": "Long-Distance Moving Services Canada | Free Estimates",
-    "/great-canadian-vanlines-agent/": "Great Canadian Van Lines Agent | Coquitlam Movers",
     "/how-to-choose-a-mover/": "How to Choose a Mover in Canada | Moving Guide",
     "/local-movers-in-coquitlam-bc/": "Local Movers Coquitlam BC | Direct Moving Company",
     "/coquitlam/": "Coquitlam Movers | Local & Long-Distance Moving Since 1991",
@@ -294,7 +439,7 @@
     "/calgary-to-toronto-movers/": "Calgary to Toronto Movers | Purely Canadian Movers",
     "/calgary-to-vancouver-movers/": "Calgary to Vancouver Movers | Alberta to BC Moving",
     "/calgary-to-halifax-movers/": "Calgary to Halifax Movers | Cross-Canada Moving",
-    "/calgary-to-winnipeg-movers/": "Calgary to Winnipeg Moving Cost | Movers, Distance & Transit Time",
+    "/calgary-to-winnipeg-movers/": "Calgary to Winnipeg Movers | Cost, Transit Time & Estimate",
     "/edmonton-long-distance-movers/": "Edmonton Long-Distance Movers | Cross-Canada Moving",
     "/edmonton-to-toronto-movers/": "Edmonton to Toronto Moving Cost | Movers, Prices & Transit Time",
     "/edmonton-to-vancouver-movers/": "Edmonton to Vancouver Movers | Alberta to BC Moving",
@@ -308,7 +453,7 @@
     "/montreal-to-edmonton-movers/": "Montreal to Edmonton Moving Cost | Movers, Prices & Transit Time",
     "/montreal-to-toronto-movers/": "Montreal to Toronto Movers | Long-Distance Moving",
     "/montreal-to-vancouver-movers/": "Montreal to Vancouver Moving Cost | Movers, Prices & Transit Time",
-    "/montreal-to-victoria-movers/": "Montreal to Victoria Movers | Long-Distance Moving",
+    "/montreal-to-victoria-movers/": "Montreal to Victoria & Nanaimo Movers | Purely Canadian Movers",
     "/winnipeg-to-montreal-movers/": "Winnipeg to Montreal Movers | Cost, Transit Time & Estimate",
     "/montreal-to-winnipeg-movers/": "Montreal to Winnipeg Movers | Cost, Transit Time & Estimate",
     "/victoria-to-montreal-movers/": "Victoria to Montreal Movers | Long-Distance Moving",
@@ -317,7 +462,6 @@
     "/movers-edmonton-to-toronto/": "Edmonton to Toronto Moving Cost | Movers, Prices & Transit Time",
     "/movers-vancouver-to-halifax/": "Vancouver to Halifax Movers | Coast-to-Coast Moving",
     "/office-movers-burnaby-bc/": "Office Movers Burnaby BC | Commercial Moving",
-    "/office-movers-coquitlam-bc/": "Office Movers Coquitlam BC | Commercial Moving",
     "/office-movers-in-vancouver-bc/": "Office Movers Vancouver BC | Corporate Moving",
     "/office-movers-langley-bc/": "Office Movers Langley BC | Commercial Moving",
     "/office-movers-richmond-bc/": "Office Movers Richmond BC | Commercial Moving",
@@ -331,7 +475,7 @@
     "/ottawa-to-toronto-movers/": "Ottawa to Toronto Movers | Cost, Transit Time & Estimate",
     "/toronto-to-ottawa-movers/": "Toronto to Ottawa Movers | Cost, Transit Time & Estimate",
     "/ottawa-to-vancouver-movers/": "Ottawa to Vancouver Moving Cost | Movers, Prices & Transit Time",
-    "/ottawa-to-victoria-movers/": "Ottawa to Victoria Movers | Long-Distance Moving",
+    "/ottawa-to-victoria-movers/": "Ottawa to Victoria & Nanaimo Movers | Purely Canadian Movers",
     "/our-network/": "Moving Network Across Canada | Purely Canadian Movers",
     "/overseas/": "Overseas Moving Services | International Movers Vancouver",
     "/packing-service-in-coquitlam-bc/": "Packing Services Coquitlam BC | Moving & Unpacking",
@@ -345,7 +489,7 @@
     "/pitt-meadows/": "Pitt Meadows Movers | Local & Long-Distance Moving",
     "/port-moody/": "Movers in Port Moody, BC | Local & Long-Distance Moving | Purely Canadian Movers",
     "/richmond/": "Richmond Movers | Local & Long-Distance Moving",
-    "/surrey/": "Long-Distance Movers in Surrey BC | Moving Quotes",
+    "/surrey/": "Movers in Surrey, BC | Local & Long-Distance Moving",
     "/testimonials/": "Customer Reviews | Purely Canadian Movers",
     "/toronto-long-distance-movers/": "Toronto Long-Distance Movers",
     "/toronto-to-calgary-movers/": "Toronto to Calgary Moving Cost | Movers, Prices & Transit Time",
@@ -358,10 +502,9 @@
     "/vancouver-to-calgary-movers/": "Vancouver to Calgary Movers | Costs, Transit & Quotes",
     "/vancouver-to-toronto-movers/": "Vancouver to Toronto Movers | Cross-Canada Moving",
     "/victoria-long-distance-movers/": "Victoria Long-Distance Movers | Cross-Canada Moving",
-    "/victoria-to-vancouver-movers/": "Victoria to Vancouver Movers | Island to Mainland Moving",
     "/west-vancouver/": "West Vancouver Movers | Local, Condo & House Moves",
     "/white-rock/": "White Rock Movers | Local Moving Company in White Rock BC",
-    "/winnipeg-to-calgary-movers/": "Winnipeg to Calgary Moving Cost | Movers, Distance & Transit Time",
+    "/winnipeg-to-calgary-movers/": "Winnipeg to Calgary Movers | Cost, Transit Time & Estimate",
     "/x-country/": "Cross-Country Moving Cost Guide | Canada Routes",
   };
 
@@ -369,9 +512,9 @@
     "/canada-usa/":
       "Canada-USA movers for cross-border relocation, packing, valuation coverage, route planning, and written estimates. Since 1991, BBB Accredited, no moving brokers.",
     "/calgary-to-winnipeg-movers/":
-      "Calgary to Winnipeg moving cost guide with estimated prices by home size, 1,320 km route distance, 3-11 day transit planning, packing, storage, and written quotes.",
+      "Plan a Calgary to Winnipeg long-distance move with estimated costs by home size, 1,320 km route planning, 3–11 days transit guidance, packing, storage, and written quotes.",
     "/calgary-to-ottawa-movers/":
-      "Plan a Calgary to Ottawa long-distance move with route-specific pricing from $2,500+, approximately 3,500 km, 7–19 days transit guidance, packing, storage, and written estimates.",
+      "Plan a Calgary to Ottawa long-distance move with route-specific pricing from $2,450+, approximately 3,500 km, 7–19 days transit guidance, packing, storage, and written estimates.",
     "/corporate-moves-employee-relocation-in-coquitlam-bc/":
       "Corporate movers in Coquitlam for employee relocation, office moves, packing, storage, and long-distance support. Since 1991, BBB Accredited, no subcontractors.",
     "/coquitlam/":
@@ -411,7 +554,7 @@
     "/storage/":
       "Moving storage in Coquitlam and Metro Vancouver with packing, pickup, delivery, valuation options, and direct accountability. Since 1991, BBB Accredited.",
     "/surrey/":
-      "Long-distance movers in Surrey, BC for cross-Canada moves, packing, storage, valuation coverage, written estimates, and no broker-style handoffs.",
+      "Movers in Surrey, BC for local and long-distance moves. Family-owned since 1991, based in Coquitlam, with packing, storage, and written estimates available.",
     "/testimonials/":
       "Read Purely Canadian Movers trust signals, service areas, and review guidance before booking a Metro Vancouver or long-distance move. Since 1991, BBB Accredited.",
     "/toronto-to-calgary-movers/":
@@ -427,15 +570,15 @@
     "/ottawa-to-vancouver-movers/":
       "Ottawa to Vancouver moving cost guide with estimated prices by home size, transit time, quote factors, packing, storage, valuation options, and direct movers.",
     "/ottawa-to-calgary-movers/":
-      "Plan an Ottawa to Calgary long-distance move with route-specific pricing from $2,500+, approximately 3,500 km, 7–19 days transit guidance, packing, storage, and written estimates.",
+      "Plan an Ottawa to Calgary long-distance move with route-specific pricing from $2,450+, approximately 3,500 km, 7–19 days transit guidance, packing, storage, and written estimates.",
     "/ottawa-to-toronto-movers/":
-      "Plan an Ottawa to Toronto move with route-specific pricing from $800+, approximately 450 km, 2–5 days transit guidance, packing, storage, and written estimates.",
+      "Plan an Ottawa to Toronto move with route-specific pricing from $1,900+, approximately 450 km, 2–5 days transit guidance, packing, storage, and written estimates.",
     "/toronto-to-ottawa-movers/":
-      "Plan a Toronto to Ottawa move with route-specific pricing from $800+, approximately 450 km, 2–5 days transit guidance, packing, storage, and written estimates.",
+      "Plan a Toronto to Ottawa move with route-specific pricing from $1,900+, approximately 450 km, 2–5 days transit guidance, packing, storage, and written estimates.",
     "/white-rock/":
       "White Rock movers for condos, houses, seniors moves, packing, storage, and long-distance moves. Family-owned since 1991, BBB Accredited, no subcontractors.",
     "/winnipeg-to-calgary-movers/":
-      "Winnipeg to Calgary moving cost guide with estimated prices by home size, 1,320 km route distance, 3-11 day transit planning, packing, storage, and written quotes.",
+      "Plan a Winnipeg to Calgary long-distance move with estimated costs by home size, 1,320 km route planning, 3–11 days transit guidance, packing, storage, and written quotes.",
     "/x-country/":
       "Cross-country moving cost guide for Canada routes with packing, storage, valuation coverage, and written estimate planning. Since 1991, BBB Accredited.",
   };
@@ -444,10 +587,18 @@
     ["Vancouver to Toronto", "$2,500+", "$4,700-$6,500+", "$10,000-$15,000+", "9-22 days"],
     ["Toronto to Vancouver", "$2,500+", "$4,700-$6,500+", "$10,000-$15,000+", "9-22 days"],
     ["Vancouver to Calgary", "$1,100+", "$1,500-$2,000+", "$2,800+", "2-5 days"],
-      ["Winnipeg to Calgary", "$2,300", "$3,200-$5,100", "$8,200-$12,000", "3-11 days"],
-      ["Calgary to Winnipeg", "$2,300", "$3,200-$5,100", "$8,200-$12,000", "3-11 days"],
+      ["Winnipeg to Calgary", "$2,300", "$3,200-$5,100", "$8,200-$12,000", "3–11 days"],
+      ["Calgary to Winnipeg", "$2,300", "$3,200-$5,100", "$8,200-$12,000", "3–11 days"],
+      ["Winnipeg to Edmonton", "$2,300+", "$3,200-$5,100+", "$8,200-$12,000+", "3–11 days"],
+      ["Edmonton to Winnipeg", "$2,300+", "$3,200-$5,100+", "$8,200-$12,000+", "3–11 days"],
       ["Winnipeg to Montreal", "$2,400+", "$3,400-$5,500+", "$9,000-$13,000+", "5–13 days"],
       ["Montreal to Winnipeg", "$2,400+", "$3,400-$5,500+", "$9,000-$13,000+", "5–13 days"],
+      ["Winnipeg to Ottawa", "$2,400+", "$3,400-$5,500+", "$9,000-$13,000+", "4–12 days"],
+      ["Ottawa to Winnipeg", "$2,400+", "$3,400-$5,500+", "$9,000-$13,000+", "4–12 days"],
+      ["Winnipeg to Toronto", "$2,400+", "$3,400-$5,500+", "$9,000-$13,000+", "4–12 days"],
+      ["Toronto to Winnipeg", "$2,400+", "$3,400-$5,500+", "$9,000-$13,000+", "4–12 days"],
+      ["Winnipeg to Vancouver", "$2,400+", "$3,400-$5,500+", "$8,900-$13,000+", "5–13 days"],
+      ["Vancouver to Winnipeg", "$2,400+", "$3,400-$5,500+", "$8,900-$13,000+", "5–13 days"],
     ["Toronto to Calgary", "$2,500+", "$4,500-$7,000+", "$10,000+", "7-14 days"],
     ["Montreal to Edmonton", "$2,800+", "$5,000-$6,800+", "$10,000-$15,000+", "8-18 days"],
     ["Montreal to Vancouver", "$2,500+", "$4,700-$6,400+", "$10,000-$15,000+", "10-22 days"],
@@ -530,65 +681,65 @@
       aria: "Ottawa to Toronto moving cost estimates",
       eyebrow: "OTTAWA TO TORONTO MOVING COST",
       title: "How much does it cost to move from Ottawa to Toronto?",
-      intro: "This Ottawa to Toronto route is approximately <strong>450 km</strong>. Planning figures start at <strong>$800+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
+      intro: "This Ottawa to Toronto route is approximately <strong>450 km</strong>. Planning figures start at <strong>$1,900+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
       note: "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Prices are planning estimates in CAD, not guaranteed quotes. An Ottawa to Toronto written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, protection choices, and service dates.",
       links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Ottawa movers", "/long-distance-movers-ottawa/"], ["Toronto movers", "/toronto-long-distance-movers/"], ["Get a written estimate", "/contact/"]],
-      rows: [["Studio", "$800+", "Best for a studio or small shipment", "2–5 days"], ["1 Bedroom", "$1,100+", "Depends on inventory, access, and requested services", "2–5 days"], ["2 Bedroom", "$1,500+", "Common planning range for an apartment or condo move", "2–5 days"], ["3 Bedroom", "$2,000+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ Bedroom", "$2,800+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
+      rows: [["Studio", "$1,900+", "Best for a studio or small shipment", "2–5 days"], ["1 Bedroom", "$2,500+", "Depends on inventory, access, and requested services", "2–5 days"], ["2 Bedroom", "$4,000+", "Common planning range for an apartment or condo move", "2–5 days"], ["3 Bedroom", "$6,300+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ Bedroom", "$9,300+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
     },
     "/toronto-to-ottawa-movers/": {
       aria: "Toronto to Ottawa moving cost estimates",
       eyebrow: "TORONTO TO OTTAWA MOVING COST",
       title: "How much does it cost to move from Toronto to Ottawa?",
-      intro: "This Toronto to Ottawa route is approximately <strong>450 km</strong>. Planning figures start at <strong>$800+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
+      intro: "This Toronto to Ottawa route is approximately <strong>450 km</strong>. Planning figures start at <strong>$1,900+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
       note: "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Prices are planning estimates in CAD, not guaranteed quotes. A Toronto to Ottawa written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, protection choices, and service dates.",
       links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Toronto movers", "/toronto-long-distance-movers/"], ["Ottawa movers", "/long-distance-movers-ottawa/"], ["Get a written estimate", "/contact/"]],
-      rows: [["Studio", "$800+", "Best for a studio or small shipment", "2–5 days"], ["1 Bedroom", "$1,100+", "Depends on inventory, access, and requested services", "2–5 days"], ["2 Bedroom", "$1,500+", "Common planning range for an apartment or condo move", "2–5 days"], ["3 Bedroom", "$2,000+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ Bedroom", "$2,800+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
+      rows: [["Studio", "$1,900+", "Best for a studio or small shipment", "2–5 days"], ["1 Bedroom", "$2,500+", "Depends on inventory, access, and requested services", "2–5 days"], ["2 Bedroom", "$4,000+", "Common planning range for an apartment or condo move", "2–5 days"], ["3 Bedroom", "$6,300+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ Bedroom", "$9,300+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
     },
     "/toronto-to-montreal-movers/": {
     aria: "Toronto to Montreal moving cost estimates",
     eyebrow: "TORONTO TO MONTREAL MOVING COST",
     title: "How much does it cost to move from Toronto to Montreal?",
-    intro: "This Toronto to Montreal route is approximately <strong>540 km</strong>. Planning figures start at <strong>$2,300+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
+    intro: "This Toronto to Montreal route is approximately <strong>540 km</strong>. Planning figures start at <strong>$2,000+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
     note: "Prices are planning estimates in CAD, not guaranteed final long-distance pricing. Estimated moving costs include route planning and Declared Value Protection options; a written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, protection choices, and service dates.",
     links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Toronto movers", "/toronto-long-distance-movers/"], ["Montreal movers", "/long-distance-movers-montreal/"], ["Get a written estimate", "/contact/"]],
-    rows: [["Studio", "$2,300+", "Best for a studio or small shipment", "2–5 days"], ["1-bedroom", "$3,900+", "Depends on inventory, access, and requested services", "2–5 days"], ["2-bedroom", "$5,200+", "Common planning figure for an apartment or condo move", "2–5 days"], ["3-bedroom", "$8,300+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ bedroom", "$12,000+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
+    rows: [["Studio", "$2,000+", "Best for a studio or small shipment", "2–5 days"], ["1-bedroom", "$2,700+", "Depends on inventory, access, and requested services", "2–5 days"], ["2-bedroom", "$4,300+", "Common planning figure for an apartment or condo move", "2–5 days"], ["3-bedroom", "$6,800+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ bedroom", "$10,000+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
   },
   "/montreal-to-toronto-movers/": {
     aria: "Montreal to Toronto moving cost estimates",
     eyebrow: "MONTREAL TO TORONTO MOVING COST",
     title: "How much does it cost to move from Montreal to Toronto?",
-    intro: "This Montreal to Toronto route is approximately <strong>540 km</strong>. Planning figures start at <strong>$2,300+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
+    intro: "This Montreal to Toronto route is approximately <strong>540 km</strong>. Planning figures start at <strong>$2,000+</strong> for a studio and vary by home size, inventory, access, packing, storage, timing, and requested services. Typical transit is <strong>2–5 days</strong>.",
     note: "Prices are planning estimates in CAD, not guaranteed final long-distance pricing. Estimated moving costs include route planning and Declared Value Protection options; a written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, protection choices, and service dates.",
     links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Montreal movers", "/long-distance-movers-montreal/"], ["Toronto movers", "/toronto-long-distance-movers/"], ["Get a written estimate", "/contact/"]],
-    rows: [["Studio", "$2,300+", "Best for a studio or small shipment", "2–5 days"], ["1-bedroom", "$3,900+", "Depends on inventory, access, and requested services", "2–5 days"], ["2-bedroom", "$5,200+", "Common planning figure for an apartment or condo move", "2–5 days"], ["3-bedroom", "$8,300+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ bedroom", "$12,000+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
+    rows: [["Studio", "$2,000+", "Best for a studio or small shipment", "2–5 days"], ["1-bedroom", "$2,700+", "Depends on inventory, access, and requested services", "2–5 days"], ["2-bedroom", "$4,300+", "Common planning figure for an apartment or condo move", "2–5 days"], ["3-bedroom", "$6,800+", "Larger household shipment with more labour and space", "2–5 days"], ["4+ bedroom", "$10,000+", "Final estimate depends on inventory, access, and services", "2–5 days"]],
   },
 
     "/ottawa-to-victoria-movers/": {
       aria: "Ottawa to Victoria moving cost estimates",
       eyebrow: "OTTAWA TO VICTORIA MOVING COST",
       title: "How much does it cost to move from Ottawa to Victoria?",
-      intro: "An Ottawa to Victoria move typically ranges from about <strong>$3,000+</strong> for a small shipment to <strong>$16,000+</strong> for a larger home. Many 1–2 bedroom moves are estimated around <strong>$5,300–$7,000+</strong>, depending on shipment weight or volume, access, packing, storage, ferry logistics, season, and requested services.",
+      intro: "An Ottawa to Victoria move typically ranges from about <strong>$2,800+</strong> for a small shipment to <strong>$15,300+</strong> for a larger home. Many 1–2 bedroom moves are estimated around <strong>$4,000–$6,400+</strong>, depending on shipment weight or volume, access, packing, storage, ferry logistics, season, and requested services.",
       note: "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Then: Prices are planning estimates in CAD, not guaranteed long-distance quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, ferry logistics, packing needs, storage timing, protection choices, and service dates.",
       links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Ottawa long-distance movers", "/long-distance-movers-ottawa/"], ["Victoria long-distance movers", "/victoria-long-distance-movers/"], ["Get a written estimate", "/contact/"]],
-      rows: [["Studio / small shipment", "$3,000+", "Best for limited furniture or a partial shipment", "10–22 days"], ["1-bedroom", "$5,300+", "Depends on inventory weight or volume, access, and packing", "10–22 days"], ["2-bedroom", "$7,000+", "Common planning range for an apartment or condo move", "10–22 days"], ["3-bedroom", "$11,000+", "Larger household shipment with more labour and space", "10–22 days"], ["4+ bedroom", "$16,000+", "Final estimate depends on inventory, access, and services", "10–22 days"]],
+      rows: [["Studio / small shipment", "$2,800+", "Best for limited furniture or a partial shipment", "10–22 days"], ["1-bedroom", "$4,000+", "Depends on inventory weight or volume, access, and packing", "10–22 days"], ["2-bedroom", "$6,400+", "Common planning range for an apartment or condo move", "10–22 days"], ["3-bedroom", "$10,200+", "Larger household shipment with more labour and space", "10–22 days"], ["4+ bedroom", "$15,300+", "Final estimate depends on inventory, access, and services", "10–22 days"]],
     },
     "/vancouver-to-edmonton-movers/": {
       aria: "Vancouver to Edmonton moving cost estimates",
       eyebrow: "Vancouver to Edmonton moving cost",
       title: "How much does it cost to move from Vancouver to Edmonton?",
-      intro: "A Vancouver to Edmonton move typically ranges from about <strong>$2,200+</strong> for a small shipment to <strong>$7,000+</strong> for a larger home. Many 1–2 bedroom moves are estimated around <strong>$2,800–$3,800+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+      intro: "A Vancouver to Edmonton move typically ranges from about <strong>$2,200+</strong> for a small shipment to <strong>$11,800+</strong> for a larger home. Many 1–2 bedroom moves are estimated around <strong>$3,100–$5,000+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note: "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Prices are planning ranges in CAD, not guaranteed quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, and service dates.",
       links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Vancouver movers", "/vancouver-long-distance-movers/"], ["Edmonton movers", "/edmonton-long-distance-movers/"], ["Get a written estimate", "/contact/"]],
-      rows: [["Studio or small shipment", "$2,200+", "Best for limited furniture or a partial shipment", "4–13 days"], ["1-bedroom", "$2,800+", "Depends on inventory weight or volume, access, and packing", "4–13 days"], ["2-bedroom", "$3,800+", "Common planning range for apartment or condo moves", "4–13 days"], ["3-bedroom", "$5,200+", "Larger household shipment with more labour and space", "4–13 days"], ["4+ bedroom", "$7,000+", "Final quote depends heavily on inventory and services", "4–13 days"]],
+      rows: [["Studio or small shipment", "$2,200+", "Best for limited furniture or a partial shipment", "4–13 days"], ["1-bedroom", "$3,100+", "Depends on inventory weight or volume, access, and packing", "4–13 days"], ["2-bedroom", "$5,000+", "Common planning range for apartment or condo moves", "4–13 days"], ["3-bedroom", "$7,900+", "Larger household shipment with more labour and space", "4–13 days"], ["4+ bedroom", "$11,800+", "Final quote depends heavily on inventory and services", "4–13 days"]],
     },
     "/edmonton-to-vancouver-movers/": {
       aria: "Edmonton to Vancouver moving cost estimates",
       eyebrow: "Edmonton to Vancouver moving cost",
       title: "How much does it cost to move from Edmonton to Vancouver?",
-      intro: "An Edmonton to Vancouver move typically ranges from about <strong>$2,200+</strong> for a small shipment to <strong>$7,000+</strong> for a larger home. Many 1–2 bedroom moves are estimated around <strong>$2,800–$3,800+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+      intro: "An Edmonton to Vancouver move typically ranges from about <strong>$2,200+</strong> for a small shipment to <strong>$11,800+</strong> for a larger home. Many 1–2 bedroom moves are estimated around <strong>$3,100–$5,000+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note: "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Prices are planning ranges in CAD, not guaranteed quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, and service dates.",
       links: [["Full cost guide", "/long-distance-moving-cost-canada/"], ["Edmonton movers", "/edmonton-long-distance-movers/"], ["Vancouver movers", "/vancouver-long-distance-movers/"], ["Get a written estimate", "/contact/"]],
-      rows: [["Studio or small shipment", "$2,200+", "Best for limited furniture or a partial shipment", "4–13 days"], ["1-bedroom", "$2,800+", "Depends on inventory weight or volume, access, and packing", "4–13 days"], ["2-bedroom", "$3,800+", "Common planning range for apartment or condo moves", "4–13 days"], ["3-bedroom", "$5,200+", "Larger household shipment with more labour and space", "4–13 days"], ["4+ bedroom", "$7,000+", "Final quote depends heavily on inventory and services", "4–13 days"]],
+      rows: [["Studio or small shipment", "$2,200+", "Best for limited furniture or a partial shipment", "4–13 days"], ["1-bedroom", "$3,100+", "Depends on inventory weight or volume, access, and packing", "4–13 days"], ["2-bedroom", "$5,000+", "Common planning range for apartment or condo moves", "4–13 days"], ["3-bedroom", "$7,900+", "Larger household shipment with more labour and space", "4–13 days"], ["4+ bedroom", "$11,800+", "Final quote depends heavily on inventory and services", "4–13 days"]],
     },
     "/movers-edmonton-to-toronto/": {
       aria: "Edmonton to Toronto moving cost estimates",
@@ -619,7 +770,7 @@
       h1: "Edmonton to Toronto Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Edmonton to Toronto?",
       intro:
-        "An Edmonton to Toronto move typically ranges from about <strong>$2,500</strong> for a small shipment to <strong>$10,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$4,500-$7,000</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "An Edmonton to Toronto move typically ranges from about <strong>$2,450</strong> for a small shipment to <strong>$9,600+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$3,800-$6,400</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. Edmonton to Toronto pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates.",
       links: [
@@ -629,11 +780,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio or small shipment", "$2,500+", "Best for limited furniture or a partial shipment", "7-16 days"],
-        ["1-bedroom", "$4,500-$5,500+", "Depends on inventory weight or volume, access, and packing", "7-16 days"],
-        ["2-bedroom", "$6,000-$7,000+", "Common planning range for apartment or condo moves", "7-16 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "7-16 days"],
-        ["4+ bedroom", "$12,000-$15,000+", "Final quote depends heavily on inventory and services", "7-16 days"],
+        ["Studio or small shipment", "$2,450+", "Best for limited furniture or a partial shipment", "7-16 days"],
+        ["1-bedroom", "$3,800+", "Depends on inventory weight or volume, access, and packing", "7-16 days"],
+        ["2-bedroom", "$6,400+", "Common planning range for apartment or condo moves", "7-16 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "7-16 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "7-16 days"],
       ],
     },
     "/calgary-to-toronto-movers/": {
@@ -642,7 +793,7 @@
       h1: "Calgary to Toronto Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Calgary to Toronto?",
       intro:
-        "A Calgary to Toronto move typically ranges from about <strong>$2,500+</strong> for a small shipment to <strong>$15,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$3,800-$6,400+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Calgary to Toronto move typically ranges from about <strong>$2,450+</strong> for a small shipment to <strong>$14,300+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$3,800-$6,400+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, and service dates.",
       links: [
@@ -652,11 +803,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio or small shipment", "$2,500+", "Best for limited furniture or a partial shipment", "7–19 days"],
+        ["Studio or small shipment", "$2,450+", "Best for limited furniture or a partial shipment", "7–19 days"],
         ["1-bedroom", "$3,800+", "Depends on inventory weight or volume, access, and packing", "7–19 days"],
         ["2-bedroom", "$6,400+", "Common planning range for apartment or condo moves", "7–19 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "7–19 days"],
-        ["4+ bedroom", "$15,000+", "Final quote depends heavily on inventory and services", "7–19 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "7–19 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "7–19 days"],
       ],
     },
     "/victoria-to-montreal-movers/": {
@@ -665,7 +816,7 @@
       h1: "Victoria to Montreal Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Victoria to Montreal?",
       intro:
-        "A Victoria to Montreal move typically ranges from about <strong>$3,000+</strong> for a small shipment to <strong>$16,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$5,300-$7,000+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Victoria to Montreal move typically ranges from about <strong>$2,800+</strong> for a small shipment to <strong>$15,300+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$4,000-$6,400+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, and service dates.",
       links: [
@@ -675,11 +826,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio / Bachelor", "$3,000+", "Best for a small shipment or limited furniture", "10–22 days"],
-        ["1-Bedroom", "$5,300+", "Depends on inventory weight or volume, access, and packing", "10–22 days"],
-        ["2-Bedroom", "$7,000+", "Common planning range for apartment or condo moves", "10–22 days"],
-        ["3-Bedroom", "$11,000+", "Larger household shipment with more labour and space", "10–22 days"],
-        ["4+ Bedroom", "$16,000+", "Final quote depends heavily on inventory and services", "10–22 days"],
+        ["Studio / Bachelor", "$2,800+", "Best for a small shipment or limited furniture", "10–22 days"],
+        ["1-Bedroom", "$4,000+", "Depends on inventory weight or volume, access, and packing", "10–22 days"],
+        ["2-Bedroom", "$6,400+", "Common planning range for apartment or condo moves", "10–22 days"],
+        ["3-Bedroom", "$10,200+", "Larger household shipment with more labour and space", "10–22 days"],
+        ["4+ Bedroom", "$15,300+", "Final quote depends heavily on inventory and services", "10–22 days"],
       ],
     },
     "/montreal-to-victoria-movers/": {
@@ -688,7 +839,7 @@
       h1: "Montreal to Victoria Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Montreal to Victoria?",
       intro:
-        "A Montreal to Victoria move typically ranges from about <strong>$3,000+</strong> for a small shipment to <strong>$16,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$5,300-$7,000+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Montreal to Victoria move typically ranges from about <strong>$2,800+</strong> for a small shipment to <strong>$15,300+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$4,000-$6,400+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, and service dates.",
       links: [
@@ -698,11 +849,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio / Bachelor", "$3,000+", "Best for a small shipment or limited furniture", "10–22 days"],
-        ["1-Bedroom", "$5,300+", "Depends on inventory weight or volume, access, and packing", "10–22 days"],
-        ["2-Bedroom", "$7,000+", "Common planning range for apartment or condo moves", "10–22 days"],
-        ["3-Bedroom", "$11,000+", "Larger household shipment with more labour and space", "10–22 days"],
-        ["4+ Bedroom", "$16,000+", "Final quote depends heavily on inventory and services", "10–22 days"],
+        ["Studio / Bachelor", "$2,800+", "Best for a small shipment or limited furniture", "10–22 days"],
+        ["1-Bedroom", "$4,000+", "Depends on inventory weight or volume, access, and packing", "10–22 days"],
+        ["2-Bedroom", "$6,400+", "Common planning range for apartment or condo moves", "10–22 days"],
+        ["3-Bedroom", "$10,200+", "Larger household shipment with more labour and space", "10–22 days"],
+        ["4+ Bedroom", "$15,300+", "Final quote depends heavily on inventory and services", "10–22 days"],
       ],
     },
     "/toronto-to-edmonton-movers/": {
@@ -711,7 +862,7 @@
       h1: "Toronto to Edmonton Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Toronto to Edmonton?",
       intro:
-        "A Toronto to Edmonton move typically ranges from about <strong>$2,500</strong> for a small shipment to <strong>$10,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$4,500-$7,000</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Toronto to Edmonton move typically ranges from about <strong>$2,450</strong> for a small shipment to <strong>$9,600+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$3,800-$6,400</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. Toronto to Edmonton pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates.",
       links: [
@@ -721,11 +872,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio or small shipment", "$2,500+", "Best for limited furniture or a partial shipment", "7-16 days"],
-        ["1-bedroom", "$4,500-$5,500+", "Depends on inventory weight or volume, access, and packing", "7-16 days"],
-        ["2-bedroom", "$6,000-$7,000+", "Common planning range for apartment or condo moves", "7-16 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "7-16 days"],
-        ["4+ bedroom", "$12,000-$15,000+", "Final quote depends heavily on inventory and services", "7-16 days"],
+        ["Studio or small shipment", "$2,450+", "Best for limited furniture or a partial shipment", "7-16 days"],
+        ["1-bedroom", "$3,800+", "Depends on inventory weight or volume, access, and packing", "7-16 days"],
+        ["2-bedroom", "$6,400+", "Common planning range for apartment or condo moves", "7-16 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "7-16 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "7-16 days"],
       ],
     },
     "/toronto-to-calgary-movers/": {
@@ -734,7 +885,7 @@
       h1: "Toronto to Calgary Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Toronto to Calgary?",
       intro:
-        "A Toronto to Calgary move typically ranges from about <strong>$2,500+</strong> for a small shipment to <strong>$15,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$3,800-$6,400+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Toronto to Calgary move typically ranges from about <strong>$2,450+</strong> for a small shipment to <strong>$14,300+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$3,800-$6,400+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. A written estimate requires inventory details, pickup and delivery addresses, access conditions, packing needs, storage timing, and service dates.",
       links: [
@@ -744,11 +895,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio or small shipment", "$2,500+", "Best for limited furniture or a partial shipment", "7–19 days"],
+        ["Studio or small shipment", "$2,450+", "Best for limited furniture or a partial shipment", "7–19 days"],
         ["1-bedroom", "$3,800+", "Depends on inventory weight or volume, access, and packing", "7–19 days"],
         ["2-bedroom", "$6,400+", "Common planning range for apartment or condo moves", "7–19 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "7–19 days"],
-        ["4+ bedroom", "$15,000+", "Final quote depends heavily on inventory and services", "7–19 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "7–19 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "7–19 days"],
       ],
     },
     "/winnipeg-to-calgary-movers/": {
@@ -757,9 +908,9 @@
       h1: "Winnipeg to Calgary Moving Cost, Distance & Transit Time",
       title: "How much does it cost to move from Winnipeg to Calgary?",
       intro:
-        "A Winnipeg to Calgary move is about <strong>1,320 km</strong> by road. Planning figures are <strong>$2,300</strong> for a studio, <strong>$3,200</strong> for a 1-bedroom, <strong>$5,100</strong> for a 2-bedroom, <strong>$8,200</strong> for a 3-bedroom, and <strong>$12,000</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Winnipeg to Calgary move is approximately <strong>1,320 km</strong> by road. Planning figures start at <strong>$2,300+</strong> for a studio, <strong>$3,200+</strong> for a 1-bedroom, <strong>$5,100+</strong> for a 2-bedroom, <strong>$8,200+</strong> for a 3-bedroom, and <strong>$12,000+</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and Declared Value Protection.",
       note:
-        "Prices are planning ranges in CAD, not guaranteed quotes. Winnipeg to Calgary pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates. Typical transit planning is about 3-11 days.",
+        "Prices are planning ranges in CAD, not guaranteed quotes. Winnipeg to Calgary pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates. Typical transit planning is about 3–11 days.",
       links: [
         ["Full cost guide", "/long-distance-moving-cost-canada/"],
         ["Calgary movers", "/calgary-long-distance-movers/"],
@@ -767,11 +918,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio", "$2,300", "Best for limited furniture or a partial shipment", "3-11 days"],
-        ["1-bedroom", "$3,200", "Depends on inventory weight or volume, access, and packing", "3-11 days"],
-        ["2-bedroom", "$5,100", "Common planning figure for apartment or condo moves", "3-11 days"],
-        ["3-bedroom", "$8,200", "Larger household shipment with more labour and space", "3-11 days"],
-        ["4+ bedroom", "$12,000", "Final quote depends heavily on inventory and services", "3-11 days"],
+        ["Studio", "$2,300+", "Best for limited furniture or a partial shipment", "3–11 days"],
+        ["1-bedroom", "$3,200+", "Depends on inventory weight or volume, access, and packing", "3–11 days"],
+        ["2-bedroom", "$5,100+", "Common planning figure for apartment or condo moves", "3–11 days"],
+        ["3-bedroom", "$8,200+", "Larger household shipment with more labour and space", "3–11 days"],
+        ["4+ bedroom", "$12,000+", "Final quote depends heavily on inventory and services", "3–11 days"],
       ],
     },
     "/calgary-to-winnipeg-movers/": {
@@ -780,9 +931,9 @@
       h1: "Calgary to Winnipeg Moving Cost, Distance & Transit Time",
       title: "How much does it cost to move from Calgary to Winnipeg?",
       intro:
-        "A Calgary to Winnipeg move is about <strong>1,320 km</strong> by road. Planning figures are <strong>$2,300</strong> for a studio, <strong>$3,200</strong> for a 1-bedroom, <strong>$5,100</strong> for a 2-bedroom, <strong>$8,200</strong> for a 3-bedroom, and <strong>$12,000</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Calgary to Winnipeg move is approximately <strong>1,320 km</strong> by road. Planning figures start at <strong>$2,300+</strong> for a studio, <strong>$3,200+</strong> for a 1-bedroom, <strong>$5,100+</strong> for a 2-bedroom, <strong>$8,200+</strong> for a 3-bedroom, and <strong>$12,000+</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and Declared Value Protection.",
       note:
-        "Prices are planning ranges in CAD, not guaranteed quotes. Calgary to Winnipeg pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates. Typical transit planning is about 3-11 days.",
+        "Prices are planning ranges in CAD, not guaranteed quotes. Calgary to Winnipeg pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates. Typical transit planning is about 3–11 days.",
       links: [
         ["Full cost guide", "/long-distance-moving-cost-canada/"],
         ["Calgary movers", "/calgary-long-distance-movers/"],
@@ -790,11 +941,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio", "$2,300", "Best for limited furniture or a partial shipment", "3-11 days"],
-        ["1-bedroom", "$3,200", "Depends on inventory weight or volume, access, and packing", "3-11 days"],
-        ["2-bedroom", "$5,100", "Common planning figure for apartment or condo moves", "3-11 days"],
-        ["3-bedroom", "$8,200", "Larger household shipment with more labour and space", "3-11 days"],
-        ["4+ bedroom", "$12,000", "Final quote depends heavily on inventory and services", "3-11 days"],
+        ["Studio", "$2,300+", "Best for limited furniture or a partial shipment", "3–11 days"],
+        ["1-bedroom", "$3,200+", "Depends on inventory weight or volume, access, and packing", "3–11 days"],
+        ["2-bedroom", "$5,100+", "Common planning figure for apartment or condo moves", "3–11 days"],
+        ["3-bedroom", "$8,200+", "Larger household shipment with more labour and space", "3–11 days"],
+        ["4+ bedroom", "$12,000+", "Final quote depends heavily on inventory and services", "3–11 days"],
       ],
     },
     "/montreal-to-vancouver-movers/": {
@@ -803,7 +954,7 @@
       h1: "Montreal to Vancouver Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Montreal to Vancouver?",
       intro:
-        "A Montreal to Vancouver move typically ranges from about <strong>$2,500</strong> for a small shipment to <strong>$15,000+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$4,700-$6,400</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Montreal to Vancouver move typically ranges from about <strong>$2,450</strong> for a small shipment to <strong>$14,300+</strong> for a larger home. Many 1-2 bedroom moves are estimated around <strong>$4,500-$6,400</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. Montreal to Vancouver pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates.",
       links: [
@@ -813,11 +964,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio or small shipment", "$2,500+", "Best for limited furniture or a partial shipment", "10-22 days"],
-        ["1-bedroom", "$4,700+", "Depends on inventory weight or volume, access, and packing", "10-22 days"],
+        ["Studio or small shipment", "$2,450+", "Best for limited furniture or a partial shipment", "10-22 days"],
+        ["1-bedroom", "$4,500+", "Depends on inventory weight or volume, access, and packing", "10-22 days"],
         ["2-bedroom", "$6,400+", "Common planning range for apartment or condo moves", "10-22 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "10-22 days"],
-        ["4+ bedroom", "$15,000+", "Final quote depends heavily on inventory and services", "10-22 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "10-22 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "10-22 days"],
       ],
     },
     "/montreal-to-edmonton-movers/": {
@@ -826,7 +977,7 @@
       h1: "Montreal to Edmonton Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Montreal to Edmonton?",
       intro:
-        "A Montreal to Edmonton move typically ranges from about <strong>$2,500+</strong> for a studio to <strong>$15,000+</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "A Montreal to Edmonton move typically ranges from about <strong>$2,450+</strong> for a studio to <strong>$14,300+</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Prices are planning ranges in CAD, not guaranteed quotes. Montreal to Edmonton pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates.",
       links: [
@@ -836,11 +987,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio", "$2,500+", "Best for limited furniture or a partial shipment", "7–19 days"],
-        ["1-bedroom", "$4,700+", "Depends on inventory weight or volume, access, and packing", "7–19 days"],
+        ["Studio", "$2,450+", "Best for limited furniture or a partial shipment", "7–19 days"],
+        ["1-bedroom", "$4,500+", "Depends on inventory weight or volume, access, and packing", "7–19 days"],
         ["2-bedroom", "$6,300+", "Common planning range for apartment or condo moves", "7–19 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "7–19 days"],
-        ["4+ bedroom", "$15,000+", "Final quote depends heavily on inventory and services", "7–19 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "7–19 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "7–19 days"],
       ],
     },
     "/edmonton-to-montreal-movers/": {
@@ -849,7 +1000,7 @@
       h1: "Edmonton to Montreal Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Edmonton to Montreal?",
       intro:
-        "An Edmonton to Montreal move typically ranges from about <strong>$2,500+</strong> for a studio to <strong>$15,000+</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "An Edmonton to Montreal move typically ranges from about <strong>$2,450+</strong> for a studio to <strong>$14,300+</strong> for a 4+ bedroom home, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "These estimated moving costs include in-home pickup and delivery, fuel surcharge, Declared Value Protection, and zero deductible. Prices are planning ranges in CAD, not guaranteed quotes. Edmonton to Montreal pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates.",
       links: [
@@ -859,11 +1010,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio", "$2,500+", "Best for limited furniture or a partial shipment", "7–19 days"],
-        ["1-bedroom", "$4,700+", "Depends on inventory weight or volume, access, and packing", "7–19 days"],
+        ["Studio", "$2,450+", "Best for limited furniture or a partial shipment", "7–19 days"],
+        ["1-bedroom", "$4,500+", "Depends on inventory weight or volume, access, and packing", "7–19 days"],
         ["2-bedroom", "$6,300+", "Common planning range for apartment or condo moves", "7–19 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "7–19 days"],
-        ["4+ bedroom", "$15,000+", "Final quote depends heavily on inventory and services", "7–19 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "7–19 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "7–19 days"],
       ],
     },
     "/ottawa-to-vancouver-movers/": {
@@ -872,7 +1023,7 @@
       h1: "Ottawa to Vancouver Moving Cost, Prices & Transit Time",
       title: "How much does it cost to move from Ottawa to Vancouver?",
       intro:
-        "An Ottawa to Vancouver move typically ranges from <strong>$2,500+</strong> for a studio or small shipment to <strong>$15,000+</strong> for a 4+ bedroom home. Many 1-2 bedroom moves are estimated around <strong>$4,700-$6,500+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
+        "An Ottawa to Vancouver move typically ranges from <strong>$2,450+</strong> for a studio or small shipment to <strong>$14,300+</strong> for a 4+ bedroom home. Many 1-2 bedroom moves are estimated around <strong>$4,500-$6,100+</strong>, depending on weight or volume, access, packing, storage, season, and valuation coverage.",
       note:
         "Prices are planning ranges in CAD, not guaranteed quotes. Ottawa to Vancouver pricing depends on inventory weight or volume, pickup and delivery access, stairs, elevators, packing, storage timing, specialty items, and service dates.",
       links: [
@@ -882,11 +1033,11 @@
         ["Get a written estimate", "/contact/"],
       ],
       rows: [
-        ["Studio or small shipment", "$2,500+", "Best for limited furniture or a partial shipment", "11–22 days"],
-        ["1-bedroom", "$4,700+", "Depends on inventory weight or volume, access, and packing", "11–22 days"],
-        ["2-bedroom", "$6,500+", "Common planning range for apartment or condo moves", "11–22 days"],
-        ["3-bedroom", "$10,000+", "Larger household shipment with more labour and space", "11–22 days"],
-        ["4+ bedroom", "$15,000+", "Final quote depends heavily on inventory and services", "11–22 days"],
+        ["Studio or small shipment", "$2,450+", "Best for limited furniture or a partial shipment", "11–22 days"],
+        ["1-bedroom", "$4,500+", "Depends on inventory weight or volume, access, and packing", "11–22 days"],
+        ["2-bedroom", "$6,100+", "Common planning range for apartment or condo moves", "11–22 days"],
+        ["3-bedroom", "$9,600+", "Larger household shipment with more labour and space", "11–22 days"],
+        ["4+ bedroom", "$14,300+", "Final quote depends heavily on inventory and services", "11–22 days"],
       ],
     },
   };
@@ -929,7 +1080,7 @@
       links: [
         ["Coquitlam Movers", "/coquitlam-bc/"],
         ["Packing in Coquitlam", "/packing-service-in-coquitlam-bc/"],
-        ["Office Movers Coquitlam", "/office-movers-coquitlam-bc/"],
+        ["Office Movers Coquitlam", "/office-movers-coquitlam/"],
         ["Corporate Relocation Coquitlam", "/corporate-moves-employee-relocation-in-coquitlam-bc/"],
         ["Port Coquitlam Movers", "/port-coquitlam/"],
         ["Port Moody Movers", "/local-movers-port-moody-bc/"],
@@ -958,7 +1109,7 @@
       links: [
         ["Local Movers in Coquitlam", "/local-movers-in-coquitlam-bc/"],
         ["Packing Service in Coquitlam", "/packing-service-in-coquitlam-bc/"],
-        ["Office Movers Coquitlam", "/office-movers-coquitlam-bc/"],
+        ["Office Movers Coquitlam", "/office-movers-coquitlam/"],
         ["Corporate Moves Coquitlam", "/corporate-moves-employee-relocation-in-coquitlam-bc/"],
         ["Port Coquitlam Movers", "/port-coquitlam/"],
         ["Port Moody Movers", "/port-moody/"],
@@ -991,7 +1142,7 @@
         ["Packing Service in Coquitlam", "/packing-service-in-coquitlam-bc/"],
         ["Storage Services", "/storage/"],
         ["Valuation Coverage", "/valuation-coverage-protection/"],
-        ["Office Movers Coquitlam", "/office-movers-coquitlam-bc/"],
+        ["Office Movers Coquitlam", "/office-movers-coquitlam/"],
         ["Contact for Estimate", "/contact/"],
       ],
       faqs: [
@@ -1326,7 +1477,7 @@
       ],
       links: [
         ["Office Movers Vancouver", "/office-movers-in-vancouver-bc/"],
-        ["Office Movers Coquitlam", "/office-movers-coquitlam-bc/"],
+        ["Office Movers Coquitlam", "/office-movers-coquitlam/"],
         ["Corporate Relocation", "/corporate-moves-employee-relocation-in-coquitlam-bc/"],
         ["Packing Services", "/packing/"],
         ["Storage Services", "/storage/"],
@@ -1378,7 +1529,7 @@
       ],
       links: [
         ["Office Moving", "/office/"],
-        ["Office Movers Coquitlam", "/office-movers-coquitlam-bc/"],
+        ["Office Movers Coquitlam", "/office-movers-coquitlam/"],
         ["Coquitlam Movers", "/coquitlam-bc/"],
         ["Packing Services", "/packing/"],
         ["Storage Services", "/storage/"],
@@ -1553,11 +1704,11 @@
     "/winnipeg-to-calgary-movers/": {
       title: "Winnipeg to Calgary moving cost, distance, and transit time",
       intro:
-        "A Winnipeg to Calgary move is about 1,320 km by road. Planning figures are $2,300 for a studio, $3,200 for a 1-bedroom, $5,100 for a 2-bedroom, $8,200 for a 3-bedroom, and $12,000 for a 4+ bedroom home, depending on shipment weight or volume, pickup access, delivery access, packing, storage, timing, and valuation coverage.",
+        "A Winnipeg to Calgary move is approximately 1,320 km by road. Planning figures start at $2,300+ for a studio, $3,200+ for a 1-bedroom, $5,100+ for a 2-bedroom, $8,200+ for a 3-bedroom, and $12,000+ for a 4+ bedroom home, depending on shipment weight or volume, pickup access, delivery access, packing, storage, timing, and Declared Value Protection.",
       highlights: [
         ["Route distance", "Winnipeg to Calgary is about 1,320 km by road, depending on the exact pickup and delivery addresses."],
-        ["Typical transit", "Winnipeg to Calgary long-distance moves are commonly planned around a 3-11 day transit window, depending on shipment size, route planning, consolidation, scheduling, and access."],
-        ["Trust proof", "Family-owned since 1991, BBB Accredited, Great Canadian Van Lines agent support, valuation coverage options, and direct moving accountability."],
+        ["Typical transit", "Winnipeg to Calgary long-distance moves are commonly planned around a 3–11 day transit window, depending on shipment size, route planning, consolidation, scheduling, and access."],
+        ["Trust proof", "Family-owned since 1991, BBB Accredited, Great Canadian Van Lines agent support, Declared Value Protection options, and direct moving accountability."],
       ],
       links: [
         ["Full Moving Cost Guide", "/long-distance-moving-cost-canada/"],
@@ -1565,26 +1716,26 @@
         ["Long-Distance Moving", "/long-distance/"],
         ["Packing Services", "/packing/"],
         ["Storage Services", "/storage/"],
-        ["Valuation Coverage", "/valuation-coverage-protection/"],
+        ["Declared Value Protection", "/valuation-coverage-protection/"],
         ["Great Canadian Van Lines Agent", "/great-canadian-vanlines-agent/"],
         ["Get a Winnipeg to Calgary Estimate", "/contact/"],
       ],
       faqs: [
-        ["How much does it cost to move from Winnipeg to Calgary?", "Planning figures for Winnipeg to Calgary are $2,300 for a studio, $3,200 for a 1-bedroom, $5,100 for a 2-bedroom, $8,200 for a 3-bedroom, and $12,000 for a 4+ bedroom home. Final cost depends on weight or volume, access, packing, storage, timing, and valuation coverage."],
-        ["How long does a Winnipeg to Calgary move take?", "A typical Winnipeg to Calgary moving transit window is about 3-11 days, depending on shipment size, scheduling, route planning, consolidation, weather, and access at pickup and delivery."],
+        ["How much does it cost to move from Winnipeg to Calgary?", "Planning figures for Winnipeg to Calgary start at $2,300+ for a studio, $3,200+ for a 1-bedroom, $5,100+ for a 2-bedroom, $8,200+ for a 3-bedroom, and $12,000+ for a 4+ bedroom home. Final cost depends on weight or volume, access, packing, storage, timing, and Declared Value Protection."],
+        ["How long does a Winnipeg to Calgary move take?", "A typical Winnipeg to Calgary moving transit window is about 3–11 days, depending on shipment size, scheduling, route planning, consolidation, weather, and access at pickup and delivery."],
         ["What affects the price of a Winnipeg to Calgary move?", "Shipment weight or volume, home size, stairs, elevators, parking, long carries, packing, storage, specialty items, season, and exact pickup and delivery addresses can all affect the final quote."],
         ["Is Winnipeg to Calgary moving pricing based on weight or volume?", "Long-distance moving estimates may be based on weight or volume depending on the shipment, route, and estimate process. Purely Canadian Movers reviews inventory details before preparing a written quote."],
-        ["Can packing or storage be included with a Winnipeg to Calgary move?", "Yes. Packing, unpacking, supplies, short-term storage, long-term storage, and valuation coverage options can be included in a Winnipeg to Calgary moving estimate."],
+        ["Can packing or storage be included with a Winnipeg to Calgary move?", "Yes. Packing, unpacking, supplies, short-term storage, long-term storage, and Declared Value Protection options can be included in a Winnipeg to Calgary moving estimate."],
       ],
     },
     "/calgary-to-winnipeg-movers/": {
       title: "Calgary to Winnipeg moving cost, distance, and transit time",
       intro:
-        "A Calgary to Winnipeg move is about 1,320 km by road. Planning figures are $2,300 for a studio, $3,200 for a 1-bedroom, $5,100 for a 2-bedroom, $8,200 for a 3-bedroom, and $12,000 for a 4+ bedroom home, depending on shipment weight or volume, pickup access, delivery access, packing, storage, timing, and valuation coverage.",
+        "A Calgary to Winnipeg move is approximately 1,320 km by road. Planning figures start at $2,300+ for a studio, $3,200+ for a 1-bedroom, $5,100+ for a 2-bedroom, $8,200+ for a 3-bedroom, and $12,000+ for a 4+ bedroom home, depending on shipment weight or volume, pickup access, delivery access, packing, storage, timing, and Declared Value Protection.",
       highlights: [
         ["Route distance", "Calgary to Winnipeg is about 1,320 km by road, depending on the exact pickup and delivery addresses."],
-        ["Typical transit", "Calgary to Winnipeg long-distance moves are commonly planned around a 3-11 day transit window, depending on shipment size, route planning, consolidation, scheduling, and access."],
-        ["Trust proof", "Family-owned since 1991, BBB Accredited, Great Canadian Van Lines agent support, valuation coverage options, and direct moving accountability."],
+        ["Typical transit", "Calgary to Winnipeg long-distance moves are commonly planned around a 3–11 day transit window, depending on shipment size, route planning, consolidation, scheduling, and access."],
+        ["Trust proof", "Family-owned since 1991, BBB Accredited, Great Canadian Van Lines agent support, Declared Value Protection options, and direct moving accountability."],
       ],
       links: [
         ["Full Moving Cost Guide", "/long-distance-moving-cost-canada/"],
@@ -1592,16 +1743,16 @@
         ["Long-Distance Moving", "/long-distance/"],
         ["Packing Services", "/packing/"],
         ["Storage Services", "/storage/"],
-        ["Valuation Coverage", "/valuation-coverage-protection/"],
+        ["Declared Value Protection", "/valuation-coverage-protection/"],
         ["Great Canadian Van Lines Agent", "/great-canadian-vanlines-agent/"],
         ["Get a Calgary to Winnipeg Estimate", "/contact/"],
       ],
       faqs: [
-        ["How much does it cost to move from Calgary to Winnipeg?", "Planning figures for Calgary to Winnipeg are $2,300 for a studio, $3,200 for a 1-bedroom, $5,100 for a 2-bedroom, $8,200 for a 3-bedroom, and $12,000 for a 4+ bedroom home. Final cost depends on weight or volume, access, packing, storage, timing, and valuation coverage."],
-        ["How long does a Calgary to Winnipeg move take?", "A typical Calgary to Winnipeg moving transit window is about 3-11 days, depending on shipment size, scheduling, route planning, consolidation, weather, and access at pickup and delivery."],
+        ["How much does it cost to move from Calgary to Winnipeg?", "Planning figures for Calgary to Winnipeg start at $2,300+ for a studio, $3,200+ for a 1-bedroom, $5,100+ for a 2-bedroom, $8,200+ for a 3-bedroom, and $12,000+ for a 4+ bedroom home. Final cost depends on weight or volume, access, packing, storage, timing, and Declared Value Protection."],
+        ["How long does a Calgary to Winnipeg move take?", "A typical Calgary to Winnipeg moving transit window is about 3–11 days, depending on shipment size, scheduling, route planning, consolidation, weather, and access at pickup and delivery."],
         ["What affects the price of a Calgary to Winnipeg move?", "Shipment weight or volume, home size, stairs, elevators, parking, long carries, packing, storage, specialty items, season, and exact pickup and delivery addresses can all affect the final quote."],
         ["Is Calgary to Winnipeg moving pricing based on weight or volume?", "Long-distance moving estimates may be based on weight or volume depending on the shipment, route, and estimate process. Purely Canadian Movers reviews inventory details before preparing a written quote."],
-        ["Can packing or storage be included with a Calgary to Winnipeg move?", "Yes. Packing, unpacking, supplies, short-term storage, long-term storage, and valuation coverage options can be included in a Calgary to Winnipeg moving estimate."],
+        ["Can packing or storage be included with a Calgary to Winnipeg move?", "Yes. Packing, unpacking, supplies, short-term storage, long-term storage, and Declared Value Protection options can be included in a Calgary to Winnipeg moving estimate."],
       ],
     },
     "/montreal-to-vancouver-movers/": {
@@ -1686,35 +1837,6 @@
         ["What affects the price of an Ottawa to Vancouver move?", "Shipment weight or volume, home size, stairs, elevators, parking, long carries, packing, storage, specialty items, season, and exact pickup and delivery addresses can all affect the final quote."],
         ["Is Ottawa to Vancouver moving pricing based on weight or volume?", "Long-distance moving estimates may be based on weight or volume depending on the shipment, route, and estimate process. Purely Canadian Movers reviews inventory details before preparing a written quote."],
         ["Can packing or storage be included with an Ottawa to Vancouver move?", "Yes. Packing, unpacking, supplies, short-term storage, long-term storage, and valuation coverage options can be included in an Ottawa to Vancouver moving estimate."],
-      ],
-    },
-    "/surrey/": {
-      title: "Long-distance movers in Surrey, BC with direct accountability",
-      intro:
-        "Purely Canadian Movers helps Surrey customers plan long-distance moves across BC and Canada with route-specific estimates, packing, storage, valuation coverage options, and direct moving accountability. This Surrey hub now gives Google and customers a clearer match for long distance movers in Surrey, BC.",
-      highlights: [
-        ["Surrey long-distance routes", "Surrey to Calgary, Edmonton, Toronto, Ottawa, Montreal, Halifax, Victoria, Vancouver Island, and other cross-Canada destinations."],
-        ["Surrey access planning", "Condos, townhomes, detached homes, strata move windows, elevator bookings, parking, loading access, packing, storage timing, and specialty items are reviewed before booking."],
-        ["Trust proof", "Family-owned since 1991, BBB Accredited, no subcontractors, valuation coverage options, written estimates, and Great Canadian Van Lines agent support."],
-      ],
-      links: [
-        ["Long-Distance Moving", "/long-distance/"],
-        ["Cross-Country Movers", "/cross-country-movers/"],
-        ["Moving Cost Guide", "/long-distance-moving-cost-canada/"],
-        ["Surrey Local Movers", "/local-movers-surrey-bc/"],
-        ["Packing Services Surrey", "/packing-services-surrey-bc/"],
-        ["Storage Services", "/storage/"],
-        ["Valuation Coverage", "/valuation-coverage-protection/"],
-        ["Great Canadian Van Lines Agent", "/great-canadian-vanlines-agent/"],
-        ["Get a Surrey Estimate", "/contact/"],
-      ],
-      faqs: [
-        ["Do you provide long-distance movers in Surrey, BC?", "Yes. Purely Canadian Movers helps Surrey customers plan long-distance moves across BC and Canada with written estimates, packing, storage, valuation coverage options, and direct accountability."],
-        ["What long-distance routes do you serve from Surrey?", "We help with Surrey to Calgary, Edmonton, Toronto, Ottawa, Montreal, Halifax, Vancouver Island, Victoria, and other long-distance Canadian routes."],
-        ["How much does a long-distance move from Surrey cost?", "Cost depends on route, shipment size, weight or volume, access, stairs, elevators, season, packing, storage, specialty items, and delivery timing. A written estimate is the best way to price the move accurately."],
-        ["Can packing and storage be included with a Surrey long-distance move?", "Yes. Packing, unpacking, short-term storage, long-term storage, and valuation coverage options can be included in a Surrey long-distance moving estimate."],
-        ["Do you use subcontractors for Surrey long-distance moves?", "No. Purely Canadian Movers focuses on direct moving accountability and does not subcontract moves."],
-        ["Are you connected to a national moving network?", "Yes. Purely Canadian Movers is a Great Canadian Van Lines agent, combining local service with cross-Canada route support."],
       ],
     },
     "/port-moody/": {
@@ -1974,6 +2096,15 @@
     return input;
   }
 
+  function createRouteDefaultInput(name, value, placeholder) {
+    var input = createInput(name, placeholder);
+    if (value) {
+      input.value = value;
+      input.setAttribute("value", value);
+    }
+    return input;
+  }
+
   function cleanEstimateDetails(details) {
     var cleaned = {};
     ["from", "to", "homeSize", "moveDate", "sourcePage", "savedAt"].forEach(function (key) {
@@ -2141,6 +2272,60 @@
     });
   }
 
+  // Listener state is deliberately not serialized into prerendered markup.
+  var boundEstimateForms = new WeakSet();
+  var homepageEstimateIsland = null;
+
+  function bindEstimateForm(form) {
+    if (!form || boundEstimateForms.has(form)) return;
+    boundEstimateForms.add(form);
+    form.addEventListener("submit", function () {
+      saveEstimateIntent(form);
+      removeBlankEstimateFields(form);
+    });
+  }
+
+  function adoptHomepageEstimateIsland(panel) {
+    var root = document.getElementById("root");
+    var form = panel && panel.querySelector("form.pcm-estimate-form");
+    if (!root || !panel || root.contains(panel) || !form ||
+        form.getAttribute("action") !== CONTACT_URL ||
+        !["from", "to", "homeSize", "moveDate"].every(function (name) {
+          return Boolean(form.querySelector('[name="' + name + '"]'));
+        })) throw new Error("Invalid homepage estimate island ownership");
+    bindEstimateForm(form);
+    return true;
+  }
+
+  function syncHomepageEstimateIsland() {
+    var root = document.getElementById("root");
+    if (!root) return;
+    if (normalizePath() !== "/") {
+      // Keep the same form in memory for Back/forward, but never display it on another route.
+      if (homepageEstimateIsland && homepageEstimateIsland.isConnected) homepageEstimateIsland.remove();
+      return;
+    }
+    if (!homepageEstimateIsland) {
+      // A client-side arrival from a different entry document has no initial homepage island.
+      homepageEstimateIsland = createLeadPanel(TARGETS["/"]);
+      homepageEstimateIsland.setAttribute("data-pcm-homepage-estimate-island", "true");
+    }
+    if (!homepageEstimateIsland.isConnected) root.parentNode.insertBefore(homepageEstimateIsland, root);
+    adoptHomepageEstimateIsland(homepageEstimateIsland);
+    // Only on the homepage: remove a legacy runtime panel retained from a previous React route.
+    Array.prototype.forEach.call(root.querySelectorAll(".pcm-lead-panel"), function (panel) {
+      panel.remove();
+    });
+  }
+
+  function installHomepageEstimateIslandLifecycle() {
+    homepageEstimateIsland = document.querySelector('[data-pcm-homepage-estimate-island="true"]');
+    syncHomepageEstimateIsland();
+    ["pushState", "replaceState", "popstate"].forEach(function (eventName) {
+      window.addEventListener(eventName, syncHomepageEstimateIsland);
+    });
+  }
+
   function createLeadPanel(config) {
     var section = document.createElement("section");
     section.className = "pcm-lead-boost pcm-lead-panel";
@@ -2178,30 +2363,9 @@
     mobileStart.textContent = "Begin here";
     form.appendChild(mobileStart);
 
-    var routeDefaults = {
-      "/calgary-to-toronto-movers/": ["Calgary, AB", "Toronto, ON"],
-      "/halifax-to-calgary-movers/": ["Halifax, NS", "Calgary, AB"],
-      "/calgary-to-halifax-movers/": ["Calgary, AB", "Halifax, NS"],
-      "/halifax-to-vancouver-movers/": ["Halifax, NS", "Vancouver, BC"],
-      "/edmonton-to-toronto-movers/": ["Edmonton, AB", "Toronto, ON"],
-      "/edmonton-to-vancouver-movers/": ["Edmonton, AB", "Vancouver, BC"],
-      "/vancouver-to-edmonton-movers/": ["Vancouver, BC", "Edmonton, AB"],
-      "/toronto-to-edmonton-movers/": ["Toronto, ON", "Edmonton, AB"],
-      "/toronto-to-montreal-movers/": ["Toronto, ON", "Montreal, QC"],
-      "/montreal-to-toronto-movers/": ["Montreal, QC", "Toronto, ON"],
-      "/edmonton-to-montreal-movers/": ["Edmonton, AB", "Montreal, QC"],
-      "/montreal-to-edmonton-movers/": ["Montreal, QC", "Edmonton, AB"],
-      "/edmonton-to-ottawa-movers/": ["Edmonton, AB", "Ottawa, ON"],
-      "/montreal-to-victoria-movers/": ["Montreal, QC", "Victoria, BC"],
-      "/victoria-to-montreal-movers/": ["Victoria, BC", "Montreal, QC"],
-      "/winnipeg-to-montreal-movers/": ["Winnipeg, MB", "Montreal, QC"],
-      "/montreal-to-winnipeg-movers/": ["Montreal, QC", "Winnipeg, MB"],
-      "/ottawa-to-toronto-movers/": ["Ottawa, ON", "Toronto, ON"],
-      "/toronto-to-ottawa-movers/": ["Toronto, ON", "Ottawa, ON"],
-      "/port-moody/": ["Port Moody, BC", ""],
-    }[normalizePath()] || ["Toronto, ON", "Calgary, AB"];
-    form.appendChild(createField("Moving from", createInput("from", routeDefaults[0])));
-    form.appendChild(createField("Moving to", createInput("to", routeDefaults[1])));
+    var routeDefaults = getRouteFormDefaults(normalizePath());
+    form.appendChild(createField("Moving from", createRouteDefaultInput("from", routeDefaults.from, routeDefaults.fromPlaceholder)));
+    form.appendChild(createField("Moving to", createRouteDefaultInput("to", routeDefaults.to, routeDefaults.toPlaceholder)));
     form.appendChild(createField("Home size", createSizeSelect()));
     form.appendChild(createField("Move date", createInput("moveDate", "", "date")));
 
@@ -2229,10 +2393,7 @@
       '<strong>Verified company details:</strong> Unit 16-91 Golden Dr., Coquitlam, BC · Local phone <a href="tel:16045227222">604-522-7222</a> · Direct mover since 1991';
     form.appendChild(trustNote);
 
-    form.addEventListener("submit", function () {
-      saveEstimateIntent(form);
-      removeBlankEstimateFields(form);
-    });
+    bindEstimateForm(form);
 
     return section;
   }
@@ -2243,8 +2404,8 @@
     bonus.innerHTML =
       '<span class="pcm-estimate-bonus__icon" aria-hidden="true">$</span>' +
       "<div>" +
-      "<strong>Written estimate planning</strong>" +
-      "<span>Route, inventory, access, services, and timing are reviewed before pricing is confirmed in writing.</span>" +
+      '<strong>Online estimate bonus: save at least $100</strong><span class="pcm-estimate-bonus__deadline">Book before December 31, 2026</span>' +
+      "<span>Complete an online estimate and book your move with Purely Canadian Movers. Discount confirmed with your written estimate.</span>" +
       "</div>";
     return bonus;
   }
@@ -2420,7 +2581,7 @@
 
     var bonus = form.querySelector(".pcm-estimate-bonus");
     if (bonus) {
-      bonus.innerHTML = '<span class="pcm-estimate-bonus__icon" aria-hidden="true">$</span><div><strong>Written estimate planning</strong><span>Route, inventory, access, ferry logistics, services, and timing are reviewed before pricing is confirmed in writing.</span></div>';
+      bonus.innerHTML = '<span class="pcm-estimate-bonus__icon" aria-hidden="true">$</span><div><strong>Online estimate bonus: save at least $100</strong><span class="pcm-estimate-bonus__deadline">Book before December 31, 2026</span><span>Complete an online estimate and book your move with Purely Canadian Movers. Discount confirmed with your written estimate.</span></div>';
     }
 
     var trustNote = form.querySelector(".pcm-estimate-trust-note, .pcm-verified-details");
@@ -2439,16 +2600,91 @@
     return true;
   }
 
+  var routeFormEditState = new WeakMap();
+
+  function observeRouteFormEdits(form) {
+    var state = routeFormEditState.get(form);
+    if (state) return state;
+
+    state = { userEdited: false, applyingDefaults: false };
+    routeFormEditState.set(form, state);
+    form.addEventListener(
+      "input",
+      function (event) {
+        if (
+          !state.applyingDefaults &&
+          event.isTrusted &&
+          event.target &&
+          (event.target.name === "from" || event.target.name === "to")
+        ) {
+          state.userEdited = true;
+        }
+      },
+      true
+    );
+    return state;
+  }
+
+  function displayedRouteValue(input) {
+    return ((input && (input.value || input.placeholder)) || "").trim();
+  }
+
+  function hasKnownStaleRouteDefaults(fromInput, toInput) {
+    if (displayedRouteValue(fromInput) !== "Toronto, ON" || displayedRouteValue(toInput) !== "Calgary, AB") return false;
+
+    var staleValueAttributes =
+      (fromInput.getAttribute("value") || "").trim() === "Toronto, ON" &&
+      (toInput.getAttribute("value") || "").trim() === "Calgary, AB";
+    var stalePlaceholders =
+      (fromInput.placeholder || "").trim() === "Toronto, ON" &&
+      (toInput.placeholder || "").trim() === "Calgary, AB";
+    return staleValueAttributes || stalePlaceholders;
+  }
+
+  function applyRouteInputDefault(input, value, placeholder, state) {
+    if (!input) return;
+
+    state.applyingDefaults = true;
+    try {
+      if (input.value !== value) {
+        var descriptor = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+        if (descriptor && descriptor.set) descriptor.set.call(input, value);
+        else input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (value) input.setAttribute("value", value);
+      else input.removeAttribute("value");
+      input.setAttribute("placeholder", placeholder);
+    } finally {
+      state.applyingDefaults = false;
+    }
+  }
+
+  function applyMappedRouteDefaults(form, defaults) {
+    var fromInput = form.querySelector('input[name="from"]');
+    var toInput = form.querySelector('input[name="to"]');
+    if (!fromInput || !toInput) return;
+
+    var state = observeRouteFormEdits(form);
+    if (state.userEdited) return;
+
+    var stalePair = hasKnownStaleRouteDefaults(fromInput, toInput);
+    if (stalePair) {
+      applyRouteInputDefault(fromInput, defaults.from, defaults.fromPlaceholder, state);
+      applyRouteInputDefault(toInput, defaults.to, defaults.toPlaceholder, state);
+      return;
+    }
+
+    if (!fromInput.value && defaults.from) applyRouteInputDefault(fromInput, defaults.from, defaults.fromPlaceholder, state);
+    else if (!fromInput.value) fromInput.setAttribute("placeholder", defaults.fromPlaceholder);
+
+    if (!toInput.value && defaults.to) applyRouteInputDefault(toInput, defaults.to, defaults.toPlaceholder, state);
+    else if (!toInput.value) toInput.setAttribute("placeholder", defaults.toPlaceholder);
+  }
+
   function enhanceExistingEstimateForms() {
-    var existingRouteDefaults = {
-      "/toronto-to-montreal-movers/": ["Toronto, ON", "Montreal, QC"],
-      "/montreal-to-toronto-movers/": ["Montreal, QC", "Toronto, ON"],
-      "/winnipeg-to-montreal-movers/": ["Winnipeg, MB", "Montreal, QC"],
-      "/montreal-to-winnipeg-movers/": ["Montreal, QC", "Winnipeg, MB"],
-      "/ottawa-to-toronto-movers/": ["Ottawa, ON", "Toronto, ON"],
-      "/toronto-to-ottawa-movers/": ["Toronto, ON", "Ottawa, ON"],
-      "/port-moody/": ["Port Moody, BC", ""],
-    }[normalizePath()];
+    var existingRouteDefaults = ROUTE_FORM_DEFAULTS[normalizePath()];
 
     Array.prototype.forEach.call(document.querySelectorAll("form"), function (form) {
       if (normalizePath() === "/port-moody/" && form.getAttribute("data-pcm-port-moody-defaults") !== "1") {
@@ -2470,16 +2706,7 @@
         }
         form.setAttribute("data-pcm-port-moody-defaults", "1");
       }
-      if (existingRouteDefaults) {
-        ["from", "to"].forEach(function (name, index) {
-          var input = form.querySelector('input[name="' + name + '"]');
-          if (!input || input.value || !existingRouteDefaults[index]) return;
-          input.value = existingRouteDefaults[index];
-          input.setAttribute("value", existingRouteDefaults[index]);
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-          input.dispatchEvent(new Event("change", { bubbles: true }));
-        });
-      }
+      if (existingRouteDefaults) applyMappedRouteDefaults(form, existingRouteDefaults);
       if (form.querySelector(".pcm-estimate-bonus")) return;
 
       var formText = (form.textContent || "").replace(/\s+/g, " ");
@@ -2796,14 +3023,75 @@
 
   function cleanupTitle(title) {
     if (!title) return "";
-    return title
-      .replace(/\s*\|\s*Purely Canadian Movers\s*\|\s*Purely Canadian Movers\s*$/i, " | Purely Canadian Movers")
-      .replace(/^Purely Canadian Movers\s*\|\s*Professional Moving Company Vancouver BC Since 1991$/i, "Vancouver Movers | Local & Long-Distance Moving")
-      .replace(/\s+/g, " ")
-      .trim();
+    var suffix = " | Purely Canadian Movers";
+    var value = String(title).replace(/\s+/g, " ").trim();
+    var suffixCount = 0;
+    while (value.toLowerCase().endsWith(suffix.toLowerCase())) {
+      suffixCount += 1;
+      value = value.slice(0, -suffix.length).trimEnd();
+    }
+    if (/^Purely Canadian Movers\s*\|\s*Professional Moving Company Vancouver BC Since 1991$/i.test(value)) {
+      return "Vancouver Movers | Local & Long-Distance Moving";
+    }
+    return value && suffixCount ? value + suffix : value;
+  }
+
+  function canonicalRouteTitle(title) {
+    var suffix = " | Purely Canadian Movers";
+    var value = cleanupTitle(title);
+    while (value.toLowerCase().endsWith(suffix.toLowerCase())) {
+      value = value.slice(0, -suffix.length).trimEnd();
+    }
+    return value ? value + suffix : "";
+  }
+
+  function isLongDistanceRoutePath(path) {
+    return /^\/[a-z0-9]+(?:-[a-z0-9]+)*-to-[a-z0-9]+(?:-[a-z0-9]+)*-movers\/$/.test(path);
+  }
+
+  function syncAuthoritativeRouteTitle() {
+    var titleElement = document.querySelector("title");
+    if (!titleElement) return "";
+    var source = titleElement.getAttribute("data-pcm-authoritative-route-title") || document.title;
+    var title = canonicalRouteTitle(source);
+    if (!title) return "";
+    if (document.title !== title) document.title = title;
+    var fields = [
+      ['meta[property="og:title"]', "property", "og:title"],
+      ['meta[name="twitter:title"]', "name", "twitter:title"],
+    ];
+    fields.forEach(function (field) {
+      var meta = document.querySelector(field[0]);
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute(field[1], field[2]);
+        document.head.appendChild(meta);
+      }
+      if (meta.getAttribute("content") !== title) meta.setAttribute("content", title);
+    });
+    return title;
+  }
+
+  function watchAuthoritativeRouteTitle() {
+    if (document.documentElement.hasAttribute("data-pcm-route-title-watch")) return;
+    document.documentElement.setAttribute("data-pcm-route-title-watch", "");
+    new MutationObserver(function () {
+      syncAuthoritativeRouteTitle();
+    }).observe(document.head, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["content"],
+    });
   }
 
   function applyTitleOverride(path) {
+    if (isLongDistanceRoutePath(path)) {
+      syncAuthoritativeRouteTitle();
+      watchAuthoritativeRouteTitle();
+      return;
+    }
     var title = TITLE_OVERRIDES[path] || cleanupTitle(document.title);
     var description = META_DESCRIPTION_OVERRIDES[path];
     if (title === document.title) title = "";
@@ -3044,6 +3332,12 @@
     var template = body && body.querySelector("tr");
     if (!body || !template) return false;
 
+    Array.prototype.forEach.call(body.querySelectorAll("tr"), function (row) {
+      if (/^(Calgary|Winnipeg) → (Winnipeg|Calgary)$/.test((row.textContent || "").replace(/s+/g, " ").trim().split("$")[0])) {
+        row.remove();
+      }
+    });
+
     [
       ["Vancouver → Winnipeg", "$2,400", "$3,400", "$5,500", "$8,900", "$13,000"],
       ["Winnipeg → Vancouver", "$2,400", "$3,400", "$5,500", "$8,900", "$13,000"],
@@ -3068,6 +3362,20 @@
       });
       row.classList.add("pcm-cost-guide-route");
       body.appendChild(row);
+    });
+
+    ["Calgary → Winnipeg", "Winnipeg → Calgary"].forEach(function (label) {
+      var matches = Array.prototype.filter.call(body.querySelectorAll("tr"), function (row) {
+        return row.cells[0] && (row.cells[0].textContent || "").trim().startsWith(label);
+      });
+      if (matches.length > 1) {
+        matches.sort(function (a, b) {
+          return (b.textContent || "").length - (a.textContent || "").length;
+        });
+        matches.slice(1).forEach(function (row) {
+          row.remove();
+        });
+      }
     });
 
     return true;
@@ -3103,7 +3411,9 @@
       ["Edmonton → Montreal", "3,500 km", "7–19 days", "/edmonton-to-montreal-movers/"],
       ["Ottawa → Vancouver", "4,360 km", "11–22 days", "/ottawa-to-vancouver-movers/"],
       ["Vancouver → Ottawa", "4,360 km", "11–22 days", "/vancouver-to-ottawa-movers/"],
-      ["Toronto → Ottawa", "~450 km", "2–5 days", "/toronto-to-ottawa-movers/"]
+      ["Toronto → Ottawa", "~450 km", "2–5 days", "/toronto-to-ottawa-movers/"],
+      ["Calgary → Winnipeg", "1,320 km", "3–11 days", "/calgary-to-winnipeg-movers/"],
+      ["Winnipeg → Calgary", "1,320 km", "3–11 days", "/winnipeg-to-calgary-movers/"]
     ].forEach(function (route) {
       if (Array.prototype.some.call(body.querySelectorAll("tr"), function (row) {
         return (row.cells[0] && row.cells[0].textContent || "").trim() === route[0];
@@ -3122,6 +3432,33 @@
       row.classList.add(previousRow && previousRow.classList.contains("bg-gray-50") ? "bg-white" : "bg-gray-50");
       row.classList.add("pcm-cost-guide-popular-route");
       body.appendChild(row);
+    });
+
+    Array.prototype.slice.call(body.querySelectorAll("tr")).sort(function (a, b) {
+      var routeA = (a.cells[0] && a.cells[0].textContent || "").trim().split(/\s*→\s*/);
+      var routeB = (b.cells[0] && b.cells[0].textContent || "").trim().split(/\s*→\s*/);
+      return (routeA[0] || "").localeCompare(routeB[0] || "") ||
+        (routeA[1] || "").localeCompare(routeB[1] || "");
+    }).forEach(function (row) {
+      body.appendChild(row);
+    });
+    return true;
+  }
+
+  function dedupeCalgaryWinnipegCostGuideRows() {
+    if (normalizePath() !== "/long-distance-moving-cost-canada/") return true;
+    ["Calgary → Winnipeg", "Winnipeg → Calgary"].forEach(function (label) {
+      var matches = Array.prototype.filter.call(document.querySelectorAll("table tbody tr"), function (row) {
+        return row.cells[0] && (row.cells[0].textContent || "").trim().startsWith(label);
+      });
+      if (matches.length > 1) {
+        matches.sort(function (a, b) {
+          return (b.textContent || "").length - (a.textContent || "").length;
+        });
+        matches.slice(1).forEach(function (row) {
+          row.remove();
+        });
+      }
     });
     return true;
   }
@@ -3224,6 +3561,7 @@
   }
 
   function insertLocalSeoBlock(path) {
+    if (path === "/montreal-to-edmonton-movers/") return;
     var config = LOCAL_SEO_BLOCKS[path];
     if (!config || document.querySelector(".pcm-local-seo")) return;
     var leadPanel = document.querySelector(".pcm-lead-panel");
@@ -3286,6 +3624,161 @@
         .replace(/8[–-]18 days/g, "7–19 days")
         .replace(/8[–-]20 days/g, "7–19 days");
     }
+
+    if (path !== "/montreal-to-edmonton-movers/") return;
+    var faqHeading = Array.prototype.find.call(root.querySelectorAll("h2"), function (heading) {
+      return (heading.textContent || "").trim() === "Frequently Asked Questions";
+    });
+    var faqSection = faqHeading && faqHeading.closest("section");
+    var faqSchema = document.getElementById("faq-schema");
+    if (!faqSection || !faqSchema) return;
+
+    try {
+      var schemaData = JSON.parse(faqSchema.textContent);
+      if (schemaData["@type"] !== "FAQPage") return;
+      schemaData.mainEntity = Array.prototype.map.call(faqSection.querySelectorAll("h3"), function (question) {
+        var card = question.parentElement;
+        var answer = card && card.querySelector("p");
+        return {
+          "@type": "Question",
+          name: (question.textContent || "").trim(),
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: answer ? (answer.textContent || "").trim() : "",
+          },
+        };
+      });
+      faqSchema.textContent = JSON.stringify(schemaData);
+    } catch (error) {
+      // Leave the existing FAQ schema unchanged if it is not valid JSON.
+    }
+  }
+
+  function syncOwnedRouteFaqSchema(path) {
+    if (!["/halifax-to-toronto-movers/", "/toronto-to-halifax-movers/", "/ottawa-to-victoria-movers/"].includes(path)) return;
+    var root = document.getElementById("root");
+    if (!root) return;
+    var faqHeading = Array.prototype.find.call(root.querySelectorAll("h2"), function (heading) {
+      return (heading.textContent || "").trim() === "Frequently Asked Questions";
+    });
+    var faqSection = faqHeading && faqHeading.closest("section");
+    if (!faqSection) return;
+    var entries = Array.prototype.map.call(faqSection.querySelectorAll("h3"), function (question) {
+      var card = question.parentElement;
+      var answer = card && card.querySelector("p");
+      return {
+        "@type": "Question",
+        name: (question.textContent || "").replace(/\s+/g, " ").trim(),
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: answer ? (answer.textContent || "").replace(/\s+/g, " ").trim() : "",
+        },
+      };
+    });
+    if (!entries.length) return;
+
+    Array.prototype.forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (script) {
+      try {
+        var data = JSON.parse(script.textContent);
+        var faq = data && data["@type"] === "FAQPage"
+          ? data
+          : data && Array.isArray(data["@graph"])
+            ? data["@graph"].find(function (node) { return node && node["@type"] === "FAQPage"; })
+            : null;
+        if (!faq) return;
+        faq.mainEntity = entries;
+        script.textContent = JSON.stringify(data);
+      } catch (error) {
+        // Preserve invalid or unrelated JSON-LD rather than changing it.
+      }
+    });
+  }
+
+  // Long-distance route FAQ contract: the single visible route FAQ is the
+  // source of truth. Older prerenders sometimes serialized the homepage SEO
+  // FAQ beside the route FAQ; remove only that explicitly marked generic block
+  // and keep route-scoped content intact.
+  function normalizeOwnedRouteFaqArchitecture(path) {
+    if (!isLongDistanceRoutePath(path)) return true;
+
+    var removedGeneric = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".pcm-local-seo"), function (section) {
+      if (section.getAttribute("data-pcm-static-local-seo") === "/") {
+        section.remove();
+        removedGeneric = true;
+      } else {
+        section.classList.remove("pcm-local-seo");
+        section.classList.add("pcm-route-support");
+      }
+    });
+    if (removedGeneric) {
+      var genericSchema = document.getElementById("pcm-faq-schema");
+      if (genericSchema) genericSchema.remove();
+    }
+
+    var authoritativeStaticFaq = document.querySelector('[data-pcm-route-faq-static="1"]');
+    if (authoritativeStaticFaq) {
+      Array.prototype.forEach.call(document.querySelectorAll("h2"), function (heading) {
+        if (!/Frequently Asked Questions|Frequently asked questions|\bFAQ\b/i.test((heading.textContent || "").replace(/\s+/g, " ").trim())) return;
+        if (authoritativeStaticFaq.contains(heading)) return;
+        var duplicateSection = heading.closest("section");
+        if (duplicateSection) duplicateSection.remove();
+      });
+    }
+
+    var headings = Array.prototype.filter.call(document.querySelectorAll("h2"), function (heading) {
+      return /Frequently Asked Questions|Frequently asked questions|\bFAQ\b/i.test((heading.textContent || "").replace(/\s+/g, " ").trim());
+    });
+    if (headings.length !== 1) return false;
+    var faqSection = headings[0].closest("section");
+    var faqContainer = faqSection;
+    if (!faqSection || !faqContainer) return false;
+    var entries = Array.prototype.map.call(faqContainer.querySelectorAll("h3,h4,summary"), function (question) {
+      if (!(headings[0].compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING)) return null;
+      var card = question.parentElement;
+      var answer = card && card.querySelector("p");
+      if (!answer) return null;
+      return {
+        "@type": "Question",
+        name: (question.textContent || "").replace(/\s+/g, " ").trim(),
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: (answer.textContent || "").replace(/\s+/g, " ").trim(),
+        },
+      };
+    }).filter(Boolean);
+    if (!entries.length) return false;
+
+    var matches = [];
+    Array.prototype.forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (script) {
+      try {
+        var data = JSON.parse(script.textContent);
+        var nodes = [];
+        var walk = function (value) {
+          if (!value || typeof value !== "object") return;
+          if (value["@type"] === "FAQPage") nodes.push(value);
+          if (Array.isArray(value)) value.forEach(walk);
+          else Object.keys(value).forEach(function (key) { walk(value[key]); });
+        };
+        walk(data);
+        nodes.forEach(function (node) { matches.push({ script: script, data: data, node: node }); });
+      } catch (error) {
+        // Preserve invalid and unrelated structured data.
+      }
+    });
+
+    if (!matches.length) {
+      var schema = document.createElement("script");
+      schema.type = "application/ld+json";
+      schema.id = "faq-schema";
+      schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: entries });
+      document.head.appendChild(schema);
+      return true;
+    }
+    if (matches.length !== 1) return false;
+    matches[0].node.mainEntity = entries;
+    matches[0].script.textContent = JSON.stringify(matches[0].data);
+    return true;
   }
 
   function removeRouteCostBreakdown(path) {
@@ -3305,7 +3798,13 @@
 
   function insertLeadPanel(config) {
     var path = normalizePath();
-    if (path === "/vancouver-to-toronto-movers/" || path === "/toronto-to-vancouver-movers/" || path === "/vancouver-to-winnipeg-movers/" || path === "/winnipeg-to-vancouver-movers/" || path === "/toronto-to-winnipeg-movers/" || path === "/winnipeg-to-toronto-movers/") {
+    if (path === "/" && homepageEstimateIsland && homepageEstimateIsland.isConnected) {
+      return adoptHomepageEstimateIsland(homepageEstimateIsland);
+    }
+    if ((path === "/calgary-to-winnipeg-movers/" || path === "/winnipeg-to-calgary-movers/") && document.querySelector(".pcm-estimate")) {
+      return true;
+    }
+    if (path === "/vancouver-to-winnipeg-movers/" || path === "/winnipeg-to-vancouver-movers/" || path === "/toronto-to-winnipeg-movers/" || path === "/winnipeg-to-toronto-movers/") {
       return true;
     }
 
@@ -3430,6 +3929,50 @@
     return true;
   }
 
+  function enhanceCalgaryHubRouteLink(path) {
+    if (path !== "/calgary-long-distance-movers/") return true;
+    var routeHeading = Array.prototype.find.call(document.querySelectorAll("h2, h3"), function (item) {
+      return (item.textContent || "").replace(/\s+/g, " ").trim() === "Routes From Calgary";
+    });
+    var routeGrid = routeHeading && routeHeading.nextElementSibling;
+    if (routeGrid && routeGrid.querySelector("a[href]")) {
+      var routes = [
+        ["/calgary-to-toronto-movers/", "Calgary → Toronto"],
+        ["/calgary-to-vancouver-movers/", "Calgary → Vancouver"],
+        ["/calgary-to-edmonton-movers/", "Calgary → Edmonton"],
+        ["/calgary-to-montreal-movers/", "Calgary → Montreal"],
+        ["/calgary-to-halifax-movers/", "Calgary → Halifax"],
+        ["/calgary-to-winnipeg-movers/", "Calgary → Winnipeg"],
+        ["/calgary-to-ottawa-movers/", "Calgary → Ottawa"],
+      ];
+      var template = routeGrid.querySelector("a[href]");
+      routes.forEach(function (route) {
+        if (routeGrid.querySelector('a[href="' + route[0] + '"]')) return;
+        var link = template.cloneNode(true);
+        link.href = route[0];
+        var label = link.querySelector("span") || link;
+        label.textContent = route[1];
+        routeGrid.appendChild(link);
+      });
+      return true;
+    }
+    if (
+      document.querySelector('[data-pcm-calgary-route-list="1"]') ||
+      document.querySelector('#calgary-route-list-heading')
+    ) return true;
+
+    var main = document.querySelector("main");
+    if (!main) return false;
+
+    var section = document.createElement("section");
+    section.className = "pcm-section";
+    section.setAttribute("data-pcm-calgary-route-list", "1");
+    section.setAttribute("aria-labelledby", "calgary-route-list-heading-live");
+    section.innerHTML = '<h2 id="calgary-route-list-heading-live">Popular Calgary Moving Routes</h2><div class="pcm-links"><a href="/calgary-to-edmonton-movers/">Calgary to Edmonton Movers</a><a href="/calgary-to-vancouver-movers/">Calgary to Vancouver Movers</a><a href="/calgary-to-toronto-movers/">Calgary to Toronto Movers</a><a href="/calgary-to-montreal-movers/">Calgary to Montreal Movers</a><a href="/calgary-to-halifax-movers/">Calgary to Halifax Movers</a><a href="/calgary-to-winnipeg-movers/">Calgary to Winnipeg Movers</a><a href="/calgary-to-ottawa-movers/">Calgary to Ottawa Movers</a></div>';
+    main.appendChild(section);
+    return true;
+  }
+
   function enhanceLongDistanceRouteLinks(path) {
     if (path !== "/long-distance/") return true;
     if (document.querySelector(".pcm-route-link-callout")) return true;
@@ -3520,6 +4063,78 @@
     });
   }
 
+  function getChatNudgeCopy(path) {
+    if (/^\/openai(?:\/|$)/.test(path)) return null;
+    if (path === "/") {
+      return {
+        heading: "Questions about your move?",
+        description: "Ask our AI Moving Assistant — instant answers, 24/7.",
+      };
+    }
+    if (/canada-usa|bc-to-washington|(?:vancouver|seattle)-to-(?:seattle|vancouver|bellevue)-movers/.test(path)) {
+      return {
+        heading: "Moving between Canada and the USA?",
+        description: "Ask about customs, paperwork and moving costs.",
+      };
+    }
+    if (/^\/storage(?:\/|-)|-storage(?:\/|-)/.test(path)) {
+      return {
+        heading: "Need moving or storage advice?",
+        description: "Get instant answers about your storage options.",
+      };
+    }
+    if (/^\/packing(?:\/|-)|-packing(?:\/|-)/.test(path)) {
+      return {
+        heading: "Questions about packing?",
+        description: "Ask about preparation, supplies and packing services.",
+      };
+    }
+    if (/long-distance|cross-country|x-country/.test(path) || isLongDistanceRoutePath(path)) {
+      return {
+        heading: "Planning a long-distance move?",
+        description: "Ask about costs, delivery times, packing and more.",
+      };
+    }
+    return {
+      heading: "Questions about your move?",
+      description: "Ask our AI Moving Assistant — instant answers, 24/7.",
+    };
+  }
+
+  function setChatNudgeCopy(nudge, copy) {
+    var heading = nudge.querySelector(".pcm-chat-nudge__heading");
+    var description = nudge.querySelector(".pcm-chat-nudge__description");
+    if (!heading || !description) return;
+    heading.textContent = copy.heading;
+    description.textContent = copy.description;
+    nudge.setAttribute("aria-label", copy.heading + " " + copy.description);
+  }
+
+  function prepareChatNudge(nudge, copy) {
+    if (nudge.tagName === "BUTTON") {
+      var group = document.createElement("div");
+      group.className = nudge.className;
+      if (nudge.hidden) group.hidden = true;
+      if (nudge.hasAttribute("aria-hidden")) group.setAttribute("aria-hidden", nudge.getAttribute("aria-hidden"));
+      if (nudge.hasAttribute("style")) group.setAttribute("style", nudge.getAttribute("style"));
+      nudge.replaceWith(group);
+      nudge = group;
+    }
+
+    if (!nudge.querySelector(".pcm-chat-nudge__open")) {
+      nudge.innerHTML = '<button type="button" class="pcm-chat-nudge__open"><strong class="pcm-chat-nudge__heading"></strong><span class="pcm-chat-nudge__description"></span></button><button type="button" class="pcm-chat-nudge__dismiss" aria-label="Dismiss AI Moving Assistant invitation">×</button>';
+      nudge.setAttribute("role", "group");
+      var dismissButton = nudge.querySelector(".pcm-chat-nudge__dismiss");
+      dismissButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        dismissChatNudge(nudge);
+      });
+    }
+    setChatNudgeCopy(nudge, copy);
+    return nudge;
+  }
+
   function isChatNudgeDismissed() {
     try {
       return window.sessionStorage && window.sessionStorage.getItem("pcmChatNudgeDismissed") === "1";
@@ -3530,6 +4145,7 @@
 
   function dismissChatNudge(nudge) {
     if (nudge) {
+      if (nudge._pcmNudgeSafeRevealCleanup) nudge._pcmNudgeSafeRevealCleanup();
       nudge.classList.remove("is-visible");
       nudge.setAttribute("aria-hidden", "true");
       nudge.hidden = true;
@@ -3542,9 +4158,95 @@
     }
   }
 
+  function canShowChatNudge(nudge) {
+    if (!nudge || !nudge.offsetWidth || !nudge.offsetHeight) return false;
+
+    var style = window.getComputedStyle(nudge);
+    var width = nudge.offsetWidth;
+    var height = nudge.offsetHeight;
+    var right = parseFloat(style.right);
+    var bottom = parseFloat(style.bottom);
+    var left = style.left !== "auto" ? parseFloat(style.left) : window.innerWidth - right - width;
+    var top = style.top !== "auto" ? parseFloat(style.top) : window.innerHeight - bottom - height;
+    var invitation = { left: left, top: top, right: left + width, bottom: top + height };
+    var controls = document.querySelectorAll(
+      "form input, form select, form textarea, form button, form a, " +
+      ".pcm-sticky-cta a, .pcm-sticky-cta button, header a, header button"
+    );
+
+    for (var i = 0; i < controls.length; i += 1) {
+      var control = controls[i];
+      if (nudge.contains(control)) continue;
+      var rect = control.getBoundingClientRect();
+      if (!rect.width || !rect.height || window.getComputedStyle(control).visibility === "hidden") continue;
+      if (invitation.left < rect.right && invitation.right > rect.left &&
+          invitation.top < rect.bottom && invitation.bottom > rect.top) return false;
+    }
+
+    return true;
+  }
+
+  function bindChatNudgeSafeReveal(nudge) {
+    if (nudge._pcmNudgeSafeRevealCleanup) return;
+
+    var ready = false;
+    var stopped = false;
+    function cleanup() {
+      if (stopped) return;
+      stopped = true;
+      window.clearTimeout(delayTimer);
+      window.removeEventListener("scroll", tryReveal);
+      window.removeEventListener("resize", tryReveal);
+      nudge._pcmNudgeSafeRevealCleanup = null;
+    }
+    function tryReveal() {
+      if (!ready || stopped) return;
+      if (isChatNudgeDismissed()) {
+        cleanup();
+        return;
+      }
+      if (!canShowChatNudge(nudge)) return;
+      cleanup();
+      nudge.hidden = false;
+      nudge.removeAttribute("aria-hidden");
+      nudge.style.display = "";
+      nudge.classList.add("is-visible");
+    }
+
+    var delayTimer = window.setTimeout(function () {
+      ready = true;
+      tryReveal();
+    }, 6500);
+    nudge._pcmNudgeSafeRevealCleanup = cleanup;
+    window.addEventListener("scroll", tryReveal, { passive: true });
+    window.addEventListener("resize", tryReveal);
+  }
+
   function openChatFromNudge() {
     var chatButton = findChatButton();
     if (chatButton) chatButton.click();
+  }
+
+  function bindChatNudgeAutoHide(nudge) {
+    var hideTimer;
+    var wasVisible = false;
+    function syncVisibility() {
+      var visible = nudge.classList.contains("is-visible") && !nudge.hidden &&
+        window.getComputedStyle(nudge).display !== "none";
+      if (visible === wasVisible) return;
+      wasVisible = visible;
+      window.clearTimeout(hideTimer);
+      if (visible) {
+        hideTimer = window.setTimeout(function () {
+          dismissChatNudge(nudge);
+        }, 4000);
+      }
+    }
+    new MutationObserver(syncVisibility).observe(nudge, {
+      attributes: true,
+      attributeFilter: ["class", "hidden", "style"]
+    });
+    syncVisibility();
   }
 
   function bindChatNudgeDismissal(chatButton) {
@@ -3556,8 +4258,12 @@
   }
 
   function initChatNudge() {
+    var copy = getChatNudgeCopy(normalizePath());
+    if (!copy) return true;
+
     var chatButton = findChatButton();
     var existingNudge = document.querySelector(".pcm-chat-nudge");
+    if (existingNudge) existingNudge = prepareChatNudge(existingNudge, copy);
     bindChatNudgeDismissal(chatButton);
 
     if (existingNudge) {
@@ -3565,13 +4271,17 @@
         dismissChatNudge(existingNudge);
       } else {
         existingNudge.hidden = false;
-        existingNudge.removeAttribute("aria-hidden");
+        existingNudge.setAttribute("aria-hidden", "true");
         existingNudge.style.display = "";
+        existingNudge.classList.remove("is-visible");
       }
 
       if (!existingNudge.getAttribute("data-pcm-nudge-bound")) {
         existingNudge.setAttribute("data-pcm-nudge-bound", "1");
-        existingNudge.addEventListener("click", function () {
+        bindChatNudgeAutoHide(existingNudge);
+        bindChatNudgeSafeReveal(existingNudge);
+        existingNudge.addEventListener("click", function (event) {
+          if (event.target && event.target.closest && event.target.closest(".pcm-chat-nudge__dismiss")) return;
           dismissChatNudge(existingNudge);
           openChatFromNudge();
         });
@@ -3583,29 +4293,38 @@
     if (isChatNudgeDismissed()) return true;
     if (!chatButton) return false;
 
-    var nudge = document.createElement("button");
-    nudge.type = "button";
+    var nudge = document.createElement("div");
     nudge.className = "pcm-chat-nudge";
-    nudge.setAttribute("aria-label", "Ask a moving question or get a quick price quote");
-    nudge.innerHTML = "<strong>Not ready for an estimate?</strong><span>Ask us a moving question or get a quick price quote</span>";
+    nudge = prepareChatNudge(nudge, copy);
+    nudge.setAttribute("aria-hidden", "true");
 
-    nudge.addEventListener("click", function () {
+    nudge.addEventListener("click", function (event) {
+      if (event.target && event.target.closest && event.target.closest(".pcm-chat-nudge__dismiss")) return;
       dismissChatNudge(nudge);
       openChatFromNudge();
     });
 
     document.body.appendChild(nudge);
-    window.setTimeout(function () {
-      if (!isChatNudgeDismissed()) nudge.classList.add("is-visible");
-    }, 6500);
+    bindChatNudgeAutoHide(nudge);
+    bindChatNudgeSafeReveal(nudge);
     return true;
   }
 
   function init() {
     installEstimateConversionTracking();
     forceStaticBlogNavigation();
+    installHomepageEstimateIslandLifecycle();
 
     var path = normalizePath();
+    normalizeOwnedRouteFaqArchitecture(path);
+    if (isLongDistanceRoutePath(path)) {
+      var faqAttempts = 0;
+      var faqTimer = window.setInterval(function () {
+        faqAttempts += 1;
+        var faqReady = normalizeOwnedRouteFaqArchitecture(path);
+        if ((faqReady && faqAttempts >= 20) || faqAttempts > 30) window.clearInterval(faqTimer);
+      }, 250);
+    }
 
     var config = getConfig(path);
     if (path === "/calgary-to-montreal-movers/") {
@@ -3617,6 +4336,7 @@
     }
     applyTitleOverride(path);
     normalizeLongDistanceTrustLanguage(path);
+    syncOwnedRouteFaqSchema(path);
     if (path === "/calgary-to-montreal-movers/") {
       var calgaryPricing = document.querySelector(".pcm-route-cost");
       var calgaryRoot = document.getElementById("root");
@@ -3626,9 +4346,7 @@
       }
       return; // Preserve the static Calgary-to-Montreal route structure.
     }
-    if (path === "/montreal-to-calgary-movers/") {
-      return; // Preserve the static Montreal-to-Calgary route structure.
-    }
+    // Montreal-to-Calgary proceeds through the bounded route retries after hydration.
 
     var footerAttempts = 0;
     var footerTimer = window.setInterval(function () {
@@ -3645,7 +4363,8 @@
       routeAttempts += 1;
       var routeLinksDone = enhanceLongDistanceRouteLinks(path);
       var montrealHubLinkDone = enhanceMontrealHubRouteLink(path);
-      if ((routeLinksDone && montrealHubLinkDone) || routeAttempts > 30) {
+      var calgaryHubLinkDone = enhanceCalgaryHubRouteLink(path);
+      if ((routeLinksDone && montrealHubLinkDone && calgaryHubLinkDone) || routeAttempts > 30) {
         window.clearInterval(routeTimer);
       }
     }, 250);
@@ -3656,9 +4375,10 @@
         costGuideAttempts += 1;
         var routesDone = addCostGuideRoutes();
         var popularRoutesDone = addCostGuidePopularRouteLinks();
+        var dedupeDone = dedupeCalgaryWinnipegCostGuideRows();
         var noteDone = addCostGuideIncludedLine();
         var quoteRemoved = removeCostGuideBottomQuoteBlock();
-        if ((routesDone && popularRoutesDone && noteDone && quoteRemoved && costGuideAttempts >= 12) || costGuideAttempts > 30) {
+        if ((routesDone && popularRoutesDone && dedupeDone && noteDone && quoteRemoved && costGuideAttempts >= 12) || costGuideAttempts > 30) {
           window.clearInterval(costGuideTimer);
         }
       }, 250);
@@ -3700,11 +4420,13 @@
       normalizeLongDistanceTrustLanguage(path);
       normalizeMontrealEdmontonRouteContent(path);
       var leadReady = insertLeadPanel(config);
+      syncOwnedRouteFaqSchema(path);
       var contentReady = ensurePortMoodyPageContent(path);
       if ((leadReady && contentReady && attempts >= 20) || attempts > 30) {
         enhanceExistingEstimateForms();
         removeRouteCostBreakdown(path);
         normalizeMontrealEdmontonRouteContent(path);
+        syncOwnedRouteFaqSchema(path);
         window.clearInterval(timer);
       }
     }, 250);
@@ -3717,4 +4439,80 @@
   } else {
     init();
   }
-})();
+
+  // Keep the homepage Facebook link and Organization sameAs synchronized with React.
+  // Observers are limited to the React root and document head; writes are idempotent.
+  function ensureFacebookSameAs() {
+    if (window.location.pathname !== "/") return;
+    var targetUrl = "https://www.facebook.com/PurelyCanadianMovers";
+    ["pcm-org-graph", "local-business-schema"].forEach(function (id) {
+      var script = document.getElementById(id);
+      if (!script || !script.textContent) return;
+      try {
+        var data = JSON.parse(script.textContent);
+        var organizations = Array.isArray(data["@graph"])
+          ? data["@graph"].filter(function (node) {
+              return node && node["@id"] === "https://purelycanadianmovers.com/#organization";
+            })
+          : [data];
+        organizations.forEach(function (organization) {
+          if (!organization || !Array.isArray(organization.sameAs)) return;
+          if (organization.sameAs.indexOf(targetUrl) === -1) {
+            organization.sameAs.push(targetUrl);
+            script.textContent = JSON.stringify(data);
+          }
+        });
+      } catch (_) {
+        // Leave malformed or unrelated schema untouched; no new schema is created.
+      }
+    });
+  }
+
+  function ensureFacebookFooterLink() {
+    if (window.location.pathname !== "/") return;
+    var footer = document.querySelector("#root footer");
+    if (!footer) return;
+    var matches = Array.prototype.slice.call(
+      footer.querySelectorAll('a[href="https://www.facebook.com/PurelyCanadianMovers"]')
+    );
+    var link = matches[0];
+    matches.slice(1).forEach(function (duplicate) { duplicate.remove(); });
+    if (link) return;
+    var links = footer.querySelector("a[href^=\"https://share.google/\"]");
+    var container = links && links.parentElement;
+    if (!container) return;
+    link = document.createElement("a");
+    link.className = "font-body text-xs text-gray-500 hover:text-[#CC1A1A] transition-colors pcm-facebook-footer-link";
+    link.href = "https://www.facebook.com/PurelyCanadianMovers";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", "Purely Canadian Movers on Facebook");
+    link.textContent = "Facebook";
+    container.appendChild(link);
+  }
+
+  function installFacebookEnhancement() {
+    ensureFacebookSameAs();
+    ensureFacebookFooterLink();
+    var root = document.getElementById("root");
+    if (root && !root.__pcmFacebookFooterObserver) {
+      var rootObserver = new MutationObserver(function () {
+        ensureFacebookFooterLink();
+      });
+      rootObserver.observe(root, { childList: true, subtree: true });
+      root.__pcmFacebookFooterObserver = rootObserver;
+    }
+    if (document.head && !document.head.__pcmFacebookSchemaObserver) {
+      var headObserver = new MutationObserver(function () {
+        ensureFacebookSameAs();
+      });
+      headObserver.observe(document.head, { childList: true, subtree: true, characterData: true });
+      document.head.__pcmFacebookSchemaObserver = headObserver;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", installFacebookEnhancement, { once: true });
+  } else {
+    installFacebookEnhancement();
+  }})();
