@@ -1,0 +1,3995 @@
+{
+  "schema": "pcm-manus-analytics-retirement-stage2-source-evidence/v1",
+  "createdAt": "2026-12-08",
+  "worktree": "C:\\Users\\HP\\.codex\\worktrees\\manus-retirement-stage2\\New project",
+  "branch": "codex/manus-retirement-stage2",
+  "stage1Commit": "59b2a78eabd6a5cae067303b1a8d57c6b01ef663",
+  "acceptedPredecessor": {
+    "baselinePath": "C:/Users/HP/PCM-deployment/accepted/calgary-to-halifax-production-20261207/baseline.json",
+    "baselineSha256": "69a8dad13d70d20cd13a9605e9e0fbd8ba7203bb6339e6c8d56faafa44174413",
+    "selectedBaselineSha256": "69a8dad13d70d20cd13a9605e9e0fbd8ba7203bb6339e6c8d56faafa44174413",
+    "acceptanceStatus": "ACCEPTED",
+    "productionVersion": "4b581ce6-b9f8-4ec1-8084-ab3de9d4e597",
+    "acceptedLimitations": [
+      "historical-asset-inventory-owner-attested",
+      "gcvl-agent-estimate-cta-production-verification-incomplete"
+    ],
+    "packageRoot": "C:\\Users\\HP\\PCM-deployment\\runs\\phase4-release1-calgary-to-halifax-20261207-880f3e6\\new-baseline-draft\\package",
+    "manifestFileCount": 364,
+    "integrityVerified": true
+  },
+  "payloadComparison": {
+    "candidatePrepared": false,
+    "comparisonMethod": "in-memory overlay of Stage 2 site-copy bytes on the accepted package; no candidate package, manifest, or release record created",
+    "manifestFileCount": 364,
+    "changedFileCount": 100,
+    "unchangedFileCount": 264,
+    "exactChangedPaths": [
+      "site-copy/404/index.html",
+      "site-copy/abbotsford/index.html",
+      "site-copy/about/index.html",
+      "site-copy/admin/blog/index.html",
+      "site-copy/admin/login/index.html",
+      "site-copy/blog/index.html",
+      "site-copy/burnaby/index.html",
+      "site-copy/calgary-long-distance-movers/index.html",
+      "site-copy/calgary-to-edmonton-movers/index.html",
+      "site-copy/calgary-to-halifax-movers/index.html",
+      "site-copy/calgary-to-toronto-movers/index.html",
+      "site-copy/calgary-to-vancouver-movers/index.html",
+      "site-copy/canada-usa/index.html",
+      "site-copy/contact/index.html",
+      "site-copy/coquitlam/index.html",
+      "site-copy/coquitlam-bc/index.html",
+      "site-copy/cross-country-movers/index.html",
+      "site-copy/cross-country-moving-guide/index.html",
+      "site-copy/delta/index.html",
+      "site-copy/distance/index.html",
+      "site-copy/edmonton-long-distance-movers/index.html",
+      "site-copy/edmonton-to-calgary-movers/index.html",
+      "site-copy/edmonton-to-halifax-movers/index.html",
+      "site-copy/edmonton-to-montreal-movers/index.html",
+      "site-copy/edmonton-to-toronto-movers/index.html",
+      "site-copy/edmonton-to-vancouver-movers/index.html",
+      "site-copy/halifax-long-distance-movers/index.html",
+      "site-copy/halifax-to-calgary-movers/index.html",
+      "site-copy/halifax-to-edmonton-movers/index.html",
+      "site-copy/how-to-choose-a-mover/index.html",
+      "site-copy/index.html",
+      "site-copy/langley/index.html",
+      "site-copy/local/index.html",
+      "site-copy/local-movers-burnaby-bc/index.html",
+      "site-copy/local-movers-delta-bc/index.html",
+      "site-copy/local-movers-in-coquitlam-bc/index.html",
+      "site-copy/local-movers-in-vancouver-bc/index.html",
+      "site-copy/local-movers-new-westminster-bc/index.html",
+      "site-copy/local-movers-north-vancouver-bc/index.html",
+      "site-copy/local-movers-port-moody-bc/index.html",
+      "site-copy/local-movers-richmond-bc/index.html",
+      "site-copy/local-movers-surrey-bc/index.html",
+      "site-copy/local-movers-white-rock-bc/index.html",
+      "site-copy/long-distance/index.html",
+      "site-copy/long-distance-movers-calgary/index.html",
+      "site-copy/long-distance-movers-edmonton/index.html",
+      "site-copy/long-distance-movers-halifax/index.html",
+      "site-copy/long-distance-movers-montreal/index.html",
+      "site-copy/long-distance-movers-ottawa/index.html",
+      "site-copy/long-distance-movers-toronto/index.html",
+      "site-copy/long-distance-movers-victoria/index.html",
+      "site-copy/long-distance-moving-cost-canada/index.html",
+      "site-copy/maple-ridge/index.html",
+      "site-copy/montreal-long-distance-movers/index.html",
+      "site-copy/montreal-to-edmonton-movers/index.html",
+      "site-copy/montreal-to-toronto-movers/index.html",
+      "site-copy/moving-in-abbotsford-bc/index.html",
+      "site-copy/new-westminster/index.html",
+      "site-copy/office/index.html",
+      "site-copy/office-movers-burnaby-bc/index.html",
+      "site-copy/office-movers-coquitlam-bc/index.html",
+      "site-copy/office-movers-in-vancouver-bc/index.html",
+      "site-copy/office-movers-langley-bc/index.html",
+      "site-copy/office-movers-richmond-bc/index.html",
+      "site-copy/office-movers-surrey-bc/index.html",
+      "site-copy/office-movers-vancouver-bc/index.html",
+      "site-copy/ottawa-long-distance-movers/index.html",
+      "site-copy/our-network/index.html",
+      "site-copy/overseas/index.html",
+      "site-copy/packing/index.html",
+      "site-copy/packing-service-in-coquitlam-bc/index.html",
+      "site-copy/packing-services-burnaby-bc/index.html",
+      "site-copy/packing-services-coquitlam-bc/index.html",
+      "site-copy/packing-services-langley-bc/index.html",
+      "site-copy/packing-services-richmond-bc/index.html",
+      "site-copy/packing-services-surrey-bc/index.html",
+      "site-copy/packing-services-vancouver-bc/index.html",
+      "site-copy/pitt-meadows/index.html",
+      "site-copy/port-coquitlam/index.html",
+      "site-copy/port-moody/index.html",
+      "site-copy/richmond/index.html",
+      "site-copy/services/index.html",
+      "site-copy/storage/index.html",
+      "site-copy/surrey/index.html",
+      "site-copy/testimonials/index.html",
+      "site-copy/toronto-long-distance-movers/index.html",
+      "site-copy/toronto-to-calgary-movers/index.html",
+      "site-copy/toronto-to-edmonton-movers/index.html",
+      "site-copy/toronto-to-montreal-movers/index.html",
+      "site-copy/toronto-to-vancouver-movers/index.html",
+      "site-copy/valuation-coverage-protection/index.html",
+      "site-copy/vancouver/index.html",
+      "site-copy/vancouver-long-distance-movers/index.html",
+      "site-copy/vancouver-to-calgary-movers/index.html",
+      "site-copy/vancouver-to-edmonton-movers/index.html",
+      "site-copy/vancouver-to-toronto-movers/index.html",
+      "site-copy/victoria-long-distance-movers/index.html",
+      "site-copy/west-vancouver/index.html",
+      "site-copy/white-rock/index.html",
+      "site-copy/x-country/index.html"
+    ],
+    "allAffectedPageChangesExactScriptDeletion": true,
+    "noScriptOrEndpointInIntendedPackage": true,
+    "unexpectedReferences": [],
+    "files": [
+      {
+        "path": "site-copy/_redirects",
+        "beforeBytes": 7497,
+        "beforeSha256": "1e0ca9dad0ac8a1901a6bed63a7e2160f71f32693d03ed2052512f9051fa62f8",
+        "afterBytes": 7497,
+        "afterSha256": "1e0ca9dad0ac8a1901a6bed63a7e2160f71f32693d03ed2052512f9051fa62f8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/404/index.html",
+        "beforeBytes": 162260,
+        "beforeSha256": "a6554c13c72a9513e6a603af7d278ff91face15fcda40054c427ba02e1c12b1f",
+        "afterBytes": 162139,
+        "afterSha256": "933f109aa1352e3aa4931f41406d9182f6b6c6d5687ff751f37e1212c6c3400e",
+        "changed": true
+      },
+      {
+        "path": "site-copy/abbotsford/index.html",
+        "beforeBytes": 70392,
+        "beforeSha256": "526c647a0cc77c34ad42ac798b62db6ede564a2648a91d8bbb8fd69e2b17c39e",
+        "afterBytes": 70271,
+        "afterSha256": "42d33e986338559d38498e6d00d3fbc093300108ed1fcc8d87502bce585931f6",
+        "changed": true
+      },
+      {
+        "path": "site-copy/about/index.html",
+        "beforeBytes": 89719,
+        "beforeSha256": "e69654612101f050ef7d9beef98e74d6f6a3523068ec232d64ac813b1468a5d0",
+        "afterBytes": 89598,
+        "afterSha256": "00ee4518894dcc48bd4e13ab09a30fed59dc951c4cd7ade5febf6dbb858d472e",
+        "changed": true
+      },
+      {
+        "path": "site-copy/accessibility/index.html",
+        "beforeBytes": 7180,
+        "beforeSha256": "1a60690c81d2a4453fcbbddfac9bcd21ca5a2c4b059b5aec59fb47e60143a6a8",
+        "afterBytes": 7180,
+        "afterSha256": "1a60690c81d2a4453fcbbddfac9bcd21ca5a2c4b059b5aec59fb47e60143a6a8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/admin/blog/index.html",
+        "beforeBytes": 161859,
+        "beforeSha256": "32be44ca5e1c5b662da594d3d5a9f641e984226d7c4fe82cae1bd83a6461bf2c",
+        "afterBytes": 161738,
+        "afterSha256": "ff2c3c49a2c8c4b873af05e1237abbd7d2ef2da664e5c29040f75f90676a3f53",
+        "changed": true
+      },
+      {
+        "path": "site-copy/admin/login/index.html",
+        "beforeBytes": 161859,
+        "beforeSha256": "32be44ca5e1c5b662da594d3d5a9f641e984226d7c4fe82cae1bd83a6461bf2c",
+        "afterBytes": 161738,
+        "afterSha256": "ff2c3c49a2c8c4b873af05e1237abbd7d2ef2da664e5c29040f75f90676a3f53",
+        "changed": true
+      },
+      {
+        "path": "site-copy/android-chrome-192x192.png",
+        "beforeBytes": 27709,
+        "beforeSha256": "10bb8879d3d379268e25efc080130f66e8026de9356ab55579eb282f1cb09dd9",
+        "afterBytes": 27709,
+        "afterSha256": "10bb8879d3d379268e25efc080130f66e8026de9356ab55579eb282f1cb09dd9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/android-chrome-512x512.png",
+        "beforeBytes": 151173,
+        "beforeSha256": "8cb828939cd16b55530f7855be526bf2fddc715d54c24fbc4734e548707a11b8",
+        "afterBytes": 151173,
+        "afterSha256": "8cb828939cd16b55530f7855be526bf2fddc715d54c24fbc4734e548707a11b8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/apple-touch-icon.png",
+        "beforeBytes": 24625,
+        "beforeSha256": "63c0ce3e9d65f0c7baa009e296aaae19d969f0b1152257eef96a78ba174939a6",
+        "afterBytes": 24625,
+        "afterSha256": "63c0ce3e9d65f0c7baa009e296aaae19d969f0b1152257eef96a78ba174939a6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/blog-catalog.js",
+        "beforeBytes": 3508,
+        "beforeSha256": "946f0d4d34e69caa83e2c6d1263ff29547f1fdd97912e08baea8cf569c62af02",
+        "afterBytes": 3508,
+        "afterSha256": "946f0d4d34e69caa83e2c6d1263ff29547f1fdd97912e08baea8cf569c62af02",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/conversion-boost.css",
+        "beforeBytes": 36300,
+        "beforeSha256": "2dff0578968cc88cf62ec9cbf628dadc9a4620304fc9fde8eda9cd958a4dbd6d",
+        "afterBytes": 36300,
+        "afterSha256": "2dff0578968cc88cf62ec9cbf628dadc9a4620304fc9fde8eda9cd958a4dbd6d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/conversion-boost.js",
+        "beforeBytes": 282861,
+        "beforeSha256": "e6bbe4c1947f7f6669f3330404f86dea0940c38fe6b802da6c4d881061b1c492",
+        "afterBytes": 282861,
+        "afterSha256": "e6bbe4c1947f7f6669f3330404f86dea0940c38fe6b802da6c4d881061b1c492",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/index-CNBNs70h.js",
+        "beforeBytes": 2763290,
+        "beforeSha256": "abe192f98f4777d71344eb875dbcedbeef547c5d9dfff6cb863f6de0d94e0a88",
+        "afterBytes": 2763290,
+        "afterSha256": "abe192f98f4777d71344eb875dbcedbeef547c5d9dfff6cb863f6de0d94e0a88",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/index-DOGLBY_X.css",
+        "beforeBytes": 175135,
+        "beforeSha256": "863d267062489729deec834ffd7129a0cb465418875721d4df6a4c0c739ce154",
+        "afterBytes": 175135,
+        "afterSha256": "863d267062489729deec834ffd7129a0cb465418875721d4df6a4c0c739ce154",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2",
+        "beforeBytes": 28076,
+        "beforeSha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+        "afterBytes": 28076,
+        "afterSha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_AMS-Regular-DMm9YOAa.woff",
+        "beforeBytes": 33516,
+        "beforeSha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
+        "afterBytes": 33516,
+        "afterSha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_AMS-Regular-DRggAlZN.ttf",
+        "beforeBytes": 63632,
+        "beforeSha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
+        "afterBytes": 63632,
+        "afterSha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf",
+        "beforeBytes": 12368,
+        "beforeSha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
+        "afterBytes": 12368,
+        "afterSha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff",
+        "beforeBytes": 7716,
+        "beforeSha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
+        "afterBytes": 7716,
+        "afterSha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2",
+        "beforeBytes": 6912,
+        "beforeSha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+        "afterBytes": 6912,
+        "afterSha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff",
+        "beforeBytes": 7656,
+        "beforeSha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
+        "afterBytes": 7656,
+        "afterSha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2",
+        "beforeBytes": 6908,
+        "beforeSha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+        "afterBytes": 6908,
+        "afterSha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf",
+        "beforeBytes": 12344,
+        "beforeSha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
+        "afterBytes": 12344,
+        "afterSha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf",
+        "beforeBytes": 19584,
+        "beforeSha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
+        "afterBytes": 19584,
+        "afterSha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff",
+        "beforeBytes": 13296,
+        "beforeSha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
+        "afterBytes": 13296,
+        "afterSha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2",
+        "beforeBytes": 11348,
+        "beforeSha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+        "afterBytes": 11348,
+        "afterSha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Fraktur-Regular-CB_wures.ttf",
+        "beforeBytes": 19572,
+        "beforeSha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
+        "afterBytes": 19572,
+        "afterSha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2",
+        "beforeBytes": 11316,
+        "beforeSha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+        "afterBytes": 11316,
+        "afterSha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff",
+        "beforeBytes": 13208,
+        "beforeSha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
+        "afterBytes": 13208,
+        "afterSha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Bold-Cx986IdX.woff2",
+        "beforeBytes": 25324,
+        "beforeSha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+        "afterBytes": 25324,
+        "afterSha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Bold-Jm3AIy58.woff",
+        "beforeBytes": 29912,
+        "beforeSha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
+        "afterBytes": 29912,
+        "afterSha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Bold-waoOVXN0.ttf",
+        "beforeBytes": 51336,
+        "beforeSha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
+        "afterBytes": 51336,
+        "afterSha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2",
+        "beforeBytes": 16780,
+        "beforeSha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+        "afterBytes": 16780,
+        "afterSha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf",
+        "beforeBytes": 32968,
+        "beforeSha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
+        "afterBytes": 32968,
+        "afterSha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff",
+        "beforeBytes": 19412,
+        "beforeSha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
+        "afterBytes": 19412,
+        "afterSha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Italic-3WenGoN9.ttf",
+        "beforeBytes": 33580,
+        "beforeSha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
+        "afterBytes": 33580,
+        "afterSha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Italic-BMLOBm91.woff",
+        "beforeBytes": 19676,
+        "beforeSha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
+        "afterBytes": 19676,
+        "afterSha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2",
+        "beforeBytes": 16988,
+        "beforeSha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+        "afterBytes": 16988,
+        "afterSha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Regular-B22Nviop.woff2",
+        "beforeBytes": 26272,
+        "beforeSha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+        "afterBytes": 26272,
+        "afterSha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Regular-Dr94JaBh.woff",
+        "beforeBytes": 30772,
+        "beforeSha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
+        "afterBytes": 30772,
+        "afterSha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Main-Regular-ypZvNtVU.ttf",
+        "beforeBytes": 53580,
+        "beforeSha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
+        "afterBytes": 53580,
+        "afterSha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf",
+        "beforeBytes": 31196,
+        "beforeSha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
+        "afterBytes": 31196,
+        "afterSha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2",
+        "beforeBytes": 16400,
+        "beforeSha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+        "afterBytes": 16400,
+        "afterSha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff",
+        "beforeBytes": 18668,
+        "beforeSha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
+        "afterBytes": 18668,
+        "afterSha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Math-Italic-DA0__PXp.woff",
+        "beforeBytes": 18748,
+        "beforeSha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
+        "afterBytes": 18748,
+        "afterSha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Math-Italic-flOr_0UB.ttf",
+        "beforeBytes": 31308,
+        "beforeSha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
+        "afterBytes": 31308,
+        "afterSha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Math-Italic-t53AETM-.woff2",
+        "beforeBytes": 16440,
+        "beforeSha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+        "afterBytes": 16440,
+        "afterSha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf",
+        "beforeBytes": 24504,
+        "beforeSha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
+        "afterBytes": 24504,
+        "afterSha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2",
+        "beforeBytes": 12216,
+        "beforeSha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+        "afterBytes": 12216,
+        "afterSha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff",
+        "beforeBytes": 14408,
+        "beforeSha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
+        "afterBytes": 14408,
+        "afterSha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2",
+        "beforeBytes": 12028,
+        "beforeSha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+        "afterBytes": 12028,
+        "afterSha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff",
+        "beforeBytes": 14112,
+        "beforeSha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
+        "afterBytes": 14112,
+        "afterSha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf",
+        "beforeBytes": 22364,
+        "beforeSha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
+        "afterBytes": 22364,
+        "afterSha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf",
+        "beforeBytes": 19436,
+        "beforeSha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
+        "afterBytes": 19436,
+        "afterSha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff",
+        "beforeBytes": 12316,
+        "beforeSha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
+        "afterBytes": 12316,
+        "afterSha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2",
+        "beforeBytes": 10344,
+        "beforeSha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+        "afterBytes": 10344,
+        "afterSha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Script-Regular-C5JkGWo-.ttf",
+        "beforeBytes": 16648,
+        "beforeSha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
+        "afterBytes": 16648,
+        "afterSha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Script-Regular-D3wIWfF6.woff2",
+        "beforeBytes": 9644,
+        "beforeSha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+        "afterBytes": 9644,
+        "afterSha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Script-Regular-D5yQViql.woff",
+        "beforeBytes": 10588,
+        "beforeSha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
+        "afterBytes": 10588,
+        "afterSha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size1-Regular-C195tn64.woff",
+        "beforeBytes": 6496,
+        "beforeSha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
+        "afterBytes": 6496,
+        "afterSha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf",
+        "beforeBytes": 12228,
+        "beforeSha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
+        "afterBytes": 12228,
+        "afterSha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2",
+        "beforeBytes": 5468,
+        "beforeSha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+        "afterBytes": 5468,
+        "afterSha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf",
+        "beforeBytes": 11508,
+        "beforeSha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
+        "afterBytes": 11508,
+        "afterSha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2",
+        "beforeBytes": 5208,
+        "beforeSha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+        "afterBytes": 5208,
+        "afterSha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size2-Regular-oD1tc_U0.woff",
+        "beforeBytes": 6188,
+        "beforeSha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
+        "afterBytes": 6188,
+        "afterSha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size3-Regular-CTq5MqoE.woff",
+        "beforeBytes": 4420,
+        "beforeSha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
+        "afterBytes": 4420,
+        "afterSha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf",
+        "beforeBytes": 7588,
+        "beforeSha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
+        "afterBytes": 7588,
+        "afterSha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size4-Regular-BF-4gkZK.woff",
+        "beforeBytes": 5980,
+        "beforeSha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
+        "afterBytes": 5980,
+        "afterSha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2",
+        "beforeBytes": 4928,
+        "beforeSha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+        "afterBytes": 4928,
+        "afterSha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Size4-Regular-DWFBv043.ttf",
+        "beforeBytes": 10364,
+        "beforeSha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
+        "afterBytes": 10364,
+        "afterSha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff",
+        "beforeBytes": 16028,
+        "beforeSha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
+        "afterBytes": 16028,
+        "afterSha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2",
+        "beforeBytes": 13568,
+        "beforeSha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+        "afterBytes": 13568,
+        "afterSha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf",
+        "beforeBytes": 27556,
+        "beforeSha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
+        "afterBytes": 27556,
+        "afterSha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/openai-ads-attribution.js",
+        "beforeBytes": 1849,
+        "beforeSha256": "1e1464c661e20be0c24900f3e399f0fb6595c55ba9a4e3bdc5c177a997ac8007",
+        "afterBytes": 1849,
+        "afterSha256": "1e1464c661e20be0c24900f3e399f0fb6595c55ba9a4e3bdc5c177a997ac8007",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/pcm-chatbot.js",
+        "beforeBytes": 6455,
+        "beforeSha256": "337555f97fb1144a3c9bbb4fa580520fda023ba7916ce74a85f88dfd07dc0035",
+        "afterBytes": 6455,
+        "afterSha256": "337555f97fb1144a3c9bbb4fa580520fda023ba7916ce74a85f88dfd07dc0035",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/static-chat.css",
+        "beforeBytes": 4737,
+        "beforeSha256": "8ede12a1c00752eee8b8b7bd975bcb1654e08ea94dd2bfc84d244ecba216e628",
+        "afterBytes": 4737,
+        "afterSha256": "8ede12a1c00752eee8b8b7bd975bcb1654e08ea94dd2bfc84d244ecba216e628",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/static-chat.js",
+        "beforeBytes": 14947,
+        "beforeSha256": "76f47bf58530a19219e182668ac25b5747023bc669531447f124dd3ed374caf5",
+        "afterBytes": 14947,
+        "afterSha256": "76f47bf58530a19219e182668ac25b5747023bc669531447f124dd3ed374caf5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/static-nav.css",
+        "beforeBytes": 2617,
+        "beforeSha256": "0c657d882a4d23c8a70ee6c802d09b0528a4f0db469819ca7061241118a97f2b",
+        "afterBytes": 2617,
+        "afterSha256": "0c657d882a4d23c8a70ee6c802d09b0528a4f0db469819ca7061241118a97f2b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/static-nav.js",
+        "beforeBytes": 8075,
+        "beforeSha256": "56675a643a20e2d0449c721c68a2fb443f1367e8fd12e1009afcb2591754df3b",
+        "afterBytes": 8075,
+        "afterSha256": "56675a643a20e2d0449c721c68a2fb443f1367e8fd12e1009afcb2591754df3b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step01-calgary-toronto-static.css",
+        "beforeBytes": 1430,
+        "beforeSha256": "7e9d3b99d6f2389b9686342d9a77deaa433222a875dc6307b701e31b72883e53",
+        "afterBytes": 1430,
+        "afterSha256": "7e9d3b99d6f2389b9686342d9a77deaa433222a875dc6307b701e31b72883e53",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step01-calgary-toronto-static.js",
+        "beforeBytes": 2074,
+        "beforeSha256": "de0da997090c54c235f18fd0ea385109e37fb6a70397bb6a3b15ec27716a63b6",
+        "afterBytes": 2074,
+        "afterSha256": "de0da997090c54c235f18fd0ea385109e37fb6a70397bb6a3b15ec27716a63b6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step02-calgary-vancouver-static.js",
+        "beforeBytes": 2188,
+        "beforeSha256": "7fa77e2bd5a431ea9abcb37eb2e8d238b7a97a9b02fde7f6a6dc0abc93704428",
+        "afterBytes": 2188,
+        "afterSha256": "7fa77e2bd5a431ea9abcb37eb2e8d238b7a97a9b02fde7f6a6dc0abc93704428",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step33-calgary-vancouver.css",
+        "beforeBytes": 3203,
+        "beforeSha256": "da04d97e12f40fe8ce6e80928306b56b6a1c3f1b7c3e94beb66556fbffed3e6f",
+        "afterBytes": 3203,
+        "afterSha256": "da04d97e12f40fe8ce6e80928306b56b6a1c3f1b7c3e94beb66556fbffed3e6f",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step33-calgary-vancouver.js",
+        "beforeBytes": 10302,
+        "beforeSha256": "30734f12b218f6abb62690004c71dabb338447a52e414aea927ea0a08fb6e992",
+        "afterBytes": 10302,
+        "afterSha256": "30734f12b218f6abb62690004c71dabb338447a52e414aea927ea0a08fb6e992",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step34-edmonton-winnipeg.css",
+        "beforeBytes": 5682,
+        "beforeSha256": "a1e440929f218b8b346c73917c04e3f668d1f8827bab7c70a3ed8277c270e196",
+        "afterBytes": 5682,
+        "afterSha256": "a1e440929f218b8b346c73917c04e3f668d1f8827bab7c70a3ed8277c270e196",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step34-edmonton-winnipeg.js",
+        "beforeBytes": 10016,
+        "beforeSha256": "da14ee4c8b6041b59ca8e362e4942ca144c6ea54797ce42c65c0448150e3bbc7",
+        "afterBytes": 10016,
+        "afterSha256": "da14ee4c8b6041b59ca8e362e4942ca144c6ea54797ce42c65c0448150e3bbc7",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step35-calgary-edmonton.css",
+        "beforeBytes": 5369,
+        "beforeSha256": "f60d3c67c5d2b4eb015df70e2e3e91ce7b863b5a286f1f977e822c2d3024a19b",
+        "afterBytes": 5369,
+        "afterSha256": "f60d3c67c5d2b4eb015df70e2e3e91ce7b863b5a286f1f977e822c2d3024a19b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step35-calgary-edmonton.js",
+        "beforeBytes": 2687,
+        "beforeSha256": "e5f4bd64ed4cae66f844c8a23dcbca19b2c50fa1b0b24293f5ce43f31bca1b52",
+        "afterBytes": 2687,
+        "afterSha256": "e5f4bd64ed4cae66f844c8a23dcbca19b2c50fa1b0b24293f5ce43f31bca1b52",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step36-montreal-calgary.css",
+        "beforeBytes": 3086,
+        "beforeSha256": "641aded94476bc722efba3eb14dcf73da63d3777b937722bae71cc9f4a6a12cb",
+        "afterBytes": 3086,
+        "afterSha256": "641aded94476bc722efba3eb14dcf73da63d3777b937722bae71cc9f4a6a12cb",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step36-montreal-calgary.js",
+        "beforeBytes": 11588,
+        "beforeSha256": "703913d22840f5887237e06112e90af4f35afa550da1357f49e0e5202a8e5d32",
+        "afterBytes": 11588,
+        "afterSha256": "703913d22840f5887237e06112e90af4f35afa550da1357f49e0e5202a8e5d32",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step37-edmonton-ottawa.css",
+        "beforeBytes": 2197,
+        "beforeSha256": "2e0f7587490ab9889d2fd3374924a05d4ec523883d6ac6dade8815fd57749190",
+        "afterBytes": 2197,
+        "afterSha256": "2e0f7587490ab9889d2fd3374924a05d4ec523883d6ac6dade8815fd57749190",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step37-edmonton-ottawa.js",
+        "beforeBytes": 13359,
+        "beforeSha256": "46c8bfae22d7015f0ffae17c7552503586003873d1f84cfeda614be02d4a6349",
+        "afterBytes": 13359,
+        "afterSha256": "46c8bfae22d7015f0ffae17c7552503586003873d1f84cfeda614be02d4a6349",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step38-toronto-vancouver.css",
+        "beforeBytes": 4290,
+        "beforeSha256": "763a504fe86668d6a37cea7351356af48bc4bcd00bb9dd613b8cb4d028e02b54",
+        "afterBytes": 4290,
+        "afterSha256": "763a504fe86668d6a37cea7351356af48bc4bcd00bb9dd613b8cb4d028e02b54",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step38-toronto-vancouver.js",
+        "beforeBytes": 12441,
+        "beforeSha256": "bb4445d364829f4bc3ce097da3b11deb77495a9fd924dd3005b132508210be0e",
+        "afterBytes": 12441,
+        "afterSha256": "bb4445d364829f4bc3ce097da3b11deb77495a9fd924dd3005b132508210be0e",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step39-toronto-victoria.css",
+        "beforeBytes": 2219,
+        "beforeSha256": "9a2a914876a3b394f6cbb12dc2dffc5adb168025d2c099c55ce33d0f48fb429a",
+        "afterBytes": 2219,
+        "afterSha256": "9a2a914876a3b394f6cbb12dc2dffc5adb168025d2c099c55ce33d0f48fb429a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step39-toronto-victoria.js",
+        "beforeBytes": 10809,
+        "beforeSha256": "20e99ba351b71d63588d5e720e2b5a91a1c0ecfdeb5112285ed51d0993954afd",
+        "afterBytes": 10809,
+        "afterSha256": "20e99ba351b71d63588d5e720e2b5a91a1c0ecfdeb5112285ed51d0993954afd",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step40-vancouver-winnipeg.css",
+        "beforeBytes": 5613,
+        "beforeSha256": "74ca9f8d49e0d2a2b5474b553045e5cc9782f0da2c6b47149d6f2a6ee56429cc",
+        "afterBytes": 5613,
+        "afterSha256": "74ca9f8d49e0d2a2b5474b553045e5cc9782f0da2c6b47149d6f2a6ee56429cc",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step40-vancouver-winnipeg.js",
+        "beforeBytes": 11398,
+        "beforeSha256": "dc7794b448af46ad8811e9099b5b870239bae3a5baa96242f6d5b0e959ba274b",
+        "afterBytes": 11398,
+        "afterSha256": "dc7794b448af46ad8811e9099b5b870239bae3a5baa96242f6d5b0e959ba274b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step41-winnipeg-montreal.css",
+        "beforeBytes": 7440,
+        "beforeSha256": "823be20a24bf0a8227e8f2fd0bd6a3231d1d96b89e83696a43c3456ae0f4e759",
+        "afterBytes": 7440,
+        "afterSha256": "823be20a24bf0a8227e8f2fd0bd6a3231d1d96b89e83696a43c3456ae0f4e759",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step41-winnipeg-montreal.js",
+        "beforeBytes": 10413,
+        "beforeSha256": "bdf7782f858e01fecfcdce4ffecdf56cc80496b49dfaa67087b6344fc2a1f678",
+        "afterBytes": 10413,
+        "afterSha256": "bdf7782f858e01fecfcdce4ffecdf56cc80496b49dfaa67087b6344fc2a1f678",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step42-calgary-ottawa.css",
+        "beforeBytes": 5903,
+        "beforeSha256": "f4c65e462f75388c66a3f75a68f7e1fabc731157d4b20deb54bf4c690b82d9c2",
+        "afterBytes": 5903,
+        "afterSha256": "f4c65e462f75388c66a3f75a68f7e1fabc731157d4b20deb54bf4c690b82d9c2",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step42-calgary-ottawa.js",
+        "beforeBytes": 1232,
+        "beforeSha256": "b085d7e2bd01d840d1a6fd55a7c21f3d4a5602f163eaf954852ba71fdab520df",
+        "afterBytes": 1232,
+        "afterSha256": "b085d7e2bd01d840d1a6fd55a7c21f3d4a5602f163eaf954852ba71fdab520df",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step43-halifax-vancouver.css",
+        "beforeBytes": 10942,
+        "beforeSha256": "387fd6796cc441e1b018cc3befb9750a391b29f3dcfb1a495cd3070526669491",
+        "afterBytes": 10942,
+        "afterSha256": "387fd6796cc441e1b018cc3befb9750a391b29f3dcfb1a495cd3070526669491",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step43-halifax-vancouver.js",
+        "beforeBytes": 1238,
+        "beforeSha256": "612d67f98951e66cc136d220a0db03bfd72bd385f7fba87fa79eee7265e288aa",
+        "afterBytes": 1238,
+        "afterSha256": "612d67f98951e66cc136d220a0db03bfd72bd385f7fba87fa79eee7265e288aa",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step44-calgary-winnipeg-hero.webp",
+        "beforeBytes": 288052,
+        "beforeSha256": "bb5d622818d0c5be0e06041f7dfd54ecdb3ff13a50d37881d9d8ab17b2a58677",
+        "afterBytes": 288052,
+        "afterSha256": "bb5d622818d0c5be0e06041f7dfd54ecdb3ff13a50d37881d9d8ab17b2a58677",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step44-calgary-winnipeg.css",
+        "beforeBytes": 13428,
+        "beforeSha256": "d88e9f82ab931127348293a613ab89dacdd726697c77b544edb75db6baf29e08",
+        "afterBytes": 13428,
+        "afterSha256": "d88e9f82ab931127348293a613ab89dacdd726697c77b544edb75db6baf29e08",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step44-calgary-winnipeg.js",
+        "beforeBytes": 1236,
+        "beforeSha256": "da85dd34f134d8a11e41d11cf18c93a3415b6f148840df6bb55a91df8fe88b44",
+        "afterBytes": 1236,
+        "afterSha256": "da85dd34f134d8a11e41d11cf18c93a3415b6f148840df6bb55a91df8fe88b44",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step45-ottawa-toronto.css",
+        "beforeBytes": 5903,
+        "beforeSha256": "c753080448ebe6427a0cdda3930e927e53dc8ae2b684adcf2d589b74d2b24694",
+        "afterBytes": 5903,
+        "afterSha256": "c753080448ebe6427a0cdda3930e927e53dc8ae2b684adcf2d589b74d2b24694",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step45-ottawa-toronto.js",
+        "beforeBytes": 1232,
+        "beforeSha256": "585b57caafbfb95e540ce06838899b886e0cbdc23dbc6def083dba31ee885220",
+        "afterBytes": 1232,
+        "afterSha256": "585b57caafbfb95e540ce06838899b886e0cbdc23dbc6def083dba31ee885220",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step46-toronto-winnipeg.css",
+        "beforeBytes": 1222,
+        "beforeSha256": "d1104fb0e03b7b4aea9c4aa7531988499bc902e340e969134f9ec7f8becc3ffe",
+        "afterBytes": 1222,
+        "afterSha256": "d1104fb0e03b7b4aea9c4aa7531988499bc902e340e969134f9ec7f8becc3ffe",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step46-toronto-winnipeg.js",
+        "beforeBytes": 1238,
+        "beforeSha256": "f349b06195630684bd9fa606e44e418e48e9031cfa61a5e1c8bf8185908923b5",
+        "afterBytes": 1238,
+        "afterSha256": "f349b06195630684bd9fa606e44e418e48e9031cfa61a5e1c8bf8185908923b5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step47-halifax-toronto.css",
+        "beforeBytes": 7230,
+        "beforeSha256": "4efdb7444b001641a343e56e40bdc7c714a1fd4f7cb064e6ec8fed5a4a3a68d3",
+        "afterBytes": 7230,
+        "afterSha256": "4efdb7444b001641a343e56e40bdc7c714a1fd4f7cb064e6ec8fed5a4a3a68d3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step47-halifax-toronto.js",
+        "beforeBytes": 1377,
+        "beforeSha256": "6a0abe93a5f0ee7ace2b8fb8a45b9a1b5c01a4673b65bf128e205a28f018aa72",
+        "afterBytes": 1377,
+        "afterSha256": "6a0abe93a5f0ee7ace2b8fb8a45b9a1b5c01a4673b65bf128e205a28f018aa72",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step49-seattle-vancouver.css",
+        "beforeBytes": 7219,
+        "beforeSha256": "ab815a1df80d74e9c7d29fc7e04e3471a904785e797a53acf18f5d39dddd89d8",
+        "afterBytes": 7219,
+        "afterSha256": "ab815a1df80d74e9c7d29fc7e04e3471a904785e797a53acf18f5d39dddd89d8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/step49-seattle-vancouver.js",
+        "beforeBytes": 1381,
+        "beforeSha256": "be6f0c2961234aef07402f8fadd1bc48aaafb2cfd3d4e8301e678171abe39ad9",
+        "afterBytes": 1381,
+        "afterSha256": "be6f0c2961234aef07402f8fadd1bc48aaafb2cfd3d4e8301e678171abe39ad9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/assets/toronto-calgary-relocation.js",
+        "beforeBytes": 7101,
+        "beforeSha256": "a510afa1fe2a565df270ce49795fbfecfcfd07533cb271058c557a33216d5e53",
+        "afterBytes": 7101,
+        "afterSha256": "a510afa1fe2a565df270ce49795fbfecfcfd07533cb271058c557a33216d5e53",
+        "changed": false
+      },
+      {
+        "path": "site-copy/bc-to-washington-movers/index.html",
+        "beforeBytes": 94861,
+        "beforeSha256": "9753acef6e1714bc56be0157b8b1e7c0d5d03594f152d5eaa98b3df061094a95",
+        "afterBytes": 94861,
+        "afterSha256": "9753acef6e1714bc56be0157b8b1e7c0d5d03594f152d5eaa98b3df061094a95",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/avoid-cheap-long-distance-moving-quotes-fake-reviews-1779301349239/index.html",
+        "beforeBytes": 21236,
+        "beforeSha256": "7bdc25a7d29b6e45ae85271b4c2181dce1a2d91ce974672c260860baead90c37",
+        "afterBytes": 21236,
+        "afterSha256": "7bdc25a7d29b6e45ae85271b4c2181dce1a2d91ce974672c260860baead90c37",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/content/post-template.html",
+        "beforeBytes": 1422,
+        "beforeSha256": "6f6efe7b992135a1e39883587d5e5aa5fd266499067e78d829556047cf157b06",
+        "afterBytes": 1422,
+        "afterSha256": "6f6efe7b992135a1e39883587d5e5aa5fd266499067e78d829556047cf157b06",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/content/posts.json",
+        "beforeBytes": 2216,
+        "beforeSha256": "834fc070a2f6c500f6764e99dd41f6ffc43e0c92c1525fae5659edb42a9d7af5",
+        "afterBytes": 2216,
+        "afterSha256": "834fc070a2f6c500f6764e99dd41f6ffc43e0c92c1525fae5659edb42a9d7af5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/content/README.md",
+        "beforeBytes": 549,
+        "beforeSha256": "49dd9a989fbb139af469cc05797ddc0f87084b19269a1bdda338f57a0f23067d",
+        "afterBytes": 549,
+        "afterSha256": "49dd9a989fbb139af469cc05797ddc0f87084b19269a1bdda338f57a0f23067d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/cost-to-move-toronto-to-vancouver/index.html",
+        "beforeBytes": 15749,
+        "beforeSha256": "3e18ccd639a13a919fd50baf0faf05cadb93720c52efc6c1e50966c2517a0193",
+        "afterBytes": 15749,
+        "afterSha256": "3e18ccd639a13a919fd50baf0faf05cadb93720c52efc6c1e50966c2517a0193",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/cross-canada-moving-vanline-agent-networks/index.html",
+        "beforeBytes": 20512,
+        "beforeSha256": "6c09efe42068ed554319dc96843c9334e79bfd79f136b124e3a9b6e987efe2a8",
+        "afterBytes": 20512,
+        "afterSha256": "6c09efe42068ed554319dc96843c9334e79bfd79f136b124e3a9b6e987efe2a8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/cross-canada-moving-vanline-networks/index.html",
+        "beforeBytes": 14096,
+        "beforeSha256": "c3ad06cc694dc8e45782c653fe11e909d8a79ef2d45477e87dd58a82d18fada8",
+        "afterBytes": 14096,
+        "afterSha256": "c3ad06cc694dc8e45782c653fe11e909d8a79ef2d45477e87dd58a82d18fada8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/how-long-to-move-across-canada-timelines/index.html",
+        "beforeBytes": 14158,
+        "beforeSha256": "1cf1a989e80f3ef78947b6936fce5c20b55602923ac3b6ad56d98891a2f8583f",
+        "afterBytes": 14158,
+        "afterSha256": "1cf1a989e80f3ef78947b6936fce5c20b55602923ac3b6ad56d98891a2f8583f",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/images/.gitkeep",
+        "beforeBytes": 2,
+        "beforeSha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+        "afterBytes": 2,
+        "afterSha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/index.html",
+        "beforeBytes": 41913,
+        "beforeSha256": "1b33ad014932a769b4b74a6ea6ffbf32bbda9f9df6c1be5d2cdb418fbaadd6b6",
+        "afterBytes": 41795,
+        "afterSha256": "f9f3a404e9e5e2827200869f71612d5197fa8825f1a561cb00a23752e83b1370",
+        "changed": true
+      },
+      {
+        "path": "site-copy/blog/long-distance-move-to-vancouver-guide/index.html",
+        "beforeBytes": 14266,
+        "beforeSha256": "46fbb80e730c080ba38b09b5b22e77206b1de2ec6ff906ef7dc47ad3033314ea",
+        "afterBytes": 14266,
+        "afterSha256": "46fbb80e730c080ba38b09b5b22e77206b1de2ec6ff906ef7dc47ad3033314ea",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/moving-from-montreal-purely-canadian-movers/index.html",
+        "beforeBytes": 13494,
+        "beforeSha256": "cd278160ff382bdccbe49547b8244a8df911fc5038d2685b3a4e99ee879b9439",
+        "afterBytes": 13494,
+        "afterSha256": "cd278160ff382bdccbe49547b8244a8df911fc5038d2685b3a4e99ee879b9439",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/ottawa-to-western-canada-movers-purely-canadian/index.html",
+        "beforeBytes": 14662,
+        "beforeSha256": "67a4e4c3051233d24d43f72c976fed535d85ec73ff83640ce96b9c49ce6bc9dc",
+        "afterBytes": 14662,
+        "afterSha256": "67a4e4c3051233d24d43f72c976fed535d85ec73ff83640ce96b9c49ce6bc9dc",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/toronto-to-western-canada-purely-canadian-movers/index.html",
+        "beforeBytes": 19940,
+        "beforeSha256": "b28cf11de594f2e68f5ea0c2f2a0b8408f9d2fb00512deca0001b1e88f4d1798",
+        "afterBytes": 19940,
+        "afterSha256": "b28cf11de594f2e68f5ea0c2f2a0b8408f9d2fb00512deca0001b1e88f4d1798",
+        "changed": false
+      },
+      {
+        "path": "site-copy/blog/what-happens-during-a-long-distance-move/index.html",
+        "beforeBytes": 19938,
+        "beforeSha256": "b9e84ebf81e5e2f5a96bd21152eef3076dd4e9317d29834346df4b2a91f38480",
+        "afterBytes": 19938,
+        "afterSha256": "b9e84ebf81e5e2f5a96bd21152eef3076dd4e9317d29834346df4b2a91f38480",
+        "changed": false
+      },
+      {
+        "path": "site-copy/burnaby/index.html",
+        "beforeBytes": 72570,
+        "beforeSha256": "eeeb504e030d5b9fdcf471315a73f769267a48d189a7e191ddc430bac4617d1a",
+        "afterBytes": 72449,
+        "afterSha256": "289e5b5090a6c1b238e22e433115ccc097d2794b84b83d93d217499de10da691",
+        "changed": true
+      },
+      {
+        "path": "site-copy/calgary-long-distance-movers/index.html",
+        "beforeBytes": 124671,
+        "beforeSha256": "5f5ff58a5d78bb023a7ff2cc3d03ad4d61bea8ce33cc447ad07f31e816531527",
+        "afterBytes": 124550,
+        "afterSha256": "997cbababfdcdf8f2f8e400f3793e78ea4d1d89ea96e50daef449ed4dd1e92d6",
+        "changed": true
+      },
+      {
+        "path": "site-copy/calgary-to-edmonton-movers/index.html",
+        "beforeBytes": 99145,
+        "beforeSha256": "a80be2e4e124789f6497d700337968ae16ff8ea5bbddbdeba3d03474f83abd03",
+        "afterBytes": 99024,
+        "afterSha256": "0c9d1db105b08e0b48af60d491146696378d5f6c0995715a59e3e90d762451ef",
+        "changed": true
+      },
+      {
+        "path": "site-copy/calgary-to-halifax-movers/index.html",
+        "beforeBytes": 131347,
+        "beforeSha256": "d85688d8a8132d85e8a9984f547213318f74fbba0bedf39cb780dccf656268cb",
+        "afterBytes": 131226,
+        "afterSha256": "3494fa352c060c5d62cc2c3374acadd37489a054af16f0696d1eb1ccf315a982",
+        "changed": true
+      },
+      {
+        "path": "site-copy/calgary-to-montreal-movers/index.html",
+        "beforeBytes": 49881,
+        "beforeSha256": "8455aaaff67c4e6fc362da79d4fdf2f2b4aaa76a2201f041de69a588f9c27af9",
+        "afterBytes": 49881,
+        "afterSha256": "8455aaaff67c4e6fc362da79d4fdf2f2b4aaa76a2201f041de69a588f9c27af9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/calgary-to-ottawa-movers/index.html",
+        "beforeBytes": 71896,
+        "beforeSha256": "858d5e07a2051286fe6a9d3d51be0b994da18d598c1d5f63b70d2922fc8cd7d0",
+        "afterBytes": 71896,
+        "afterSha256": "858d5e07a2051286fe6a9d3d51be0b994da18d598c1d5f63b70d2922fc8cd7d0",
+        "changed": false
+      },
+      {
+        "path": "site-copy/calgary-to-toronto-movers/index.html",
+        "beforeBytes": 120253,
+        "beforeSha256": "54c364f81b82521053f7ed5b3f8be12dacf9f80ef0b4f9067dcd9380341bd8ee",
+        "afterBytes": 120132,
+        "afterSha256": "071df9952990ad8c4f865349bfe441acaec26aba51d07a17a4852e4e663d5f03",
+        "changed": true
+      },
+      {
+        "path": "site-copy/calgary-to-vancouver-movers/index.html",
+        "beforeBytes": 113918,
+        "beforeSha256": "76603f047e968d4ad7911851058d8f028673bf0ec75b2c17cc4ebfc8dbaf31a4",
+        "afterBytes": 113797,
+        "afterSha256": "60af8c962608d7e22fd8eee3ff98eabd33231120d0b710aea8bb579ed5c143e4",
+        "changed": true
+      },
+      {
+        "path": "site-copy/calgary-to-winnipeg-movers/index.html",
+        "beforeBytes": 112611,
+        "beforeSha256": "ee73aaadbf914a44a0f2e6648b75f21d99adb070c0e23b8e87e1b38ef905dd47",
+        "afterBytes": 112611,
+        "afterSha256": "ee73aaadbf914a44a0f2e6648b75f21d99adb070c0e23b8e87e1b38ef905dd47",
+        "changed": false
+      },
+      {
+        "path": "site-copy/canada-usa/index.html",
+        "beforeBytes": 90937,
+        "beforeSha256": "eae7065ff1fe062288a4f5ecbaee2958739c2d7d28e3d37f77fc0158b3e0c5a9",
+        "afterBytes": 90816,
+        "afterSha256": "44db72e70f10fe87860060208a1171a9570431b8c0819af7dc94f571928317a0",
+        "changed": true
+      },
+      {
+        "path": "site-copy/catalog/faqs.json",
+        "beforeBytes": 6072,
+        "beforeSha256": "5a3d6de8a74f99e6c2cbc8f341e743d925409dfec4039c35a037f306808c56aa",
+        "afterBytes": 6072,
+        "afterSha256": "5a3d6de8a74f99e6c2cbc8f341e743d925409dfec4039c35a037f306808c56aa",
+        "changed": false
+      },
+      {
+        "path": "site-copy/catalog/knowledge-catalog.json",
+        "beforeBytes": 18032,
+        "beforeSha256": "afede72e5201a92bfccb4897dc93b80693428203b48744fb4ede94ff29bff25c",
+        "afterBytes": 18032,
+        "afterSha256": "afede72e5201a92bfccb4897dc93b80693428203b48744fb4ede94ff29bff25c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/catalog/locations.json",
+        "beforeBytes": 223,
+        "beforeSha256": "56bb7618bde2f965acb423497f6cfac686926ee5290b704ef3cac9792c5d8677",
+        "afterBytes": 223,
+        "afterSha256": "56bb7618bde2f965acb423497f6cfac686926ee5290b704ef3cac9792c5d8677",
+        "changed": false
+      },
+      {
+        "path": "site-copy/catalog/policies.json",
+        "beforeBytes": 1612,
+        "beforeSha256": "821776afbe5426320287f43c525f647c4aa875c68ffde2524aea12fdc00adce5",
+        "afterBytes": 1612,
+        "afterSha256": "821776afbe5426320287f43c525f647c4aa875c68ffde2524aea12fdc00adce5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/catalog/pricing.json",
+        "beforeBytes": 4177,
+        "beforeSha256": "73459f0a2091094b6479d05bdecc05d87d8b6ab494d374cb8f2ec7822fc6bcad",
+        "afterBytes": 4177,
+        "afterSha256": "73459f0a2091094b6479d05bdecc05d87d8b6ab494d374cb8f2ec7822fc6bcad",
+        "changed": false
+      },
+      {
+        "path": "site-copy/catalog/services.json",
+        "beforeBytes": 5771,
+        "beforeSha256": "5e19f8ab12eee2ca24a185992e3bc90509828bbadbc880ccf0b463e6e769a4f8",
+        "afterBytes": 5771,
+        "afterSha256": "5e19f8ab12eee2ca24a185992e3bc90509828bbadbc880ccf0b463e6e769a4f8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/claims-support/index.html",
+        "beforeBytes": 7483,
+        "beforeSha256": "58a0be338b82fac23009a50cd7ae73d6fcc57a9f565dbb57e188bafe7e0ef744",
+        "afterBytes": 7483,
+        "afterSha256": "58a0be338b82fac23009a50cd7ae73d6fcc57a9f565dbb57e188bafe7e0ef744",
+        "changed": false
+      },
+      {
+        "path": "site-copy/community/surrey-christmas-bureau/index.html",
+        "beforeBytes": 10049,
+        "beforeSha256": "bd843f9144910ef99df6c4f5316c8981c453764a12259ac4aaa116abb7302955",
+        "afterBytes": 10049,
+        "afterSha256": "bd843f9144910ef99df6c4f5316c8981c453764a12259ac4aaa116abb7302955",
+        "changed": false
+      },
+      {
+        "path": "site-copy/company-proof/index.html",
+        "beforeBytes": 11164,
+        "beforeSha256": "d0b7fc72d774aa8d0146fa0b9f31bc2ef2269fc608c0dd6aa209e30742e5ae0b",
+        "afterBytes": 11164,
+        "afterSha256": "d0b7fc72d774aa8d0146fa0b9f31bc2ef2269fc608c0dd6aa209e30742e5ae0b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/contact/index.html",
+        "beforeBytes": 110017,
+        "beforeSha256": "9b8778eb0e16fe8e0f4a947b4f86a9c57a1452e974d525615e4a788dff40bd2b",
+        "afterBytes": 109896,
+        "afterSha256": "b5ecadea34a5bbc47afc9be4d260d43b1f59603a6e7d69a749dd2a694cff832e",
+        "changed": true
+      },
+      {
+        "path": "site-copy/coquitlam/index.html",
+        "beforeBytes": 103278,
+        "beforeSha256": "7831ae4486a1b3ddcda48d9cdcb3914985fc409ba9e62751e8f3488337aa8355",
+        "afterBytes": 103157,
+        "afterSha256": "ca857291d20c1d30feb147044439a8b4b002883d9a5912f1f6769c7a19acd375",
+        "changed": true
+      },
+      {
+        "path": "site-copy/coquitlam-bc/index.html",
+        "beforeBytes": 91564,
+        "beforeSha256": "c8d610f2da4eed5b135d86c86e65942ba9a0f0ed1e96a9567c5789fca3b58d6e",
+        "afterBytes": 91443,
+        "afterSha256": "b26275b1d198a49b889d77e0fba2114b4e274ea579015ee2c124fa659734d977",
+        "changed": true
+      },
+      {
+        "path": "site-copy/corporate-moves-employee-relocation-in-coquitlam-bc/index.html",
+        "beforeBytes": 18761,
+        "beforeSha256": "d050b5f86206a4ae64a3623cc9f8f4b4eacb310c380b31687806a9f257a12ec9",
+        "afterBytes": 18761,
+        "afterSha256": "d050b5f86206a4ae64a3623cc9f8f4b4eacb310c380b31687806a9f257a12ec9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/cross-country-movers/index.html",
+        "beforeBytes": 91136,
+        "beforeSha256": "0d34350327d548244ed01bf7b95e5dff92a643ea4e403f2d570f61685a5870b7",
+        "afterBytes": 91015,
+        "afterSha256": "09c6f859269bd34090effdd8f7603ef985e48a55d0d113a41bbdf9e2c57e0490",
+        "changed": true
+      },
+      {
+        "path": "site-copy/cross-country-moving-guide/index.html",
+        "beforeBytes": 118997,
+        "beforeSha256": "2da44b9eafc87b9dc046efb956f4dc8c52274c90ab81048c70f8e1f2992c6ab5",
+        "afterBytes": 118876,
+        "afterSha256": "d1289ea74401db422e9c353d22233a404ee1ab52eb85e9a98b4c3170eb1f2905",
+        "changed": true
+      },
+      {
+        "path": "site-copy/delta/index.html",
+        "beforeBytes": 81329,
+        "beforeSha256": "dd365d17f4ae9192f23de2718a688aefb213370f8bdd3973c29f131edf017c0e",
+        "afterBytes": 81208,
+        "afterSha256": "5cd55f63149d7d685dc3f2a0a0969e214b20f92b3cf52b841ad02b10a595a120",
+        "changed": true
+      },
+      {
+        "path": "site-copy/distance/index.html",
+        "beforeBytes": 105122,
+        "beforeSha256": "e2cbeb17fc6a6f9f8c4d381f160310f271fced28e8d62e9c62e1da5d58ea42e9",
+        "afterBytes": 105001,
+        "afterSha256": "b53b8d44374fde992f28fe6c17664bcfe43a6c4a5b47af68d5de09f21a987ec6",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-long-distance-movers/index.html",
+        "beforeBytes": 106180,
+        "beforeSha256": "c2f3b45be6994c57621b15013f903425595e38adc9b4aa2c3f317dbadb5fef3f",
+        "afterBytes": 106059,
+        "afterSha256": "c90236b9222203ec4411ceafb9b86bab846e893dec3d8862a875ad708277cf35",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-to-calgary-movers/index.html",
+        "beforeBytes": 99156,
+        "beforeSha256": "77dc0254c021f4335eaf420e53b144c1fad9b6d8cae73846149a22103941c545",
+        "afterBytes": 99035,
+        "afterSha256": "ca641201157a4bd5260d58c9382f7c7c69f805c1b72a1ba4dee8f640e795afba",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-to-halifax-movers/index.html",
+        "beforeBytes": 137953,
+        "beforeSha256": "916778f61535de8824a4696448757cb681b642c9f03fffc1599332108f0a3bc8",
+        "afterBytes": 137832,
+        "afterSha256": "0ea2ffa56afaa6c8d9538e070d6261ce90e29a7d8576b80009a7a53f655b86ae",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-to-montreal-movers/index.html",
+        "beforeBytes": 130103,
+        "beforeSha256": "772a876c6c2f05f5a380d26758956d03c6e79cb63d4056c655eb5d98734833b4",
+        "afterBytes": 129982,
+        "afterSha256": "3c547412db9a06d82d3a07fb78366e1903870f4db6628aa3b2611b02181fe11b",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-to-ottawa-movers/index.html",
+        "beforeBytes": 49187,
+        "beforeSha256": "fb649eecfe21cd63699baff0527bc6bb0533cd93bb53e9da38adc94037f2c69d",
+        "afterBytes": 49187,
+        "afterSha256": "fb649eecfe21cd63699baff0527bc6bb0533cd93bb53e9da38adc94037f2c69d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/edmonton-to-toronto-movers/index.html",
+        "beforeBytes": 123645,
+        "beforeSha256": "0208bd7d87e26ea4aab24e1bfef452530d0d7dc6eb1682e13feccf497887f116",
+        "afterBytes": 123524,
+        "afterSha256": "eb15016218842ad1debdf290d282cfe261b88e0d85732baa3da6d9d7e2ccf0b6",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-to-vancouver-movers/index.html",
+        "beforeBytes": 92077,
+        "beforeSha256": "6deec54f0d8c37ffa016f2bdf9e4e413088e41a7343379c2e004743087b7be98",
+        "afterBytes": 91956,
+        "afterSha256": "4d47457387ab003127a1b4ee03df7e0492f089552fd6a28d883377a2a895cf67",
+        "changed": true
+      },
+      {
+        "path": "site-copy/edmonton-to-winnipeg-movers/index.html",
+        "beforeBytes": 54676,
+        "beforeSha256": "383fecd977584d7e9c4463fd8958fb39025e749130e0a1a5e3b0ae9a386cf338",
+        "afterBytes": 54676,
+        "afterSha256": "383fecd977584d7e9c4463fd8958fb39025e749130e0a1a5e3b0ae9a386cf338",
+        "changed": false
+      },
+      {
+        "path": "site-copy/estimate-booking-policy/index.html",
+        "beforeBytes": 8005,
+        "beforeSha256": "268036ca727c5b113421068fb73cc982fd3813e5d9aed1a88afd428310fd5f07",
+        "afterBytes": 8005,
+        "afterSha256": "268036ca727c5b113421068fb73cc982fd3813e5d9aed1a88afd428310fd5f07",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/hero-truck_dad4e475.png",
+        "beforeBytes": 480949,
+        "beforeSha256": "e4a4ec1ceea6e4dbe36e6c5c70e8218d01fea7db2f2da5a08c1e2f99405dde24",
+        "afterBytes": 480949,
+        "afterSha256": "e4a4ec1ceea6e4dbe36e6c5c70e8218d01fea7db2f2da5a08c1e2f99405dde24",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/pcm-logo_d704acbc.png",
+        "beforeBytes": 508899,
+        "beforeSha256": "26b3c2bf0ea89f2cf1308b15ce90a391d7cf0cf939854823beafa1151560dd79",
+        "afterBytes": 508899,
+        "afterSha256": "26b3c2bf0ea89f2cf1308b15ce90a391d7cf0cf939854823beafa1151560dd79",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/pcm-logo_e56ce780.png",
+        "beforeBytes": 508899,
+        "beforeSha256": "26b3c2bf0ea89f2cf1308b15ce90a391d7cf0cf939854823beafa1151560dd79",
+        "afterBytes": 508899,
+        "afterSha256": "26b3c2bf0ea89f2cf1308b15ce90a391d7cf0cf939854823beafa1151560dd79",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/suppliesplus-logo_aa2e16d3.webp",
+        "beforeBytes": 28380,
+        "beforeSha256": "972b26b7dcc4b49305860a96207ad46cd3a383af09e5a9cfb614634b01aa2142",
+        "afterBytes": 28380,
+        "afterSha256": "972b26b7dcc4b49305860a96207ad46cd3a383af09e5a9cfb614634b01aa2142",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/Trucks33and34_ff8dc052.jpg",
+        "beforeBytes": 257538,
+        "beforeSha256": "269a5542ec9176b8a71abbd7cf95c84976ee4abedbafa2eaabdfe09d414088b1",
+        "afterBytes": 257538,
+        "afterSha256": "269a5542ec9176b8a71abbd7cf95c84976ee4abedbafa2eaabdfe09d414088b1",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-advanced-storage_a8e11879.png",
+        "beforeBytes": 25300,
+        "beforeSha256": "c19720a43b9c7d886731a244f935bebeba2d5cdbcaf3ba5ba38974e40961b59c",
+        "afterBytes": 25300,
+        "afterSha256": "c19720a43b9c7d886731a244f935bebeba2d5cdbcaf3ba5ba38974e40961b59c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-cam_d0fd983a.jpg",
+        "beforeBytes": 6489,
+        "beforeSha256": "8b87a72f2bb31c56c34bcffbff534ce38be74c8c3ebb3ef066f5b376410058ea",
+        "afterBytes": 6489,
+        "afterSha256": "8b87a72f2bb31c56c34bcffbff534ce38be74c8c3ebb3ef066f5b376410058ea",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-coquitlam-express_bffff2e3.png",
+        "beforeBytes": 9817,
+        "beforeSha256": "092bbf3989196ec85797c8eb971617c984fd4094efe208f3bab0a2760e9fbda3",
+        "afterBytes": 9817,
+        "afterSha256": "092bbf3989196ec85797c8eb971617c984fd4094efe208f3bab0a2760e9fbda3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-gcvl_f751b99b.png",
+        "beforeBytes": 36409,
+        "beforeSha256": "a99b106d18df18dd1f270e1bd959fe6d0e38668477f95566437519d5efe8e932",
+        "afterBytes": 36409,
+        "afterSha256": "a99b106d18df18dd1f270e1bd959fe6d0e38668477f95566437519d5efe8e932",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-hansens_d1c00a6d.jpg",
+        "beforeBytes": 28186,
+        "beforeSha256": "05cdf3db5e371ff0972efe3f9f0df6915e27141ba55d9c033e4efcde2555f004",
+        "afterBytes": 28186,
+        "afterSha256": "05cdf3db5e371ff0972efe3f9f0df6915e27141ba55d9c033e4efcde2555f004",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-livingston_9df6de82.jpg",
+        "beforeBytes": 3421,
+        "beforeSha256": "ec4c2ba4921945e9898c21d64808c0a849b4cb8284f01de33e6f6c933284b3c5",
+        "afterBytes": 3421,
+        "afterSha256": "ec4c2ba4921945e9898c21d64808c0a849b4cb8284f01de33e6f6c933284b3c5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/vendor-movebuddy_1674bde1.jpg",
+        "beforeBytes": 6994,
+        "beforeSha256": "6f7517cdbd624f110591af56a4156223133f19559daa473a33bb47fa89c7e463",
+        "afterBytes": 6994,
+        "afterSha256": "6f7517cdbd624f110591af56a4156223133f19559daa473a33bb47fa89c7e463",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/Wade_e7f5a2e2.webp",
+        "beforeBytes": 104134,
+        "beforeSha256": "c1694a931bce9f0a5c982cce29b9f92f39b331be52db77c978da3bf678657a04",
+        "afterBytes": 104134,
+        "afterSha256": "c1694a931bce9f0a5c982cce29b9f92f39b331be52db77c978da3bf678657a04",
+        "changed": false
+      },
+      {
+        "path": "site-copy/external/d2xsxph8kpxj0f.cloudfront.net/310519663508689911/FhisZ7WXCdcqNnJdX5VyAC/WhalenTractortrailer_53058634.webp",
+        "beforeBytes": 342460,
+        "beforeSha256": "33968bb521eef24ec700df78dcf47ef1abf87726548eb6612afea31f00c40023",
+        "afterBytes": 342460,
+        "afterSha256": "33968bb521eef24ec700df78dcf47ef1abf87726548eb6612afea31f00c40023",
+        "changed": false
+      },
+      {
+        "path": "site-copy/faq.md",
+        "beforeBytes": 4251,
+        "beforeSha256": "61f73b890095963b7342a5ad7281386fc0c29fee76e6a9c1301aef09e0fd347a",
+        "afterBytes": 4251,
+        "afterSha256": "61f73b890095963b7342a5ad7281386fc0c29fee76e6a9c1301aef09e0fd347a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/favicon-16x16.png",
+        "beforeBytes": 525,
+        "beforeSha256": "427917a949a9312c6142547d8d9f71d778df41b905a9407593490494494c0d63",
+        "afterBytes": 525,
+        "afterSha256": "427917a949a9312c6142547d8d9f71d778df41b905a9407593490494494c0d63",
+        "changed": false
+      },
+      {
+        "path": "site-copy/favicon-32x32.png",
+        "beforeBytes": 1326,
+        "beforeSha256": "7438f9015418808337ff13500dbe2dc4d78ad5239a68d07aac821d0b1fad286e",
+        "afterBytes": 1326,
+        "afterSha256": "7438f9015418808337ff13500dbe2dc4d78ad5239a68d07aac821d0b1fad286e",
+        "changed": false
+      },
+      {
+        "path": "site-copy/favicon.ico",
+        "beforeBytes": 68254,
+        "beforeSha256": "a033d3d3657a12276a81168f447e25129dcf8ca77341f7c9910cfeb5ae7f6002",
+        "afterBytes": 68254,
+        "afterSha256": "a033d3d3657a12276a81168f447e25129dcf8ca77341f7c9910cfeb5ae7f6002",
+        "changed": false
+      },
+      {
+        "path": "site-copy/great-canadian-vanlines-agent/index.html",
+        "beforeBytes": 20647,
+        "beforeSha256": "879ec5b80719097e117e5a7300d64354a8eb9846fd2ce5b1eeb7beaf42dd4aa0",
+        "afterBytes": 20647,
+        "afterSha256": "879ec5b80719097e117e5a7300d64354a8eb9846fd2ce5b1eeb7beaf42dd4aa0",
+        "changed": false
+      },
+      {
+        "path": "site-copy/halifax-long-distance-movers/index.html",
+        "beforeBytes": 125001,
+        "beforeSha256": "00d35fccc9a9bf53fdad5617ba0a3f564052a59e51ff651ca9437ab437a70b31",
+        "afterBytes": 124880,
+        "afterSha256": "d70c47c53037f083aa99bd13d34768f16a92af9092208fa83f9bb96ed33346a0",
+        "changed": true
+      },
+      {
+        "path": "site-copy/halifax-to-calgary-movers/index.html",
+        "beforeBytes": 137420,
+        "beforeSha256": "711abc8dfe7bf3b9392a183f30523fded717d98cc9e9055f6d4d8a4267257fbc",
+        "afterBytes": 137299,
+        "afterSha256": "9a4af12e5c9f6f6b72124e6e9e42c58149dd722f4c11dd96cd9545c57d24a859",
+        "changed": true
+      },
+      {
+        "path": "site-copy/halifax-to-edmonton-movers/index.html",
+        "beforeBytes": 137918,
+        "beforeSha256": "089e117ac7b053e0640b2043f5fa55b9497793f6dd1194ce32954789cc66ad65",
+        "afterBytes": 137797,
+        "afterSha256": "de699f3071e66f7cae7d726a1e510ce89c4ed998d7b46be1072a90465a58d58a",
+        "changed": true
+      },
+      {
+        "path": "site-copy/halifax-to-toronto-movers/index.html",
+        "beforeBytes": 92385,
+        "beforeSha256": "8199a3e338716d487c070bf23b498d953f0829c3f1fd120b81a5502658a1806e",
+        "afterBytes": 92385,
+        "afterSha256": "8199a3e338716d487c070bf23b498d953f0829c3f1fd120b81a5502658a1806e",
+        "changed": false
+      },
+      {
+        "path": "site-copy/halifax-to-vancouver-movers/index.html",
+        "beforeBytes": 93922,
+        "beforeSha256": "1962abea18bd2f285060bd02e72770d44f9be5e1a133ee6c837d2f4441fccc85",
+        "afterBytes": 93922,
+        "afterSha256": "1962abea18bd2f285060bd02e72770d44f9be5e1a133ee6c837d2f4441fccc85",
+        "changed": false
+      },
+      {
+        "path": "site-copy/how-to-choose-a-mover/index.html",
+        "beforeBytes": 105082,
+        "beforeSha256": "138bc5de6f7b1c25a05ba77e0f3eb2384115da84743004f871dc8a41ddd6a49c",
+        "afterBytes": 104961,
+        "afterSha256": "298b4c5fe7af4f0968ec30c6ff333b18d4795cc561155ffab981ee6bef41a452",
+        "changed": true
+      },
+      {
+        "path": "site-copy/index.html",
+        "beforeBytes": 161702,
+        "beforeSha256": "22dad630d4184fc8321f0723ce6312da18c6850c37e3d85b9b2d53782de11284",
+        "afterBytes": 161581,
+        "afterSha256": "b0d3796cfcd06783a599756e4f8a224d127a634bf4057219205920cd9e75f937",
+        "changed": true
+      },
+      {
+        "path": "site-copy/knowledge-catalog/index.html",
+        "beforeBytes": 10309,
+        "beforeSha256": "b526bcb45535fc9dfb37bae87b8d03b55d5ee95fed8bd5bf5933cb7015e6802f",
+        "afterBytes": 10309,
+        "afterSha256": "b526bcb45535fc9dfb37bae87b8d03b55d5ee95fed8bd5bf5933cb7015e6802f",
+        "changed": false
+      },
+      {
+        "path": "site-copy/langley/index.html",
+        "beforeBytes": 68861,
+        "beforeSha256": "cd70ac85378106f75e29ca78558be3ea59351b298566dd369367f62f11d84320",
+        "afterBytes": 68740,
+        "afterSha256": "bd863a5ae98c26a4e4dfdc9509c693c4213d088e0358723452c000d26feeb51f",
+        "changed": true
+      },
+      {
+        "path": "site-copy/llms.txt",
+        "beforeBytes": 4814,
+        "beforeSha256": "5fcc10339d457e5260ff8eaf35d501d41b7372f557f7358ab356110b258d9f12",
+        "afterBytes": 4814,
+        "afterSha256": "5fcc10339d457e5260ff8eaf35d501d41b7372f557f7358ab356110b258d9f12",
+        "changed": false
+      },
+      {
+        "path": "site-copy/local/index.html",
+        "beforeBytes": 114169,
+        "beforeSha256": "ac6f98076cf775ea7f6edd12b87bc12bb99eac7ce4237acc4996e1a52fe311bb",
+        "afterBytes": 114048,
+        "afterSha256": "0cf88354c0cf00a3f533a7c50c31c2ef97cbfdad78e144fb0194ecf93cc82e83",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-burnaby-bc/index.html",
+        "beforeBytes": 121108,
+        "beforeSha256": "b6da605a28249b00c170af25dd32ce02964f0aaf3b7f6e038d743715b35b8ce4",
+        "afterBytes": 120987,
+        "afterSha256": "ca4eba243981f59d9da34737bd4f1772ffe719db10ff1a30540b8b284d1c92fa",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-delta-bc/index.html",
+        "beforeBytes": 119612,
+        "beforeSha256": "b5ae46ab7c7627a63d7cfb151b5918b841ece58c4756d7b452b8752175f26fa3",
+        "afterBytes": 119491,
+        "afterSha256": "75ca1b065716065861048bd01655a431db548c735b402245fd1c5e013c9a327f",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-in-coquitlam-bc/index.html",
+        "beforeBytes": 91011,
+        "beforeSha256": "489cd318b6d9868f2c6569931625a728c4ca87509989f23c23e9f31bbbab808f",
+        "afterBytes": 90890,
+        "afterSha256": "5bb8b77832bb5620128274896b948f5db180dbbd2df75b13cbce15f08394c207",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-in-vancouver-bc/index.html",
+        "beforeBytes": 91130,
+        "beforeSha256": "791ef613b0e66e64661b8d2cc28e89967c4f523aec896ed7869399ee358d10ba",
+        "afterBytes": 91009,
+        "afterSha256": "dff44cff5f12acbd9ce088581b8e2158ca2224051d02eaf4e09f81fcf62b5a02",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-langley-bc/index.html",
+        "beforeBytes": 111666,
+        "beforeSha256": "e97861a78b3bbf0c3a59e07a7e7eb53f4f594e2373ad554448f095e699accebf",
+        "afterBytes": 111666,
+        "afterSha256": "e97861a78b3bbf0c3a59e07a7e7eb53f4f594e2373ad554448f095e699accebf",
+        "changed": false
+      },
+      {
+        "path": "site-copy/local-movers-new-westminster-bc/index.html",
+        "beforeBytes": 119859,
+        "beforeSha256": "844c3a17c34a1741778c19b5f7584184e49970e20befcf244c08ae12718d9876",
+        "afterBytes": 119738,
+        "afterSha256": "ccaa0b0e19026765b13adf14b8b9e7afa427b2297f57c59275d0e756539776fb",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-north-vancouver-bc/index.html",
+        "beforeBytes": 119953,
+        "beforeSha256": "30ac952a9aa19e4ec381b62240560d958bfdfef139464fa6adb325a20d9302d1",
+        "afterBytes": 119832,
+        "afterSha256": "934232ea0d83836b1ba5e8f55ad91dfbcc9ab7be279870ddaacfe95eda593c7a",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-port-moody-bc/detailed-form.js",
+        "beforeBytes": 7747,
+        "beforeSha256": "a5482fce72f9163fac264e8548afdc780d78f016c4fbf8ede286c0e1e50ae239",
+        "afterBytes": 7747,
+        "afterSha256": "a5482fce72f9163fac264e8548afdc780d78f016c4fbf8ede286c0e1e50ae239",
+        "changed": false
+      },
+      {
+        "path": "site-copy/local-movers-port-moody-bc/index.html",
+        "beforeBytes": 120289,
+        "beforeSha256": "de4baec2c27b7829310006e43c25b3d8a5efa1b1b4acf3315be221c5c4c981b4",
+        "afterBytes": 120168,
+        "afterSha256": "ea143cfa59bd1e86de072b3a4f99fa87e34cccd9c5be9c92ae966c71bf1ae977",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-richmond-bc/index.html",
+        "beforeBytes": 119700,
+        "beforeSha256": "dd296808d96b05cb59c36e5eb2a7d06fc225ff32d7bace3a41f4879c05497a26",
+        "afterBytes": 119579,
+        "afterSha256": "a44bf8303070e59f8b651cc6797cfbb38903946dccbbed7a9a696cf6c8cd774b",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-surrey-bc/index.html",
+        "beforeBytes": 119773,
+        "beforeSha256": "72cbc7ac28f0f023175f5f7a9f397fae2fd5f3285895fd93884ace5e3b670172",
+        "afterBytes": 119652,
+        "afterSha256": "8509dde0b76c6804de61bbbc19677a5b72db95c06810248c021c6d00443f1b72",
+        "changed": true
+      },
+      {
+        "path": "site-copy/local-movers-white-rock-bc/index.html",
+        "beforeBytes": 119760,
+        "beforeSha256": "9c8b4957f2995d67e6319cd05b41ba2d04dcb527b3aae40f9ef0bd26a4c2b8c0",
+        "afterBytes": 119639,
+        "afterSha256": "afaf29b9f566fce746925234190f4298accc971a7fbe643a5f8c8fd2a10b0fc6",
+        "changed": true
+      },
+      {
+        "path": "site-copy/locations.md",
+        "beforeBytes": 1114,
+        "beforeSha256": "70b692068bf3c51aac96ffaca070aacb56d60b27c646ac0ef764dfb8b48cccff",
+        "afterBytes": 1114,
+        "afterSha256": "70b692068bf3c51aac96ffaca070aacb56d60b27c646ac0ef764dfb8b48cccff",
+        "changed": false
+      },
+      {
+        "path": "site-copy/long-distance/index.html",
+        "beforeBytes": 107231,
+        "beforeSha256": "cfb56d4fe8f4f58c28354d06aca3d904a7d74d47a554ff935acbfd12aa361bd5",
+        "afterBytes": 107110,
+        "afterSha256": "02667d971bc5734ef20408fef6d1c0bc9b9152d20c083c90f9361dde3b2770e3",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-calgary/index.html",
+        "beforeBytes": 121063,
+        "beforeSha256": "176137a7e6b26d914310a8eb2d7448b72e83d7142b3d673c3cf9caf6a0db97c2",
+        "afterBytes": 120942,
+        "afterSha256": "62d939f40356ae04a5b39cf2886d041d0887231f51bc566b901b4397ffbead03",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-edmonton/index.html",
+        "beforeBytes": 121015,
+        "beforeSha256": "c2d8df107f2d7aee78c216f26a9066afa60617720c0918a5e66d86cf6ef25bbc",
+        "afterBytes": 120894,
+        "afterSha256": "c7bb09c9010dc5f9bfcaf7aeece4a437b85f2caaf81056c10a295fc39f6f53d8",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-halifax/index.html",
+        "beforeBytes": 121072,
+        "beforeSha256": "bf789b5d4b0843c7cdce75b32ff7b243cfec329fb23062fec60167010a8eb47d",
+        "afterBytes": 120951,
+        "afterSha256": "6f1a513e27b930898a7e812eb65405308e1611fbf2ce4eda9a8bf80236b8c8c1",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-montreal/index.html",
+        "beforeBytes": 121073,
+        "beforeSha256": "e6d0e3ddbce2fd531f6f8931209ca2b23a1be2f593b7e997c92c301217504a86",
+        "afterBytes": 120952,
+        "afterSha256": "264038903ce552a822e81e2fd2238657c11483543469c49f7347bf08c352eb6a",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-ottawa/index.html",
+        "beforeBytes": 120955,
+        "beforeSha256": "3221603027715246e1c0de5425035d872b90f0490d7d99238ec2dea7827fa811",
+        "afterBytes": 120834,
+        "afterSha256": "a4a421e0e2a61093881cb7f61ca7c45c5013142be61dc180d4983d85defcb788",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-toronto/index.html",
+        "beforeBytes": 121002,
+        "beforeSha256": "579ea3c37d78b5f26750aab6e8f097c4a53a0ede7c77e3fcdc5fa325267e8063",
+        "afterBytes": 120881,
+        "afterSha256": "cfca718a8e4257cf5e85d05a9b481d2f26056562f2d9062e15f8fc39d3012965",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-movers-victoria/index.html",
+        "beforeBytes": 121030,
+        "beforeSha256": "68a01be461ae5f555e1572ffa33aea1dff95de26640fab702a1b1c2edd53ff5f",
+        "afterBytes": 120909,
+        "afterSha256": "e660ad77086430f181bbe3a2d1a58b8a7b2ff3843a965963e165626a239dac4d",
+        "changed": true
+      },
+      {
+        "path": "site-copy/long-distance-moves-from-699/assets/landing.css",
+        "beforeBytes": 10802,
+        "beforeSha256": "b6500775597c25cdcaed389a6c6db20bd11c3b8814a6719bb08a24b9afedc6da",
+        "afterBytes": 10802,
+        "afterSha256": "b6500775597c25cdcaed389a6c6db20bd11c3b8814a6719bb08a24b9afedc6da",
+        "changed": false
+      },
+      {
+        "path": "site-copy/long-distance-moves-from-699/assets/landing.js",
+        "beforeBytes": 7974,
+        "beforeSha256": "7dcd4e99775b90bae30d735ef66320157a40a942b0c1e024cfa557422a0bbc1e",
+        "afterBytes": 7974,
+        "afterSha256": "7dcd4e99775b90bae30d735ef66320157a40a942b0c1e024cfa557422a0bbc1e",
+        "changed": false
+      },
+      {
+        "path": "site-copy/long-distance-moves-from-699/assets/pcm-logo.png",
+        "beforeBytes": 86291,
+        "beforeSha256": "e6990585b7f69bea3dc1f96d9ea5a9f4a169b9efd0412e2d1071d669ba3e8e69",
+        "afterBytes": 86291,
+        "afterSha256": "e6990585b7f69bea3dc1f96d9ea5a9f4a169b9efd0412e2d1071d669ba3e8e69",
+        "changed": false
+      },
+      {
+        "path": "site-copy/long-distance-moves-from-699/index.html",
+        "beforeBytes": 11331,
+        "beforeSha256": "20564063029bf984330107d93337625c74b0c24458fc1a1d1d434fd922268576",
+        "afterBytes": 11331,
+        "afterSha256": "20564063029bf984330107d93337625c74b0c24458fc1a1d1d434fd922268576",
+        "changed": false
+      },
+      {
+        "path": "site-copy/long-distance-moving-cost-canada/index.html",
+        "beforeBytes": 205419,
+        "beforeSha256": "7e5ccb9b509c1ff7506680d136f2979c421fe751594922861db48607e7dea28c",
+        "afterBytes": 205298,
+        "afterSha256": "94cba03aeaeb837704ff0d6ea3abd7814ce12bbf2c986403c14249e57aa9181c",
+        "changed": true
+      },
+      {
+        "path": "site-copy/maple-ridge/index.html",
+        "beforeBytes": 70088,
+        "beforeSha256": "8c14a677aa5f6051fd32320d7450cea3470295e310d5a327a333be014aece021",
+        "afterBytes": 69967,
+        "afterSha256": "08c7e4313626b7d8a2db8330049571a3feba5a6d68e2b184c0ca13ea34e39a18",
+        "changed": true
+      },
+      {
+        "path": "site-copy/montreal-long-distance-movers/index.html",
+        "beforeBytes": 120765,
+        "beforeSha256": "e89b68856beca0fdb621c518f32a9ad17d579534ff25cc8c9d9684ea7d6eaf9b",
+        "afterBytes": 120644,
+        "afterSha256": "38608808249f444662979f04e5cad770462c4c53232653a3823061f1227d213d",
+        "changed": true
+      },
+      {
+        "path": "site-copy/montreal-to-calgary-movers/index.html",
+        "beforeBytes": 49261,
+        "beforeSha256": "5e63eea9c7c1542c9835f2482ac66f5da8d7546c5b6111498e0ed15b7bdcc217",
+        "afterBytes": 49261,
+        "afterSha256": "5e63eea9c7c1542c9835f2482ac66f5da8d7546c5b6111498e0ed15b7bdcc217",
+        "changed": false
+      },
+      {
+        "path": "site-copy/montreal-to-edmonton-movers/index.html",
+        "beforeBytes": 114123,
+        "beforeSha256": "652435370135669775160b5af993d1dee9b0c37321d8c1c84e453e6ed1b86db5",
+        "afterBytes": 114002,
+        "afterSha256": "e32a123b524fe92ddda7f563609f7148fc6f078c2f94b8f990166bd225071557",
+        "changed": true
+      },
+      {
+        "path": "site-copy/montreal-to-toronto-movers/index.html",
+        "beforeBytes": 125384,
+        "beforeSha256": "f8203aed7be8797a27ec70f6a0bc58c361f5a96aed6aa1325dfdf96e677ba8a9",
+        "afterBytes": 125263,
+        "afterSha256": "85ef02930d35e3f7f7ee27e3b3b02f12af24b6af2d01dcc0bf221292995394cd",
+        "changed": true
+      },
+      {
+        "path": "site-copy/montreal-to-vancouver-movers/index.html",
+        "beforeBytes": 37987,
+        "beforeSha256": "c53495f6213b9efa427644230cabcf18f92a481d7604c56fd4709aee8ebe4e42",
+        "afterBytes": 37987,
+        "afterSha256": "c53495f6213b9efa427644230cabcf18f92a481d7604c56fd4709aee8ebe4e42",
+        "changed": false
+      },
+      {
+        "path": "site-copy/montreal-to-victoria-movers/index.html",
+        "beforeBytes": 53907,
+        "beforeSha256": "97f45fe05d5ac923f8ac1441827e1097b7af4c212643ebb3c391b2001a69f1b7",
+        "afterBytes": 53907,
+        "afterSha256": "97f45fe05d5ac923f8ac1441827e1097b7af4c212643ebb3c391b2001a69f1b7",
+        "changed": false
+      },
+      {
+        "path": "site-copy/montreal-to-winnipeg-movers/index.html",
+        "beforeBytes": 73927,
+        "beforeSha256": "76ae6d34b451d6748af22dae6e8cbbf053b8494ebcc1d83bd0bb317c07218199",
+        "afterBytes": 73927,
+        "afterSha256": "76ae6d34b451d6748af22dae6e8cbbf053b8494ebcc1d83bd0bb317c07218199",
+        "changed": false
+      },
+      {
+        "path": "site-copy/moving-cost-vancouver/index.html",
+        "beforeBytes": 11318,
+        "beforeSha256": "dc1cbbc49d27cc588a0105f0ec34f15d7bd2e9d842daf6a6d8fd37113091794e",
+        "afterBytes": 11318,
+        "afterSha256": "dc1cbbc49d27cc588a0105f0ec34f15d7bd2e9d842daf6a6d8fd37113091794e",
+        "changed": false
+      },
+      {
+        "path": "site-copy/moving-faq/index.html",
+        "beforeBytes": 15913,
+        "beforeSha256": "859f241bd2cdac0af205ef143e72de9d81d543b79bd94e19a8aa84c78e88118c",
+        "afterBytes": 15913,
+        "afterSha256": "859f241bd2cdac0af205ef143e72de9d81d543b79bd94e19a8aa84c78e88118c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/moving-in-abbotsford-bc/index.html",
+        "beforeBytes": 71534,
+        "beforeSha256": "68fd69f7956542641038a0c31fa6481d715db7ab14138a74d23dd98ae533676e",
+        "afterBytes": 71413,
+        "afterSha256": "64821d4f7ac9d517ed1c5bc51b7d515311478e6712bd8b8dc7233fa0e78bc35e",
+        "changed": true
+      },
+      {
+        "path": "site-copy/moving-policies/index.html",
+        "beforeBytes": 8304,
+        "beforeSha256": "728e4bdf057f809efadffa4937aaeac9b5e18fdc4820a284a888eee6ae9cc8de",
+        "afterBytes": 8304,
+        "afterSha256": "728e4bdf057f809efadffa4937aaeac9b5e18fdc4820a284a888eee6ae9cc8de",
+        "changed": false
+      },
+      {
+        "path": "site-copy/new-westminster/index.html",
+        "beforeBytes": 80051,
+        "beforeSha256": "95f9e6db4e951be5bff5638b48852636df2bb61de60e119c4fb7983f26970303",
+        "afterBytes": 79930,
+        "afterSha256": "fdce54921fa02f9510f4e32f1699b56e60455afde1fe3be343fcd9465c20c8ad",
+        "changed": true
+      },
+      {
+        "path": "site-copy/north-vancouver/index.html",
+        "beforeBytes": 68003,
+        "beforeSha256": "6cc1fd49012e9c0ae93ec5c85d903eb154ab938b23cea8b23123df6783937b61",
+        "afterBytes": 68003,
+        "afterSha256": "6cc1fd49012e9c0ae93ec5c85d903eb154ab938b23cea8b23123df6783937b61",
+        "changed": false
+      },
+      {
+        "path": "site-copy/office/index.html",
+        "beforeBytes": 91015,
+        "beforeSha256": "a9424462c4ce636fed120f20c45c9841c7f5a4cba2f7eeedd3a4d9d3c3a58422",
+        "afterBytes": 90894,
+        "afterSha256": "1dc72c673c2ebfd774d170d7af220ec49a9c0aa89585770378e24db51f5b5b55",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-burnaby-bc/index.html",
+        "beforeBytes": 121080,
+        "beforeSha256": "69ceb0854ba31a4b61fecef997b553e281dd4bcdb6ca054b2b68bf55c2e1c4e5",
+        "afterBytes": 120959,
+        "afterSha256": "dd6117453a4917a2715b9e01e27686a662cba27ef41f2b535a866fd867c6e344",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-coquitlam/index.html",
+        "beforeBytes": 69864,
+        "beforeSha256": "0ca416a5f77ea8ae48b2fe59e78b28f1fecd53bcc00da978b7947ea6b39ff7ab",
+        "afterBytes": 69864,
+        "afterSha256": "0ca416a5f77ea8ae48b2fe59e78b28f1fecd53bcc00da978b7947ea6b39ff7ab",
+        "changed": false
+      },
+      {
+        "path": "site-copy/office-movers-coquitlam-bc/index.html",
+        "beforeBytes": 121085,
+        "beforeSha256": "43cece074adbe7a27fe8867794c166ebd53ccfdd102b92814758f2040bc4e970",
+        "afterBytes": 120964,
+        "afterSha256": "09272129fcbd35c0cb87ea3f6f5d9f33e3c697f2805918da68bc2d61010811d4",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-in-vancouver-bc/index.html",
+        "beforeBytes": 91118,
+        "beforeSha256": "5a2307fdf6a01c8bb878eb7b173900f4c3db0db1ee5af3adbb04c4334e1ce10f",
+        "afterBytes": 90997,
+        "afterSha256": "2123d399ad5e363ffd2313773fe33d90ff55a3ef85c351022794c175347e905a",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-langley-bc/index.html",
+        "beforeBytes": 120988,
+        "beforeSha256": "3029c498ac0ecbaa1cb48cda5f45e35bb626979504ba4421ae6f79860e52b4e7",
+        "afterBytes": 120867,
+        "afterSha256": "90a1ef94643dc6e96029f320e00a48af013fcb122e43bd4ebb843b925cdedd40",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-richmond-bc/index.html",
+        "beforeBytes": 121036,
+        "beforeSha256": "e03ace9a867a79d2c8805e05efff9c696c135e05f0b684eb02093932bff6ed6c",
+        "afterBytes": 120915,
+        "afterSha256": "f29a59bf36191ec11553a13b3bbdc57011dec2b22ec6a26d6a6bb43376b5117c",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-surrey-bc/index.html",
+        "beforeBytes": 121039,
+        "beforeSha256": "ff4d8a8b0c042ae32841588273217f7e697d462eb78b178ac10bdf8183c24496",
+        "afterBytes": 120918,
+        "afterSha256": "c4ac0624fd2aab6c1aec448b88704b6ba1687589749054009e5e37f9fb54b757",
+        "changed": true
+      },
+      {
+        "path": "site-copy/office-movers-vancouver-bc/index.html",
+        "beforeBytes": 121122,
+        "beforeSha256": "d519ab3c66ae9fc76bdb7beee1d9f31c8c28c560b3b62c4e64c4d1514c6b44b7",
+        "afterBytes": 121001,
+        "afterSha256": "cafcc34b707522073e9715224194e6da1c186f8fbf89b5d06f83e88ac3659e6f",
+        "changed": true
+      },
+      {
+        "path": "site-copy/openai/halifax-to-calgary-movers/index.html",
+        "beforeBytes": 15483,
+        "beforeSha256": "bf2d0d9d2477107fbce6c46c474616566d8a0225a8ae8c92aacd77730d53d9b9",
+        "afterBytes": 15483,
+        "afterSha256": "bf2d0d9d2477107fbce6c46c474616566d8a0225a8ae8c92aacd77730d53d9b9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/halifax-to-calgary-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/halifax-to-calgary-movers/landing.js",
+        "beforeBytes": 6744,
+        "beforeSha256": "89096acda67b9ba9ded7519e0288a0d6baecc84e62877f3a65d730158ab56086",
+        "afterBytes": 6744,
+        "afterSha256": "89096acda67b9ba9ded7519e0288a0d6baecc84e62877f3a65d730158ab56086",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/halifax-to-vancouver-movers/index.html",
+        "beforeBytes": 15535,
+        "beforeSha256": "ee6413a0213b79851be8daead42c988bb1dd96ba063d5df30ca169b097b457a8",
+        "afterBytes": 15535,
+        "afterSha256": "ee6413a0213b79851be8daead42c988bb1dd96ba063d5df30ca169b097b457a8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/halifax-to-vancouver-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/halifax-to-vancouver-movers/landing.js",
+        "beforeBytes": 6762,
+        "beforeSha256": "72169260d960dad5ef3d5087fc2b1350e3077b960511cf469d6da5a2068395aa",
+        "afterBytes": 6762,
+        "afterSha256": "72169260d960dad5ef3d5087fc2b1350e3077b960511cf469d6da5a2068395aa",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-calgary-movers/index.html",
+        "beforeBytes": 15515,
+        "beforeSha256": "dce422412e6265bcc3dac8f31ac7f44affa9727e64c8405c04c340b8176d2b2a",
+        "afterBytes": 15515,
+        "afterSha256": "dce422412e6265bcc3dac8f31ac7f44affa9727e64c8405c04c340b8176d2b2a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-calgary-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-calgary-movers/landing.js",
+        "beforeBytes": 6753,
+        "beforeSha256": "0bea2bd825cd5c25436ad42a65a91d5dccb2864f754bfc0523e0cfb359f7b833",
+        "afterBytes": 6753,
+        "afterSha256": "0bea2bd825cd5c25436ad42a65a91d5dccb2864f754bfc0523e0cfb359f7b833",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-edmonton-movers/index.html",
+        "beforeBytes": 15535,
+        "beforeSha256": "77478d5ff72fc8bcac1551384bb82cfbbb80be2aebd84ec6728f7fa002f3eef2",
+        "afterBytes": 15535,
+        "afterSha256": "77478d5ff72fc8bcac1551384bb82cfbbb80be2aebd84ec6728f7fa002f3eef2",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-edmonton-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-edmonton-movers/landing.js",
+        "beforeBytes": 6762,
+        "beforeSha256": "43354c1eb013ffda764f330b83f9d38c7fb2e759f44ed0de9683587932cc3b56",
+        "afterBytes": 6762,
+        "afterSha256": "43354c1eb013ffda764f330b83f9d38c7fb2e759f44ed0de9683587932cc3b56",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-vancouver-movers/index.html",
+        "beforeBytes": 15563,
+        "beforeSha256": "30fb3d145c11114f1bbe8c57140f5495c4b5669aad50a18bb745db012161838d",
+        "afterBytes": 15563,
+        "afterSha256": "30fb3d145c11114f1bbe8c57140f5495c4b5669aad50a18bb745db012161838d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-vancouver-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-vancouver-movers/landing.js",
+        "beforeBytes": 6771,
+        "beforeSha256": "14338a13196431d54336481794b89b8abb1203fcd61b635e44b1bf92c4a9229d",
+        "afterBytes": 6771,
+        "afterSha256": "14338a13196431d54336481794b89b8abb1203fcd61b635e44b1bf92c4a9229d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-victoria-movers/index.html",
+        "beforeBytes": 15641,
+        "beforeSha256": "b101a16d558366c85719768ddc321a74280a30658e8b2d570b018b84a3ccf85d",
+        "afterBytes": 15641,
+        "afterSha256": "b101a16d558366c85719768ddc321a74280a30658e8b2d570b018b84a3ccf85d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-victoria-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/montreal-to-victoria-movers/landing.js",
+        "beforeBytes": 6762,
+        "beforeSha256": "4ae375186e2028d7e0c41d6580a0d37599ee6183343ac554a5c6468075762a5c",
+        "afterBytes": 6762,
+        "afterSha256": "4ae375186e2028d7e0c41d6580a0d37599ee6183343ac554a5c6468075762a5c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-calgary-movers/index.html",
+        "beforeBytes": 15483,
+        "beforeSha256": "625e9848ba789b8ceee3c3757d485f0b5edc71188ae60e5c8137eb943040e685",
+        "afterBytes": 15483,
+        "afterSha256": "625e9848ba789b8ceee3c3757d485f0b5edc71188ae60e5c8137eb943040e685",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-calgary-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-calgary-movers/landing.js",
+        "beforeBytes": 6744,
+        "beforeSha256": "979b7d9d8ca414720c057dd059f20568edde81e1b094fd636eefdffc65732420",
+        "afterBytes": 6744,
+        "afterSha256": "979b7d9d8ca414720c057dd059f20568edde81e1b094fd636eefdffc65732420",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-edmonton-movers/index.html",
+        "beforeBytes": 15551,
+        "beforeSha256": "97f37ae3aed891be1579e98ec66ff1e58cb8e526880a616184dbb77dfee1d2de",
+        "afterBytes": 15551,
+        "afterSha256": "97f37ae3aed891be1579e98ec66ff1e58cb8e526880a616184dbb77dfee1d2de",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-edmonton-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-edmonton-movers/landing.js",
+        "beforeBytes": 6753,
+        "beforeSha256": "ecaaf6fc813dffd4daf123737bc75501d6383e83321f004ed450f7d319dd67a1",
+        "afterBytes": 6753,
+        "afterSha256": "ecaaf6fc813dffd4daf123737bc75501d6383e83321f004ed450f7d319dd67a1",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-vancouver-movers/index.html",
+        "beforeBytes": 15557,
+        "beforeSha256": "3d51900f186179cc1251d98a53c78bc0261b5c860c27d80be92aef3c1c4896c5",
+        "afterBytes": 15557,
+        "afterSha256": "3d51900f186179cc1251d98a53c78bc0261b5c860c27d80be92aef3c1c4896c5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-vancouver-movers/landing.css",
+        "beforeBytes": 8843,
+        "beforeSha256": "bf9dbbce123e68b904be27bb8dc41be5ffcfa683d09d07cfc490038243bca3a6",
+        "afterBytes": 8843,
+        "afterSha256": "bf9dbbce123e68b904be27bb8dc41be5ffcfa683d09d07cfc490038243bca3a6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-vancouver-movers/landing.js",
+        "beforeBytes": 6756,
+        "beforeSha256": "bc74f0d490a3d68a467a1e8d578a87bb0b17fc7977d842e4d90798a8b921cb51",
+        "afterBytes": 6756,
+        "afterSha256": "bc74f0d490a3d68a467a1e8d578a87bb0b17fc7977d842e4d90798a8b921cb51",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-victoria-movers/index.html",
+        "beforeBytes": 15609,
+        "beforeSha256": "d6fc3a04a5bd55922cdff61cae620ce3224b50ae00beab104943dde45cf90ab6",
+        "afterBytes": 15609,
+        "afterSha256": "d6fc3a04a5bd55922cdff61cae620ce3224b50ae00beab104943dde45cf90ab6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-victoria-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/toronto-to-victoria-movers/landing.js",
+        "beforeBytes": 6753,
+        "beforeSha256": "8932431b55c276fb6e9838fbff31662bd397fe255a072211f4e8faf06ac8cd45",
+        "afterBytes": 6753,
+        "afterSha256": "8932431b55c276fb6e9838fbff31662bd397fe255a072211f4e8faf06ac8cd45",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-halifax-movers/index.html",
+        "beforeBytes": 15533,
+        "beforeSha256": "cd041f6b4b17958a3b1b5faedbd041e06d24275079000813532394172e38116a",
+        "afterBytes": 15533,
+        "afterSha256": "cd041f6b4b17958a3b1b5faedbd041e06d24275079000813532394172e38116a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-halifax-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-halifax-movers/landing.js",
+        "beforeBytes": 6758,
+        "beforeSha256": "742eb027b721e20b4beef18e060896a3b223f861b1ad107a7afa6706f42d93b6",
+        "afterBytes": 6758,
+        "afterSha256": "742eb027b721e20b4beef18e060896a3b223f861b1ad107a7afa6706f42d93b6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-montreal-movers/index.html",
+        "beforeBytes": 15562,
+        "beforeSha256": "889f646a0a420149fa6852d7c65e07bbabc60fcbecd73d8a297713463bed4aef",
+        "afterBytes": 15562,
+        "afterSha256": "889f646a0a420149fa6852d7c65e07bbabc60fcbecd73d8a297713463bed4aef",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-montreal-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-montreal-movers/landing.js",
+        "beforeBytes": 6769,
+        "beforeSha256": "971364220a8629da96dcfc78f2a8037e22fa92b5a1e0788834f206bcdde8f56d",
+        "afterBytes": 6769,
+        "afterSha256": "971364220a8629da96dcfc78f2a8037e22fa92b5a1e0788834f206bcdde8f56d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-ottawa-movers/index.html",
+        "beforeBytes": 15522,
+        "beforeSha256": "13f590d1774ce1db32ec05466e88a41a3c193fd7808b941135d3205b3a2941c8",
+        "afterBytes": 15522,
+        "afterSha256": "13f590d1774ce1db32ec05466e88a41a3c193fd7808b941135d3205b3a2941c8",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-ottawa-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-ottawa-movers/landing.js",
+        "beforeBytes": 6747,
+        "beforeSha256": "2170381b8d85e10928659cccb5f3c93a2cbc8a7f3d1da00601e7f7fec24a3ec3",
+        "afterBytes": 6747,
+        "afterSha256": "2170381b8d85e10928659cccb5f3c93a2cbc8a7f3d1da00601e7f7fec24a3ec3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-seattle-movers/index.html",
+        "beforeBytes": 15621,
+        "beforeSha256": "597a3a0f71901d76aa505f6ba849778ee1ab53a39ca0cf8074e00aa6dafef176",
+        "afterBytes": 15621,
+        "afterSha256": "597a3a0f71901d76aa505f6ba849778ee1ab53a39ca0cf8074e00aa6dafef176",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-seattle-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-seattle-movers/landing.js",
+        "beforeBytes": 6757,
+        "beforeSha256": "9e64788eb3269e8942a81852ec5892d78ea1da78f49ef52586febad886726d87",
+        "afterBytes": 6757,
+        "afterSha256": "9e64788eb3269e8942a81852ec5892d78ea1da78f49ef52586febad886726d87",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-toronto-movers/index.html",
+        "beforeBytes": 15521,
+        "beforeSha256": "816059b5fd7f8505bdffab2a206b8d0efb3f2cd3df4e899b196beb7c5e527495",
+        "afterBytes": 15521,
+        "afterSha256": "816059b5fd7f8505bdffab2a206b8d0efb3f2cd3df4e899b196beb7c5e527495",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-toronto-movers/landing.css",
+        "beforeBytes": 8830,
+        "beforeSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "afterBytes": 8830,
+        "afterSha256": "a0a82e91a86e89dacab00e663bb8b2e062654eb90e921ab27beda6004cc505ce",
+        "changed": false
+      },
+      {
+        "path": "site-copy/openai/vancouver-to-toronto-movers/landing.js",
+        "beforeBytes": 6758,
+        "beforeSha256": "e38ef9a185c1d1ca7a17e6c436fa58cade7dcb3954beed731a6866eeb7075d68",
+        "afterBytes": 6758,
+        "afterSha256": "e38ef9a185c1d1ca7a17e6c436fa58cade7dcb3954beed731a6866eeb7075d68",
+        "changed": false
+      },
+      {
+        "path": "site-copy/ottawa-long-distance-movers/index.html",
+        "beforeBytes": 120267,
+        "beforeSha256": "e09c754affdbd1a5e83ccea3a0d92e6eaa78fa40cb575c254d6c655816d77be0",
+        "afterBytes": 120146,
+        "afterSha256": "686478ec79c8325e5b45f29663ebd7795f3c566ae6023d4bd2e7a88166dded98",
+        "changed": true
+      },
+      {
+        "path": "site-copy/ottawa-to-calgary-movers/index.html",
+        "beforeBytes": 71936,
+        "beforeSha256": "7d8433650e090642381a6752d48ace0164f124d28e405abbcf25ed62de333248",
+        "afterBytes": 71936,
+        "afterSha256": "7d8433650e090642381a6752d48ace0164f124d28e405abbcf25ed62de333248",
+        "changed": false
+      },
+      {
+        "path": "site-copy/ottawa-to-edmonton-movers/index.html",
+        "beforeBytes": 49197,
+        "beforeSha256": "06ab52a14d1efcef46c69a0a1457b52f078c8edc5ef23f08e5c10dadc66890d6",
+        "afterBytes": 49197,
+        "afterSha256": "06ab52a14d1efcef46c69a0a1457b52f078c8edc5ef23f08e5c10dadc66890d6",
+        "changed": false
+      },
+      {
+        "path": "site-copy/ottawa-to-toronto-movers/index.html",
+        "beforeBytes": 104974,
+        "beforeSha256": "4ee3470400fbb399785dd8a62bc5f0073a5af7eef8ab67e1d8d24ff48e751786",
+        "afterBytes": 104974,
+        "afterSha256": "4ee3470400fbb399785dd8a62bc5f0073a5af7eef8ab67e1d8d24ff48e751786",
+        "changed": false
+      },
+      {
+        "path": "site-copy/ottawa-to-vancouver-movers/index.html",
+        "beforeBytes": 37674,
+        "beforeSha256": "07bb317b300ae2daa5be394b149d035aa4d59723eb2c1d8b6d21eae1e914cdd3",
+        "afterBytes": 37674,
+        "afterSha256": "07bb317b300ae2daa5be394b149d035aa4d59723eb2c1d8b6d21eae1e914cdd3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/ottawa-to-victoria-movers/index.html",
+        "beforeBytes": 52353,
+        "beforeSha256": "d979b6a716fc062be92ddb3fd6a904f2d91dad4fd30709b0018cf3034e7a208c",
+        "afterBytes": 52353,
+        "afterSha256": "d979b6a716fc062be92ddb3fd6a904f2d91dad4fd30709b0018cf3034e7a208c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/ottawa-to-winnipeg-movers/index.html",
+        "beforeBytes": 50516,
+        "beforeSha256": "8afe2e386be059183532657e1f3e89819b259ef3d37dc50bd365d65681cd96a7",
+        "afterBytes": 50516,
+        "afterSha256": "8afe2e386be059183532657e1f3e89819b259ef3d37dc50bd365d65681cd96a7",
+        "changed": false
+      },
+      {
+        "path": "site-copy/our-network/index.html",
+        "beforeBytes": 90446,
+        "beforeSha256": "9bf84752f54f17723180c95f6de3814126cfef26eb6786bc36e4f157c428f663",
+        "afterBytes": 90325,
+        "afterSha256": "d550a78d384209f54f692ccd579626f9fc942aeffb34907d14fe5ff21ebec8e3",
+        "changed": true
+      },
+      {
+        "path": "site-copy/overseas/index.html",
+        "beforeBytes": 90950,
+        "beforeSha256": "43e019840f2e4e6d50a95aa1ea45834027c9966d41b748993537a4634e4a4058",
+        "afterBytes": 90829,
+        "afterSha256": "2b9b1b5f8ca5905735a63cac3f0c571cba7c7349f7ad732a0d6b2f03507355c8",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing/index.html",
+        "beforeBytes": 91123,
+        "beforeSha256": "2a4c7f7e1503aafd9921f358f11e6f555a48deaae76d09693c1773df227ffce3",
+        "afterBytes": 91002,
+        "afterSha256": "a4b8a7ffe90762a089b4d3bf99dc41e05b17fa3b6c016f31cf28dc5bf69b2b39",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-service-in-coquitlam-bc/index.html",
+        "beforeBytes": 91421,
+        "beforeSha256": "0b9c34d3855d302602dc8b73ddcb87d63685bf94509473898e46f884cb9736e9",
+        "afterBytes": 91300,
+        "afterSha256": "ba88de648bd2911ef1376e888696bbca3e20df1e9fbdc6c7af5c3f6e83feba15",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-services-burnaby-bc/index.html",
+        "beforeBytes": 121933,
+        "beforeSha256": "b158833af481510d5c602952c751d5484046f7c3d134f6782c8c6feac4dac7da",
+        "afterBytes": 121812,
+        "afterSha256": "39c80f403dab50ca0c21accaba5ffbcaa921e637ac578b932353d1b7f1437536",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-services-coquitlam-bc/index.html",
+        "beforeBytes": 121938,
+        "beforeSha256": "e2f052db205d482a1ad208ed4296e5f5be9409a52d2791842928663478614346",
+        "afterBytes": 121817,
+        "afterSha256": "9b54a1c79e5b41cc1ec5cdc858d4b04cb5f20a2e6344d129bbc14bca3c54a570",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-services-langley-bc/index.html",
+        "beforeBytes": 121841,
+        "beforeSha256": "b10b76c6ef7811b5384401c13d7578f211b9f5fe0f8817fb1b96112e24c6f20d",
+        "afterBytes": 121720,
+        "afterSha256": "a63745a11ed917241c2caa9d9534e348b9bfad8fc11f263150dbfa0b9909f502",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-services-richmond-bc/index.html",
+        "beforeBytes": 119942,
+        "beforeSha256": "63ad16fda277d8fd4ceab1b8ec5bca6ab8b1ab642e3ddf6f57520fd02d406220",
+        "afterBytes": 119821,
+        "afterSha256": "639c248b93491ff4fed1f7ba0bd34284f0fb48e4b633b3ce8eb04a372323a9a6",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-services-surrey-bc/index.html",
+        "beforeBytes": 121892,
+        "beforeSha256": "ee49696a924d3a8cc14d1c06bc817b07dd2c55d3da898655f92fc244e697631d",
+        "afterBytes": 121771,
+        "afterSha256": "bf120408b8a011e6ca7d4916aca1d7a0254570028a118f7cad9efcb07df46d8e",
+        "changed": true
+      },
+      {
+        "path": "site-copy/packing-services-vancouver-bc/index.html",
+        "beforeBytes": 121975,
+        "beforeSha256": "4a18adf07ff072d170d3b8d157f09c60b64081d7c178ee13e079fecdb81e5632",
+        "afterBytes": 121854,
+        "afterSha256": "e6c8f2009f7a7da1e2b051fd5fc53a0e233890ec9145c7fed43ff2baca642216",
+        "changed": true
+      },
+      {
+        "path": "site-copy/pcm-logo.png",
+        "beforeBytes": 86291,
+        "beforeSha256": "e6990585b7f69bea3dc1f96d9ea5a9f4a169b9efd0412e2d1071d669ba3e8e69",
+        "afterBytes": 86291,
+        "afterSha256": "e6990585b7f69bea3dc1f96d9ea5a9f4a169b9efd0412e2d1071d669ba3e8e69",
+        "changed": false
+      },
+      {
+        "path": "site-copy/pitt-meadows/index.html",
+        "beforeBytes": 99294,
+        "beforeSha256": "c3627db26fb1561225388ef05902a59f0f31f80f5cb5f4caff84fa7b68ab52b4",
+        "afterBytes": 99173,
+        "afterSha256": "514f3811cb5d973efb4648175282ecbcfdc4b2517b43698201963cefe290eeaa",
+        "changed": true
+      },
+      {
+        "path": "site-copy/port-coquitlam/index.html",
+        "beforeBytes": 83946,
+        "beforeSha256": "da392f091f1e01080de103f11249fba711366824e6363e492fd7925fb46bc020",
+        "afterBytes": 83825,
+        "afterSha256": "86e9c2f04637e40122e6a1d4b35928d3ee488d5d0bcd6db7ac4503826700cf47",
+        "changed": true
+      },
+      {
+        "path": "site-copy/port-moody/index.html",
+        "beforeBytes": 91236,
+        "beforeSha256": "aa3bcf2ca8d99f94ad6af39c24580d8741299ffe03a757d85d32f7b8ce3f61ff",
+        "afterBytes": 91115,
+        "afterSha256": "f0ed0a848ad412574b8688dd08bf00b324638ddec5c45e8aac58a5fe30c32379",
+        "changed": true
+      },
+      {
+        "path": "site-copy/pricing.md",
+        "beforeBytes": 3279,
+        "beforeSha256": "8d82440bad285a72320b4442a39981817219ac1444ea185601d11a1b4a3566b9",
+        "afterBytes": 3279,
+        "afterSha256": "8d82440bad285a72320b4442a39981817219ac1444ea185601d11a1b4a3566b9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/privacy-policy/index.html",
+        "beforeBytes": 8118,
+        "beforeSha256": "83241bdd1660b88cb4a00eee7fb5d74492ae3e25470cc76d73af72c3debc5933",
+        "afterBytes": 8118,
+        "afterSha256": "83241bdd1660b88cb4a00eee7fb5d74492ae3e25470cc76d73af72c3debc5933",
+        "changed": false
+      },
+      {
+        "path": "site-copy/README.md",
+        "beforeBytes": 454,
+        "beforeSha256": "10da9e1a2636dfed2aa2f8871e202a01f4d602568683b1ff02d98040dc46754d",
+        "afterBytes": 454,
+        "afterSha256": "10da9e1a2636dfed2aa2f8871e202a01f4d602568683b1ff02d98040dc46754d",
+        "changed": false
+      },
+      {
+        "path": "site-copy/richmond/index.html",
+        "beforeBytes": 99207,
+        "beforeSha256": "aa89be12fab73b972e340df2894761d08cb6368efb12349accf0c1719e017e21",
+        "afterBytes": 99086,
+        "afterSha256": "e2ff623cdcab4d4fa21273a27609a8cf568f38023955122243e7d45b9f4df300",
+        "changed": true
+      },
+      {
+        "path": "site-copy/robots.txt",
+        "beforeBytes": 108,
+        "beforeSha256": "cae7330f8cd88db39ca5d15d5512789beb6758e0018ee377ffe6a2dff746d689",
+        "afterBytes": 108,
+        "afterSha256": "cae7330f8cd88db39ca5d15d5512789beb6758e0018ee377ffe6a2dff746d689",
+        "changed": false
+      },
+      {
+        "path": "site-copy/seattle-to-vancouver-movers/index.html",
+        "beforeBytes": 54732,
+        "beforeSha256": "ed300938be1e7a74f7f151d879b419808764dd49aca8b1e16bbdedf3716e5cf0",
+        "afterBytes": 54732,
+        "afterSha256": "ed300938be1e7a74f7f151d879b419808764dd49aca8b1e16bbdedf3716e5cf0",
+        "changed": false
+      },
+      {
+        "path": "site-copy/services/index.html",
+        "beforeBytes": 95223,
+        "beforeSha256": "94feb34b08766ef9f1253cf39ddf4b7081776d2a75277982a410bedc8607e0b0",
+        "afterBytes": 95102,
+        "afterSha256": "bdc526e6e2ca0f1fe20602665d63cb7cd7d48d5e9e10583a7a906c683f779905",
+        "changed": true
+      },
+      {
+        "path": "site-copy/services.md",
+        "beforeBytes": 3611,
+        "beforeSha256": "32000d2303e6ddc082e7d2a6a36eb582154de5f6b9d7513d9637b7c78804999a",
+        "afterBytes": 3611,
+        "afterSha256": "32000d2303e6ddc082e7d2a6a36eb582154de5f6b9d7513d9637b7c78804999a",
+        "changed": false
+      },
+      {
+        "path": "site-copy/sitemap.xml",
+        "beforeBytes": 10048,
+        "beforeSha256": "a9a87c4b49e4efb11ecf0db53ddab3fc40682a532fafd55e8876e7a54d7fe9da",
+        "afterBytes": 10048,
+        "afterSha256": "a9a87c4b49e4efb11ecf0db53ddab3fc40682a532fafd55e8876e7a54d7fe9da",
+        "changed": false
+      },
+      {
+        "path": "site-copy/storage/index.html",
+        "beforeBytes": 90028,
+        "beforeSha256": "25203ef14c44cb87401497e2ceb6c32693f6ae3dafd42b23ad51de996d06769f",
+        "afterBytes": 89907,
+        "afterSha256": "8b56da2501e55468360617d65910f54c6f0c2be8bd6cf277a11bde6361cda803",
+        "changed": true
+      },
+      {
+        "path": "site-copy/surrey/index.html",
+        "beforeBytes": 161152,
+        "beforeSha256": "4c4502024a3b6c4fc5ef3211fc3f48c121bc317c3a4a6c05b56c3c8720cd1391",
+        "afterBytes": 161031,
+        "afterSha256": "ff987af968e4b9fd9ad9faf6a5c48ce79c51f72a2a86b60776b4f6106ce8a547",
+        "changed": true
+      },
+      {
+        "path": "site-copy/terms/index.html",
+        "beforeBytes": 7724,
+        "beforeSha256": "4c74f527d56ed9e9fbcae8c2eb9e79308191b1bb372c5e7488705291b6f7a027",
+        "afterBytes": 7724,
+        "afterSha256": "4c74f527d56ed9e9fbcae8c2eb9e79308191b1bb372c5e7488705291b6f7a027",
+        "changed": false
+      },
+      {
+        "path": "site-copy/testimonials/index.html",
+        "beforeBytes": 150865,
+        "beforeSha256": "7a941fd3981be02c066f1e7dbd625faf683d431e8d6e5c46b8d50e078f018172",
+        "afterBytes": 150744,
+        "afterSha256": "fe2f950d5a1c63e84f172dec0612e04f5147ce2c234462283abe35e3f92c4f86",
+        "changed": true
+      },
+      {
+        "path": "site-copy/toronto-long-distance-movers/index.html",
+        "beforeBytes": 122849,
+        "beforeSha256": "f7b2ce2c331746ea32c5fc146632e86ced88b94aa086ab7f1bc86387b579d5b5",
+        "afterBytes": 122728,
+        "afterSha256": "141111e2255fcf91651c21f253e4f885d9f408278194fbc411144887bb637f91",
+        "changed": true
+      },
+      {
+        "path": "site-copy/toronto-to-calgary-movers/index.html",
+        "beforeBytes": 123822,
+        "beforeSha256": "55fab903e33746ba11929015681b5897b602fc2bebc14b220f04d29c7a8e052d",
+        "afterBytes": 123701,
+        "afterSha256": "61e20df9601b442c4f835e22d496560e3d84c0508d01184accb6fb19b7ef5cc5",
+        "changed": true
+      },
+      {
+        "path": "site-copy/toronto-to-edmonton-movers/index.html",
+        "beforeBytes": 122575,
+        "beforeSha256": "33f2a5d97af8815124278c483621c3ad8fb6ff86dc375bfb54f5133c812640d7",
+        "afterBytes": 122454,
+        "afterSha256": "0b4e0d54f59a90c96fbaf6a49d96acdcde07c3dc8dc6e3eac50e6c23ec88c0bb",
+        "changed": true
+      },
+      {
+        "path": "site-copy/toronto-to-halifax-movers/index.html",
+        "beforeBytes": 92605,
+        "beforeSha256": "5c9b3e796d100c161cb376ff956fdd81a015640b8734306fce23f84fc69ee2f0",
+        "afterBytes": 92605,
+        "afterSha256": "5c9b3e796d100c161cb376ff956fdd81a015640b8734306fce23f84fc69ee2f0",
+        "changed": false
+      },
+      {
+        "path": "site-copy/toronto-to-montreal-movers/index.html",
+        "beforeBytes": 117721,
+        "beforeSha256": "3d913d9696424fcb0778e7445d3dad6f0779d7e2344c92dd0ad7f2c6594cdc86",
+        "afterBytes": 117600,
+        "afterSha256": "43900a1fba4d4c9f299db47f514e12d486b1e89aad40c20b3405acb4e8bab0f7",
+        "changed": true
+      },
+      {
+        "path": "site-copy/toronto-to-ottawa-movers/index.html",
+        "beforeBytes": 104872,
+        "beforeSha256": "81f76a145961379ff6140b20853ad5948434d4b8f12530e7b92619552ccb6271",
+        "afterBytes": 104872,
+        "afterSha256": "81f76a145961379ff6140b20853ad5948434d4b8f12530e7b92619552ccb6271",
+        "changed": false
+      },
+      {
+        "path": "site-copy/toronto-to-vancouver-movers/index.html",
+        "beforeBytes": 98544,
+        "beforeSha256": "40ac7c9a72662fd582e5aa10858da8ccaa7e1e5e2d319a02c82c86504188aaed",
+        "afterBytes": 98423,
+        "afterSha256": "2326ba3c51a47bf889678c114ef9ccefc88f568663664ad4f15647f15f79f861",
+        "changed": true
+      },
+      {
+        "path": "site-copy/toronto-to-victoria-movers/index.html",
+        "beforeBytes": 54679,
+        "beforeSha256": "23d488f6c3676bb86d26836ccb6f23e33b786da14b28aed5afd40a6b314fb4e3",
+        "afterBytes": 54679,
+        "afterSha256": "23d488f6c3676bb86d26836ccb6f23e33b786da14b28aed5afd40a6b314fb4e3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/toronto-to-winnipeg-movers/index.html",
+        "beforeBytes": 71192,
+        "beforeSha256": "18f6ec6d95d42aba4ee25cd88c185a2c55a0742f544c19b70c7ac603445c1e43",
+        "afterBytes": 71192,
+        "afterSha256": "18f6ec6d95d42aba4ee25cd88c185a2c55a0742f544c19b70c7ac603445c1e43",
+        "changed": false
+      },
+      {
+        "path": "site-copy/valuation-coverage-protection/index.html",
+        "beforeBytes": 85590,
+        "beforeSha256": "949489b4cf74ddabb84b8a56a6e87a4e2d78a8b31d525ed95843a91dc3075533",
+        "afterBytes": 85469,
+        "afterSha256": "2a6fed50986ba392e10e3828b8d56d6e7e77eb4dd9ca4313ca8ee64c95253874",
+        "changed": true
+      },
+      {
+        "path": "site-copy/vancouver/index.html",
+        "beforeBytes": 106882,
+        "beforeSha256": "af24dfb9d8b962bf8c1d893ce2878b57627843aa1a7a1438c47a08bcb741f518",
+        "afterBytes": 106761,
+        "afterSha256": "a9509c475191a5a4e6a8eed9135bff6230d6e1996dbad24e2182d6158884698b",
+        "changed": true
+      },
+      {
+        "path": "site-copy/vancouver-long-distance-movers/index.html",
+        "beforeBytes": 118110,
+        "beforeSha256": "2bf75b785c9d2483b2534445938ab522f69e9bce7320aceacfb77a15e62d2525",
+        "afterBytes": 117989,
+        "afterSha256": "219ec88c4fe28ff5c519cd166a9dc5e8351bf227a9ecf9ced5acc2caade1a004",
+        "changed": true
+      },
+      {
+        "path": "site-copy/vancouver-to-bellevue-movers/index.html",
+        "beforeBytes": 65374,
+        "beforeSha256": "7e34456eac2093019f1ea9600c71a4c3e11b6b531269a4ed6dc38a49487ec917",
+        "afterBytes": 65374,
+        "afterSha256": "7e34456eac2093019f1ea9600c71a4c3e11b6b531269a4ed6dc38a49487ec917",
+        "changed": false
+      },
+      {
+        "path": "site-copy/vancouver-to-calgary-movers/index.html",
+        "beforeBytes": 113929,
+        "beforeSha256": "7306c13c259e5f53a99e430bd0ba1172f83c505606d4c74526a6d91063f668e3",
+        "afterBytes": 113808,
+        "afterSha256": "42e7709602ddec82400103039619df7b0a6731641f37f2300977159a263d409a",
+        "changed": true
+      },
+      {
+        "path": "site-copy/vancouver-to-edmonton-movers/index.html",
+        "beforeBytes": 150537,
+        "beforeSha256": "90204792f0cb1f0d37fea9c3ae6887ce1aac8113e9ff449d9c077ea9d86f7c0c",
+        "afterBytes": 150416,
+        "afterSha256": "ca17b02679be5f451991aabec11adaae72ea1a504787fa60423164af37db2e29",
+        "changed": true
+      },
+      {
+        "path": "site-copy/vancouver-to-halifax-movers/index.html",
+        "beforeBytes": 93747,
+        "beforeSha256": "d6cb801762988714d695c681fe7259a21e15e9a1d7d815044d6640e8fc0cfd41",
+        "afterBytes": 93747,
+        "afterSha256": "d6cb801762988714d695c681fe7259a21e15e9a1d7d815044d6640e8fc0cfd41",
+        "changed": false
+      },
+      {
+        "path": "site-copy/vancouver-to-montreal-movers/index.html",
+        "beforeBytes": 37959,
+        "beforeSha256": "3fa21eefdbfa89af61b5c66c9cae9c77288d34fecf87c5458cc8f0eb4c016850",
+        "afterBytes": 37959,
+        "afterSha256": "3fa21eefdbfa89af61b5c66c9cae9c77288d34fecf87c5458cc8f0eb4c016850",
+        "changed": false
+      },
+      {
+        "path": "site-copy/vancouver-to-ottawa-movers/index.html",
+        "beforeBytes": 37618,
+        "beforeSha256": "913785e8505496ad28a281da48c1b0c37c7976dc09b4ca5098c16db7815d7ff1",
+        "afterBytes": 37618,
+        "afterSha256": "913785e8505496ad28a281da48c1b0c37c7976dc09b4ca5098c16db7815d7ff1",
+        "changed": false
+      },
+      {
+        "path": "site-copy/vancouver-to-seattle-movers/index.html",
+        "beforeBytes": 54802,
+        "beforeSha256": "9ed39dab4f55f263971fa35679fe7cbdd7f0e6e6b890abb3153ded47c54a8453",
+        "afterBytes": 54802,
+        "afterSha256": "9ed39dab4f55f263971fa35679fe7cbdd7f0e6e6b890abb3153ded47c54a8453",
+        "changed": false
+      },
+      {
+        "path": "site-copy/vancouver-to-toronto-movers/index.html",
+        "beforeBytes": 98511,
+        "beforeSha256": "cd3d200739c684a7b95c4fafe0fa04170c2aaee8f47bc20dbf1d5fb48b980156",
+        "afterBytes": 98390,
+        "afterSha256": "63b3b0f86bb9b27c6052eea28d6049ac2aad8501e901cdaca9551475a75b1a85",
+        "changed": true
+      },
+      {
+        "path": "site-copy/vancouver-to-winnipeg-movers/index.html",
+        "beforeBytes": 67783,
+        "beforeSha256": "a80c839be82bab9c262efac67bd0949e357959ed5064bfefdbad150bcacfab58",
+        "afterBytes": 67783,
+        "afterSha256": "a80c839be82bab9c262efac67bd0949e357959ed5064bfefdbad150bcacfab58",
+        "changed": false
+      },
+      {
+        "path": "site-copy/victoria-long-distance-movers/index.html",
+        "beforeBytes": 124255,
+        "beforeSha256": "0e5945bcdfb8974979af6c768d27a5ef5110715aaf13d9126cf40dc8360699e1",
+        "afterBytes": 124134,
+        "afterSha256": "1f47ff1746fc77ccdf89cdb6df272852d613e0aea3ac4c61d84be419aa358dfc",
+        "changed": true
+      },
+      {
+        "path": "site-copy/victoria-to-montreal-movers/index.html",
+        "beforeBytes": 54208,
+        "beforeSha256": "2fc4194147d1fa161b3cc4f719feaeb03834f50a491d0fe72cee884f581426a3",
+        "afterBytes": 54208,
+        "afterSha256": "2fc4194147d1fa161b3cc4f719feaeb03834f50a491d0fe72cee884f581426a3",
+        "changed": false
+      },
+      {
+        "path": "site-copy/victoria-to-ottawa-movers/index.html",
+        "beforeBytes": 52362,
+        "beforeSha256": "8e864278356c2e50b71308e31bb27d2ae860467fd63d07eec40e0279360fcb5c",
+        "afterBytes": 52362,
+        "afterSha256": "8e864278356c2e50b71308e31bb27d2ae860467fd63d07eec40e0279360fcb5c",
+        "changed": false
+      },
+      {
+        "path": "site-copy/victoria-to-toronto-movers/index.html",
+        "beforeBytes": 54317,
+        "beforeSha256": "d4d2ccce6f9fc9c85913c068629dd754e1230cac360a8d61d920fff3a8f27663",
+        "afterBytes": 54317,
+        "afterSha256": "d4d2ccce6f9fc9c85913c068629dd754e1230cac360a8d61d920fff3a8f27663",
+        "changed": false
+      },
+      {
+        "path": "site-copy/west-vancouver/index.html",
+        "beforeBytes": 14250,
+        "beforeSha256": "fae7bd57040c0838acedf3bdc0c9aa10727e06cb2d8e13979563e6cfaaf64244",
+        "afterBytes": 14114,
+        "afterSha256": "d0976bbb53bee1b793e270fcccfe0a97287ef97127060e003cf836917a427d0a",
+        "changed": true
+      },
+      {
+        "path": "site-copy/white-rock/index.html",
+        "beforeBytes": 83548,
+        "beforeSha256": "c750121033f336fd83e40141fd38a7d5a9ad63162adcebee8d935d90b272a6b0",
+        "afterBytes": 83427,
+        "afterSha256": "d79f547154f8cc171c3b2586fc09fb0f1b321ea67ebadb779bc5c3ebab35da24",
+        "changed": true
+      },
+      {
+        "path": "site-copy/winnipeg-long-distance-movers/index.html",
+        "beforeBytes": 43028,
+        "beforeSha256": "328d9afdeecebe633044292c174752a2f0faa8448fd54199cbf05f49018a0c96",
+        "afterBytes": 43028,
+        "afterSha256": "328d9afdeecebe633044292c174752a2f0faa8448fd54199cbf05f49018a0c96",
+        "changed": false
+      },
+      {
+        "path": "site-copy/winnipeg-to-calgary-movers/index.html",
+        "beforeBytes": 112659,
+        "beforeSha256": "2cd6df94c5189cbd59f96c30904224128ea2e7b9f02e1fbcf5df310624c96559",
+        "afterBytes": 112659,
+        "afterSha256": "2cd6df94c5189cbd59f96c30904224128ea2e7b9f02e1fbcf5df310624c96559",
+        "changed": false
+      },
+      {
+        "path": "site-copy/winnipeg-to-edmonton-movers/index.html",
+        "beforeBytes": 54871,
+        "beforeSha256": "1ef1ca914b99676d5f6219874244dd68120e9f691d9b722474a08717bd31a80b",
+        "afterBytes": 54871,
+        "afterSha256": "1ef1ca914b99676d5f6219874244dd68120e9f691d9b722474a08717bd31a80b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/winnipeg-to-montreal-movers/index.html",
+        "beforeBytes": 73935,
+        "beforeSha256": "d48f2ff90960997f9938d13bd1f75568ca8a9a63abba40e8a7372101874629a5",
+        "afterBytes": 73935,
+        "afterSha256": "d48f2ff90960997f9938d13bd1f75568ca8a9a63abba40e8a7372101874629a5",
+        "changed": false
+      },
+      {
+        "path": "site-copy/winnipeg-to-ottawa-movers/index.html",
+        "beforeBytes": 50577,
+        "beforeSha256": "bba4aa8534d9ae474643e6e22280e91f4d06d744c691d7bb98f5a5f480a0bc57",
+        "afterBytes": 50577,
+        "afterSha256": "bba4aa8534d9ae474643e6e22280e91f4d06d744c691d7bb98f5a5f480a0bc57",
+        "changed": false
+      },
+      {
+        "path": "site-copy/winnipeg-to-toronto-movers/index.html",
+        "beforeBytes": 71282,
+        "beforeSha256": "e84d0e8e13e516614c07af318dc3cf35c7ddcd4fba0a1117d963e3ee996bfa1b",
+        "afterBytes": 71282,
+        "afterSha256": "e84d0e8e13e516614c07af318dc3cf35c7ddcd4fba0a1117d963e3ee996bfa1b",
+        "changed": false
+      },
+      {
+        "path": "site-copy/winnipeg-to-vancouver-movers/index.html",
+        "beforeBytes": 67844,
+        "beforeSha256": "7081b8ddfaa19c85e267d960eb3726b1e1f854eba1f225f2e3c1d3e44dee2bd9",
+        "afterBytes": 67844,
+        "afterSha256": "7081b8ddfaa19c85e267d960eb3726b1e1f854eba1f225f2e3c1d3e44dee2bd9",
+        "changed": false
+      },
+      {
+        "path": "site-copy/x-country/index.html",
+        "beforeBytes": 88842,
+        "beforeSha256": "1153cb8eadaaf1241a2d096997ec549786e4f6814793aa7fac576f9083325f37",
+        "afterBytes": 88721,
+        "afterSha256": "c1ba3165d430247508ecfdc2074b72875cec078b8ed50282c7769a01e42d201a",
+        "changed": true
+      },
+      {
+        "path": "worker/index.mjs",
+        "beforeBytes": 55593,
+        "beforeSha256": "832a37cc9bfd25288f1d1eab49707f5480219d1bc55d0887051de54c99455933",
+        "afterBytes": 55593,
+        "afterSha256": "832a37cc9bfd25288f1d1eab49707f5480219d1bc55d0887051de54c99455933",
+        "changed": false
+      },
+      {
+        "path": "wrangler.toml",
+        "beforeBytes": 665,
+        "beforeSha256": "7ffa075314f3bcb27be248a72b9b2c44bda76429b6ac8af257a7cf7224a2e036",
+        "afterBytes": 665,
+        "afterSha256": "7ffa075314f3bcb27be248a72b9b2c44bda76429b6ac8af257a7cf7224a2e036",
+        "changed": false
+      }
+    ]
+  },
+  "affectedHtml": [
+    {
+      "path": "site-copy/404/index.html",
+      "beforeBytes": 162260,
+      "beforeSha256": "a6554c13c72a9513e6a603af7d278ff91face15fcda40054c427ba02e1c12b1f",
+      "afterBytes": 162139,
+      "afterSha256": "933f109aa1352e3aa4931f41406d9182f6b6c6d5687ff751f37e1212c6c3400e"
+    },
+    {
+      "path": "site-copy/abbotsford/index.html",
+      "beforeBytes": 70392,
+      "beforeSha256": "526c647a0cc77c34ad42ac798b62db6ede564a2648a91d8bbb8fd69e2b17c39e",
+      "afterBytes": 70271,
+      "afterSha256": "42d33e986338559d38498e6d00d3fbc093300108ed1fcc8d87502bce585931f6"
+    },
+    {
+      "path": "site-copy/about/index.html",
+      "beforeBytes": 89719,
+      "beforeSha256": "e69654612101f050ef7d9beef98e74d6f6a3523068ec232d64ac813b1468a5d0",
+      "afterBytes": 89598,
+      "afterSha256": "00ee4518894dcc48bd4e13ab09a30fed59dc951c4cd7ade5febf6dbb858d472e"
+    },
+    {
+      "path": "site-copy/admin/blog/index.html",
+      "beforeBytes": 161859,
+      "beforeSha256": "32be44ca5e1c5b662da594d3d5a9f641e984226d7c4fe82cae1bd83a6461bf2c",
+      "afterBytes": 161738,
+      "afterSha256": "ff2c3c49a2c8c4b873af05e1237abbd7d2ef2da664e5c29040f75f90676a3f53"
+    },
+    {
+      "path": "site-copy/admin/login/index.html",
+      "beforeBytes": 161859,
+      "beforeSha256": "32be44ca5e1c5b662da594d3d5a9f641e984226d7c4fe82cae1bd83a6461bf2c",
+      "afterBytes": 161738,
+      "afterSha256": "ff2c3c49a2c8c4b873af05e1237abbd7d2ef2da664e5c29040f75f90676a3f53"
+    },
+    {
+      "path": "site-copy/blog/index.html",
+      "beforeBytes": 41913,
+      "beforeSha256": "1b33ad014932a769b4b74a6ea6ffbf32bbda9f9df6c1be5d2cdb418fbaadd6b6",
+      "afterBytes": 41795,
+      "afterSha256": "f9f3a404e9e5e2827200869f71612d5197fa8825f1a561cb00a23752e83b1370"
+    },
+    {
+      "path": "site-copy/burnaby/index.html",
+      "beforeBytes": 72570,
+      "beforeSha256": "eeeb504e030d5b9fdcf471315a73f769267a48d189a7e191ddc430bac4617d1a",
+      "afterBytes": 72449,
+      "afterSha256": "289e5b5090a6c1b238e22e433115ccc097d2794b84b83d93d217499de10da691"
+    },
+    {
+      "path": "site-copy/calgary-long-distance-movers/index.html",
+      "beforeBytes": 124671,
+      "beforeSha256": "5f5ff58a5d78bb023a7ff2cc3d03ad4d61bea8ce33cc447ad07f31e816531527",
+      "afterBytes": 124550,
+      "afterSha256": "997cbababfdcdf8f2f8e400f3793e78ea4d1d89ea96e50daef449ed4dd1e92d6"
+    },
+    {
+      "path": "site-copy/calgary-to-edmonton-movers/index.html",
+      "beforeBytes": 99145,
+      "beforeSha256": "a80be2e4e124789f6497d700337968ae16ff8ea5bbddbdeba3d03474f83abd03",
+      "afterBytes": 99024,
+      "afterSha256": "0c9d1db105b08e0b48af60d491146696378d5f6c0995715a59e3e90d762451ef"
+    },
+    {
+      "path": "site-copy/calgary-to-halifax-movers/index.html",
+      "beforeBytes": 131347,
+      "beforeSha256": "d85688d8a8132d85e8a9984f547213318f74fbba0bedf39cb780dccf656268cb",
+      "afterBytes": 131226,
+      "afterSha256": "3494fa352c060c5d62cc2c3374acadd37489a054af16f0696d1eb1ccf315a982"
+    },
+    {
+      "path": "site-copy/calgary-to-toronto-movers/index.html",
+      "beforeBytes": 120253,
+      "beforeSha256": "54c364f81b82521053f7ed5b3f8be12dacf9f80ef0b4f9067dcd9380341bd8ee",
+      "afterBytes": 120132,
+      "afterSha256": "071df9952990ad8c4f865349bfe441acaec26aba51d07a17a4852e4e663d5f03"
+    },
+    {
+      "path": "site-copy/calgary-to-vancouver-movers/index.html",
+      "beforeBytes": 113918,
+      "beforeSha256": "76603f047e968d4ad7911851058d8f028673bf0ec75b2c17cc4ebfc8dbaf31a4",
+      "afterBytes": 113797,
+      "afterSha256": "60af8c962608d7e22fd8eee3ff98eabd33231120d0b710aea8bb579ed5c143e4"
+    },
+    {
+      "path": "site-copy/canada-usa/index.html",
+      "beforeBytes": 90937,
+      "beforeSha256": "eae7065ff1fe062288a4f5ecbaee2958739c2d7d28e3d37f77fc0158b3e0c5a9",
+      "afterBytes": 90816,
+      "afterSha256": "44db72e70f10fe87860060208a1171a9570431b8c0819af7dc94f571928317a0"
+    },
+    {
+      "path": "site-copy/contact/index.html",
+      "beforeBytes": 110017,
+      "beforeSha256": "9b8778eb0e16fe8e0f4a947b4f86a9c57a1452e974d525615e4a788dff40bd2b",
+      "afterBytes": 109896,
+      "afterSha256": "b5ecadea34a5bbc47afc9be4d260d43b1f59603a6e7d69a749dd2a694cff832e"
+    },
+    {
+      "path": "site-copy/coquitlam-bc/index.html",
+      "beforeBytes": 91564,
+      "beforeSha256": "c8d610f2da4eed5b135d86c86e65942ba9a0f0ed1e96a9567c5789fca3b58d6e",
+      "afterBytes": 91443,
+      "afterSha256": "b26275b1d198a49b889d77e0fba2114b4e274ea579015ee2c124fa659734d977"
+    },
+    {
+      "path": "site-copy/coquitlam/index.html",
+      "beforeBytes": 103278,
+      "beforeSha256": "7831ae4486a1b3ddcda48d9cdcb3914985fc409ba9e62751e8f3488337aa8355",
+      "afterBytes": 103157,
+      "afterSha256": "ca857291d20c1d30feb147044439a8b4b002883d9a5912f1f6769c7a19acd375"
+    },
+    {
+      "path": "site-copy/cross-country-movers/index.html",
+      "beforeBytes": 91136,
+      "beforeSha256": "0d34350327d548244ed01bf7b95e5dff92a643ea4e403f2d570f61685a5870b7",
+      "afterBytes": 91015,
+      "afterSha256": "09c6f859269bd34090effdd8f7603ef985e48a55d0d113a41bbdf9e2c57e0490"
+    },
+    {
+      "path": "site-copy/cross-country-moving-guide/index.html",
+      "beforeBytes": 118997,
+      "beforeSha256": "2da44b9eafc87b9dc046efb956f4dc8c52274c90ab81048c70f8e1f2992c6ab5",
+      "afterBytes": 118876,
+      "afterSha256": "d1289ea74401db422e9c353d22233a404ee1ab52eb85e9a98b4c3170eb1f2905"
+    },
+    {
+      "path": "site-copy/delta/index.html",
+      "beforeBytes": 81329,
+      "beforeSha256": "dd365d17f4ae9192f23de2718a688aefb213370f8bdd3973c29f131edf017c0e",
+      "afterBytes": 81208,
+      "afterSha256": "5cd55f63149d7d685dc3f2a0a0969e214b20f92b3cf52b841ad02b10a595a120"
+    },
+    {
+      "path": "site-copy/distance/index.html",
+      "beforeBytes": 105122,
+      "beforeSha256": "e2cbeb17fc6a6f9f8c4d381f160310f271fced28e8d62e9c62e1da5d58ea42e9",
+      "afterBytes": 105001,
+      "afterSha256": "b53b8d44374fde992f28fe6c17664bcfe43a6c4a5b47af68d5de09f21a987ec6"
+    },
+    {
+      "path": "site-copy/edmonton-long-distance-movers/index.html",
+      "beforeBytes": 106180,
+      "beforeSha256": "c2f3b45be6994c57621b15013f903425595e38adc9b4aa2c3f317dbadb5fef3f",
+      "afterBytes": 106059,
+      "afterSha256": "c90236b9222203ec4411ceafb9b86bab846e893dec3d8862a875ad708277cf35"
+    },
+    {
+      "path": "site-copy/edmonton-to-calgary-movers/index.html",
+      "beforeBytes": 99156,
+      "beforeSha256": "77dc0254c021f4335eaf420e53b144c1fad9b6d8cae73846149a22103941c545",
+      "afterBytes": 99035,
+      "afterSha256": "ca641201157a4bd5260d58c9382f7c7c69f805c1b72a1ba4dee8f640e795afba"
+    },
+    {
+      "path": "site-copy/edmonton-to-halifax-movers/index.html",
+      "beforeBytes": 137953,
+      "beforeSha256": "916778f61535de8824a4696448757cb681b642c9f03fffc1599332108f0a3bc8",
+      "afterBytes": 137832,
+      "afterSha256": "0ea2ffa56afaa6c8d9538e070d6261ce90e29a7d8576b80009a7a53f655b86ae"
+    },
+    {
+      "path": "site-copy/edmonton-to-montreal-movers/index.html",
+      "beforeBytes": 130103,
+      "beforeSha256": "772a876c6c2f05f5a380d26758956d03c6e79cb63d4056c655eb5d98734833b4",
+      "afterBytes": 129982,
+      "afterSha256": "3c547412db9a06d82d3a07fb78366e1903870f4db6628aa3b2611b02181fe11b"
+    },
+    {
+      "path": "site-copy/edmonton-to-toronto-movers/index.html",
+      "beforeBytes": 123645,
+      "beforeSha256": "0208bd7d87e26ea4aab24e1bfef452530d0d7dc6eb1682e13feccf497887f116",
+      "afterBytes": 123524,
+      "afterSha256": "eb15016218842ad1debdf290d282cfe261b88e0d85732baa3da6d9d7e2ccf0b6"
+    },
+    {
+      "path": "site-copy/edmonton-to-vancouver-movers/index.html",
+      "beforeBytes": 92077,
+      "beforeSha256": "6deec54f0d8c37ffa016f2bdf9e4e413088e41a7343379c2e004743087b7be98",
+      "afterBytes": 91956,
+      "afterSha256": "4d47457387ab003127a1b4ee03df7e0492f089552fd6a28d883377a2a895cf67"
+    },
+    {
+      "path": "site-copy/halifax-long-distance-movers/index.html",
+      "beforeBytes": 125001,
+      "beforeSha256": "00d35fccc9a9bf53fdad5617ba0a3f564052a59e51ff651ca9437ab437a70b31",
+      "afterBytes": 124880,
+      "afterSha256": "d70c47c53037f083aa99bd13d34768f16a92af9092208fa83f9bb96ed33346a0"
+    },
+    {
+      "path": "site-copy/halifax-to-calgary-movers/index.html",
+      "beforeBytes": 137420,
+      "beforeSha256": "711abc8dfe7bf3b9392a183f30523fded717d98cc9e9055f6d4d8a4267257fbc",
+      "afterBytes": 137299,
+      "afterSha256": "9a4af12e5c9f6f6b72124e6e9e42c58149dd722f4c11dd96cd9545c57d24a859"
+    },
+    {
+      "path": "site-copy/halifax-to-edmonton-movers/index.html",
+      "beforeBytes": 137918,
+      "beforeSha256": "089e117ac7b053e0640b2043f5fa55b9497793f6dd1194ce32954789cc66ad65",
+      "afterBytes": 137797,
+      "afterSha256": "de699f3071e66f7cae7d726a1e510ce89c4ed998d7b46be1072a90465a58d58a"
+    },
+    {
+      "path": "site-copy/how-to-choose-a-mover/index.html",
+      "beforeBytes": 105082,
+      "beforeSha256": "138bc5de6f7b1c25a05ba77e0f3eb2384115da84743004f871dc8a41ddd6a49c",
+      "afterBytes": 104961,
+      "afterSha256": "298b4c5fe7af4f0968ec30c6ff333b18d4795cc561155ffab981ee6bef41a452"
+    },
+    {
+      "path": "site-copy/index.html",
+      "beforeBytes": 161702,
+      "beforeSha256": "22dad630d4184fc8321f0723ce6312da18c6850c37e3d85b9b2d53782de11284",
+      "afterBytes": 161581,
+      "afterSha256": "b0d3796cfcd06783a599756e4f8a224d127a634bf4057219205920cd9e75f937"
+    },
+    {
+      "path": "site-copy/langley/index.html",
+      "beforeBytes": 68861,
+      "beforeSha256": "cd70ac85378106f75e29ca78558be3ea59351b298566dd369367f62f11d84320",
+      "afterBytes": 68740,
+      "afterSha256": "bd863a5ae98c26a4e4dfdc9509c693c4213d088e0358723452c000d26feeb51f"
+    },
+    {
+      "path": "site-copy/local-movers-burnaby-bc/index.html",
+      "beforeBytes": 121108,
+      "beforeSha256": "b6da605a28249b00c170af25dd32ce02964f0aaf3b7f6e038d743715b35b8ce4",
+      "afterBytes": 120987,
+      "afterSha256": "ca4eba243981f59d9da34737bd4f1772ffe719db10ff1a30540b8b284d1c92fa"
+    },
+    {
+      "path": "site-copy/local-movers-delta-bc/index.html",
+      "beforeBytes": 119612,
+      "beforeSha256": "b5ae46ab7c7627a63d7cfb151b5918b841ece58c4756d7b452b8752175f26fa3",
+      "afterBytes": 119491,
+      "afterSha256": "75ca1b065716065861048bd01655a431db548c735b402245fd1c5e013c9a327f"
+    },
+    {
+      "path": "site-copy/local-movers-in-coquitlam-bc/index.html",
+      "beforeBytes": 91011,
+      "beforeSha256": "489cd318b6d9868f2c6569931625a728c4ca87509989f23c23e9f31bbbab808f",
+      "afterBytes": 90890,
+      "afterSha256": "5bb8b77832bb5620128274896b948f5db180dbbd2df75b13cbce15f08394c207"
+    },
+    {
+      "path": "site-copy/local-movers-in-vancouver-bc/index.html",
+      "beforeBytes": 91130,
+      "beforeSha256": "791ef613b0e66e64661b8d2cc28e89967c4f523aec896ed7869399ee358d10ba",
+      "afterBytes": 91009,
+      "afterSha256": "dff44cff5f12acbd9ce088581b8e2158ca2224051d02eaf4e09f81fcf62b5a02"
+    },
+    {
+      "path": "site-copy/local-movers-new-westminster-bc/index.html",
+      "beforeBytes": 119859,
+      "beforeSha256": "844c3a17c34a1741778c19b5f7584184e49970e20befcf244c08ae12718d9876",
+      "afterBytes": 119738,
+      "afterSha256": "ccaa0b0e19026765b13adf14b8b9e7afa427b2297f57c59275d0e756539776fb"
+    },
+    {
+      "path": "site-copy/local-movers-north-vancouver-bc/index.html",
+      "beforeBytes": 119953,
+      "beforeSha256": "30ac952a9aa19e4ec381b62240560d958bfdfef139464fa6adb325a20d9302d1",
+      "afterBytes": 119832,
+      "afterSha256": "934232ea0d83836b1ba5e8f55ad91dfbcc9ab7be279870ddaacfe95eda593c7a"
+    },
+    {
+      "path": "site-copy/local-movers-port-moody-bc/index.html",
+      "beforeBytes": 120289,
+      "beforeSha256": "de4baec2c27b7829310006e43c25b3d8a5efa1b1b4acf3315be221c5c4c981b4",
+      "afterBytes": 120168,
+      "afterSha256": "ea143cfa59bd1e86de072b3a4f99fa87e34cccd9c5be9c92ae966c71bf1ae977"
+    },
+    {
+      "path": "site-copy/local-movers-richmond-bc/index.html",
+      "beforeBytes": 119700,
+      "beforeSha256": "dd296808d96b05cb59c36e5eb2a7d06fc225ff32d7bace3a41f4879c05497a26",
+      "afterBytes": 119579,
+      "afterSha256": "a44bf8303070e59f8b651cc6797cfbb38903946dccbbed7a9a696cf6c8cd774b"
+    },
+    {
+      "path": "site-copy/local-movers-surrey-bc/index.html",
+      "beforeBytes": 119773,
+      "beforeSha256": "72cbc7ac28f0f023175f5f7a9f397fae2fd5f3285895fd93884ace5e3b670172",
+      "afterBytes": 119652,
+      "afterSha256": "8509dde0b76c6804de61bbbc19677a5b72db95c06810248c021c6d00443f1b72"
+    },
+    {
+      "path": "site-copy/local-movers-white-rock-bc/index.html",
+      "beforeBytes": 119760,
+      "beforeSha256": "9c8b4957f2995d67e6319cd05b41ba2d04dcb527b3aae40f9ef0bd26a4c2b8c0",
+      "afterBytes": 119639,
+      "afterSha256": "afaf29b9f566fce746925234190f4298accc971a7fbe643a5f8c8fd2a10b0fc6"
+    },
+    {
+      "path": "site-copy/local/index.html",
+      "beforeBytes": 114169,
+      "beforeSha256": "ac6f98076cf775ea7f6edd12b87bc12bb99eac7ce4237acc4996e1a52fe311bb",
+      "afterBytes": 114048,
+      "afterSha256": "0cf88354c0cf00a3f533a7c50c31c2ef97cbfdad78e144fb0194ecf93cc82e83"
+    },
+    {
+      "path": "site-copy/long-distance-movers-calgary/index.html",
+      "beforeBytes": 121063,
+      "beforeSha256": "176137a7e6b26d914310a8eb2d7448b72e83d7142b3d673c3cf9caf6a0db97c2",
+      "afterBytes": 120942,
+      "afterSha256": "62d939f40356ae04a5b39cf2886d041d0887231f51bc566b901b4397ffbead03"
+    },
+    {
+      "path": "site-copy/long-distance-movers-edmonton/index.html",
+      "beforeBytes": 121015,
+      "beforeSha256": "c2d8df107f2d7aee78c216f26a9066afa60617720c0918a5e66d86cf6ef25bbc",
+      "afterBytes": 120894,
+      "afterSha256": "c7bb09c9010dc5f9bfcaf7aeece4a437b85f2caaf81056c10a295fc39f6f53d8"
+    },
+    {
+      "path": "site-copy/long-distance-movers-halifax/index.html",
+      "beforeBytes": 121072,
+      "beforeSha256": "bf789b5d4b0843c7cdce75b32ff7b243cfec329fb23062fec60167010a8eb47d",
+      "afterBytes": 120951,
+      "afterSha256": "6f1a513e27b930898a7e812eb65405308e1611fbf2ce4eda9a8bf80236b8c8c1"
+    },
+    {
+      "path": "site-copy/long-distance-movers-montreal/index.html",
+      "beforeBytes": 121073,
+      "beforeSha256": "e6d0e3ddbce2fd531f6f8931209ca2b23a1be2f593b7e997c92c301217504a86",
+      "afterBytes": 120952,
+      "afterSha256": "264038903ce552a822e81e2fd2238657c11483543469c49f7347bf08c352eb6a"
+    },
+    {
+      "path": "site-copy/long-distance-movers-ottawa/index.html",
+      "beforeBytes": 120955,
+      "beforeSha256": "3221603027715246e1c0de5425035d872b90f0490d7d99238ec2dea7827fa811",
+      "afterBytes": 120834,
+      "afterSha256": "a4a421e0e2a61093881cb7f61ca7c45c5013142be61dc180d4983d85defcb788"
+    },
+    {
+      "path": "site-copy/long-distance-movers-toronto/index.html",
+      "beforeBytes": 121002,
+      "beforeSha256": "579ea3c37d78b5f26750aab6e8f097c4a53a0ede7c77e3fcdc5fa325267e8063",
+      "afterBytes": 120881,
+      "afterSha256": "cfca718a8e4257cf5e85d05a9b481d2f26056562f2d9062e15f8fc39d3012965"
+    },
+    {
+      "path": "site-copy/long-distance-movers-victoria/index.html",
+      "beforeBytes": 121030,
+      "beforeSha256": "68a01be461ae5f555e1572ffa33aea1dff95de26640fab702a1b1c2edd53ff5f",
+      "afterBytes": 120909,
+      "afterSha256": "e660ad77086430f181bbe3a2d1a58b8a7b2ff3843a965963e165626a239dac4d"
+    },
+    {
+      "path": "site-copy/long-distance-moving-cost-canada/index.html",
+      "beforeBytes": 205419,
+      "beforeSha256": "7e5ccb9b509c1ff7506680d136f2979c421fe751594922861db48607e7dea28c",
+      "afterBytes": 205298,
+      "afterSha256": "94cba03aeaeb837704ff0d6ea3abd7814ce12bbf2c986403c14249e57aa9181c"
+    },
+    {
+      "path": "site-copy/long-distance/index.html",
+      "beforeBytes": 107231,
+      "beforeSha256": "cfb56d4fe8f4f58c28354d06aca3d904a7d74d47a554ff935acbfd12aa361bd5",
+      "afterBytes": 107110,
+      "afterSha256": "02667d971bc5734ef20408fef6d1c0bc9b9152d20c083c90f9361dde3b2770e3"
+    },
+    {
+      "path": "site-copy/maple-ridge/index.html",
+      "beforeBytes": 70088,
+      "beforeSha256": "8c14a677aa5f6051fd32320d7450cea3470295e310d5a327a333be014aece021",
+      "afterBytes": 69967,
+      "afterSha256": "08c7e4313626b7d8a2db8330049571a3feba5a6d68e2b184c0ca13ea34e39a18"
+    },
+    {
+      "path": "site-copy/montreal-long-distance-movers/index.html",
+      "beforeBytes": 120765,
+      "beforeSha256": "e89b68856beca0fdb621c518f32a9ad17d579534ff25cc8c9d9684ea7d6eaf9b",
+      "afterBytes": 120644,
+      "afterSha256": "38608808249f444662979f04e5cad770462c4c53232653a3823061f1227d213d"
+    },
+    {
+      "path": "site-copy/montreal-to-edmonton-movers/index.html",
+      "beforeBytes": 114123,
+      "beforeSha256": "652435370135669775160b5af993d1dee9b0c37321d8c1c84e453e6ed1b86db5",
+      "afterBytes": 114002,
+      "afterSha256": "e32a123b524fe92ddda7f563609f7148fc6f078c2f94b8f990166bd225071557"
+    },
+    {
+      "path": "site-copy/montreal-to-toronto-movers/index.html",
+      "beforeBytes": 125384,
+      "beforeSha256": "f8203aed7be8797a27ec70f6a0bc58c361f5a96aed6aa1325dfdf96e677ba8a9",
+      "afterBytes": 125263,
+      "afterSha256": "85ef02930d35e3f7f7ee27e3b3b02f12af24b6af2d01dcc0bf221292995394cd"
+    },
+    {
+      "path": "site-copy/moving-in-abbotsford-bc/index.html",
+      "beforeBytes": 71534,
+      "beforeSha256": "68fd69f7956542641038a0c31fa6481d715db7ab14138a74d23dd98ae533676e",
+      "afterBytes": 71413,
+      "afterSha256": "64821d4f7ac9d517ed1c5bc51b7d515311478e6712bd8b8dc7233fa0e78bc35e"
+    },
+    {
+      "path": "site-copy/new-westminster/index.html",
+      "beforeBytes": 80051,
+      "beforeSha256": "95f9e6db4e951be5bff5638b48852636df2bb61de60e119c4fb7983f26970303",
+      "afterBytes": 79930,
+      "afterSha256": "fdce54921fa02f9510f4e32f1699b56e60455afde1fe3be343fcd9465c20c8ad"
+    },
+    {
+      "path": "site-copy/office-movers-burnaby-bc/index.html",
+      "beforeBytes": 121080,
+      "beforeSha256": "69ceb0854ba31a4b61fecef997b553e281dd4bcdb6ca054b2b68bf55c2e1c4e5",
+      "afterBytes": 120959,
+      "afterSha256": "dd6117453a4917a2715b9e01e27686a662cba27ef41f2b535a866fd867c6e344"
+    },
+    {
+      "path": "site-copy/office-movers-coquitlam-bc/index.html",
+      "beforeBytes": 121085,
+      "beforeSha256": "43cece074adbe7a27fe8867794c166ebd53ccfdd102b92814758f2040bc4e970",
+      "afterBytes": 120964,
+      "afterSha256": "09272129fcbd35c0cb87ea3f6f5d9f33e3c697f2805918da68bc2d61010811d4"
+    },
+    {
+      "path": "site-copy/office-movers-in-vancouver-bc/index.html",
+      "beforeBytes": 91118,
+      "beforeSha256": "5a2307fdf6a01c8bb878eb7b173900f4c3db0db1ee5af3adbb04c4334e1ce10f",
+      "afterBytes": 90997,
+      "afterSha256": "2123d399ad5e363ffd2313773fe33d90ff55a3ef85c351022794c175347e905a"
+    },
+    {
+      "path": "site-copy/office-movers-langley-bc/index.html",
+      "beforeBytes": 120988,
+      "beforeSha256": "3029c498ac0ecbaa1cb48cda5f45e35bb626979504ba4421ae6f79860e52b4e7",
+      "afterBytes": 120867,
+      "afterSha256": "90a1ef94643dc6e96029f320e00a48af013fcb122e43bd4ebb843b925cdedd40"
+    },
+    {
+      "path": "site-copy/office-movers-richmond-bc/index.html",
+      "beforeBytes": 121036,
+      "beforeSha256": "e03ace9a867a79d2c8805e05efff9c696c135e05f0b684eb02093932bff6ed6c",
+      "afterBytes": 120915,
+      "afterSha256": "f29a59bf36191ec11553a13b3bbdc57011dec2b22ec6a26d6a6bb43376b5117c"
+    },
+    {
+      "path": "site-copy/office-movers-surrey-bc/index.html",
+      "beforeBytes": 121039,
+      "beforeSha256": "ff4d8a8b0c042ae32841588273217f7e697d462eb78b178ac10bdf8183c24496",
+      "afterBytes": 120918,
+      "afterSha256": "c4ac0624fd2aab6c1aec448b88704b6ba1687589749054009e5e37f9fb54b757"
+    },
+    {
+      "path": "site-copy/office-movers-vancouver-bc/index.html",
+      "beforeBytes": 121122,
+      "beforeSha256": "d519ab3c66ae9fc76bdb7beee1d9f31c8c28c560b3b62c4e64c4d1514c6b44b7",
+      "afterBytes": 121001,
+      "afterSha256": "cafcc34b707522073e9715224194e6da1c186f8fbf89b5d06f83e88ac3659e6f"
+    },
+    {
+      "path": "site-copy/office/index.html",
+      "beforeBytes": 91015,
+      "beforeSha256": "a9424462c4ce636fed120f20c45c9841c7f5a4cba2f7eeedd3a4d9d3c3a58422",
+      "afterBytes": 90894,
+      "afterSha256": "1dc72c673c2ebfd774d170d7af220ec49a9c0aa89585770378e24db51f5b5b55"
+    },
+    {
+      "path": "site-copy/ottawa-long-distance-movers/index.html",
+      "beforeBytes": 120267,
+      "beforeSha256": "e09c754affdbd1a5e83ccea3a0d92e6eaa78fa40cb575c254d6c655816d77be0",
+      "afterBytes": 120146,
+      "afterSha256": "686478ec79c8325e5b45f29663ebd7795f3c566ae6023d4bd2e7a88166dded98"
+    },
+    {
+      "path": "site-copy/our-network/index.html",
+      "beforeBytes": 90446,
+      "beforeSha256": "9bf84752f54f17723180c95f6de3814126cfef26eb6786bc36e4f157c428f663",
+      "afterBytes": 90325,
+      "afterSha256": "d550a78d384209f54f692ccd579626f9fc942aeffb34907d14fe5ff21ebec8e3"
+    },
+    {
+      "path": "site-copy/overseas/index.html",
+      "beforeBytes": 90950,
+      "beforeSha256": "43e019840f2e4e6d50a95aa1ea45834027c9966d41b748993537a4634e4a4058",
+      "afterBytes": 90829,
+      "afterSha256": "2b9b1b5f8ca5905735a63cac3f0c571cba7c7349f7ad732a0d6b2f03507355c8"
+    },
+    {
+      "path": "site-copy/packing-service-in-coquitlam-bc/index.html",
+      "beforeBytes": 91421,
+      "beforeSha256": "0b9c34d3855d302602dc8b73ddcb87d63685bf94509473898e46f884cb9736e9",
+      "afterBytes": 91300,
+      "afterSha256": "ba88de648bd2911ef1376e888696bbca3e20df1e9fbdc6c7af5c3f6e83feba15"
+    },
+    {
+      "path": "site-copy/packing-services-burnaby-bc/index.html",
+      "beforeBytes": 121933,
+      "beforeSha256": "b158833af481510d5c602952c751d5484046f7c3d134f6782c8c6feac4dac7da",
+      "afterBytes": 121812,
+      "afterSha256": "39c80f403dab50ca0c21accaba5ffbcaa921e637ac578b932353d1b7f1437536"
+    },
+    {
+      "path": "site-copy/packing-services-coquitlam-bc/index.html",
+      "beforeBytes": 121938,
+      "beforeSha256": "e2f052db205d482a1ad208ed4296e5f5be9409a52d2791842928663478614346",
+      "afterBytes": 121817,
+      "afterSha256": "9b54a1c79e5b41cc1ec5cdc858d4b04cb5f20a2e6344d129bbc14bca3c54a570"
+    },
+    {
+      "path": "site-copy/packing-services-langley-bc/index.html",
+      "beforeBytes": 121841,
+      "beforeSha256": "b10b76c6ef7811b5384401c13d7578f211b9f5fe0f8817fb1b96112e24c6f20d",
+      "afterBytes": 121720,
+      "afterSha256": "a63745a11ed917241c2caa9d9534e348b9bfad8fc11f263150dbfa0b9909f502"
+    },
+    {
+      "path": "site-copy/packing-services-richmond-bc/index.html",
+      "beforeBytes": 119942,
+      "beforeSha256": "63ad16fda277d8fd4ceab1b8ec5bca6ab8b1ab642e3ddf6f57520fd02d406220",
+      "afterBytes": 119821,
+      "afterSha256": "639c248b93491ff4fed1f7ba0bd34284f0fb48e4b633b3ce8eb04a372323a9a6"
+    },
+    {
+      "path": "site-copy/packing-services-surrey-bc/index.html",
+      "beforeBytes": 121892,
+      "beforeSha256": "ee49696a924d3a8cc14d1c06bc817b07dd2c55d3da898655f92fc244e697631d",
+      "afterBytes": 121771,
+      "afterSha256": "bf120408b8a011e6ca7d4916aca1d7a0254570028a118f7cad9efcb07df46d8e"
+    },
+    {
+      "path": "site-copy/packing-services-vancouver-bc/index.html",
+      "beforeBytes": 121975,
+      "beforeSha256": "4a18adf07ff072d170d3b8d157f09c60b64081d7c178ee13e079fecdb81e5632",
+      "afterBytes": 121854,
+      "afterSha256": "e6c8f2009f7a7da1e2b051fd5fc53a0e233890ec9145c7fed43ff2baca642216"
+    },
+    {
+      "path": "site-copy/packing/index.html",
+      "beforeBytes": 91123,
+      "beforeSha256": "2a4c7f7e1503aafd9921f358f11e6f555a48deaae76d09693c1773df227ffce3",
+      "afterBytes": 91002,
+      "afterSha256": "a4b8a7ffe90762a089b4d3bf99dc41e05b17fa3b6c016f31cf28dc5bf69b2b39"
+    },
+    {
+      "path": "site-copy/pitt-meadows/index.html",
+      "beforeBytes": 99294,
+      "beforeSha256": "c3627db26fb1561225388ef05902a59f0f31f80f5cb5f4caff84fa7b68ab52b4",
+      "afterBytes": 99173,
+      "afterSha256": "514f3811cb5d973efb4648175282ecbcfdc4b2517b43698201963cefe290eeaa"
+    },
+    {
+      "path": "site-copy/port-coquitlam/index.html",
+      "beforeBytes": 83946,
+      "beforeSha256": "da392f091f1e01080de103f11249fba711366824e6363e492fd7925fb46bc020",
+      "afterBytes": 83825,
+      "afterSha256": "86e9c2f04637e40122e6a1d4b35928d3ee488d5d0bcd6db7ac4503826700cf47"
+    },
+    {
+      "path": "site-copy/port-moody/index.html",
+      "beforeBytes": 91236,
+      "beforeSha256": "aa3bcf2ca8d99f94ad6af39c24580d8741299ffe03a757d85d32f7b8ce3f61ff",
+      "afterBytes": 91115,
+      "afterSha256": "f0ed0a848ad412574b8688dd08bf00b324638ddec5c45e8aac58a5fe30c32379"
+    },
+    {
+      "path": "site-copy/richmond/index.html",
+      "beforeBytes": 99207,
+      "beforeSha256": "aa89be12fab73b972e340df2894761d08cb6368efb12349accf0c1719e017e21",
+      "afterBytes": 99086,
+      "afterSha256": "e2ff623cdcab4d4fa21273a27609a8cf568f38023955122243e7d45b9f4df300"
+    },
+    {
+      "path": "site-copy/services/index.html",
+      "beforeBytes": 95223,
+      "beforeSha256": "94feb34b08766ef9f1253cf39ddf4b7081776d2a75277982a410bedc8607e0b0",
+      "afterBytes": 95102,
+      "afterSha256": "bdc526e6e2ca0f1fe20602665d63cb7cd7d48d5e9e10583a7a906c683f779905"
+    },
+    {
+      "path": "site-copy/storage/index.html",
+      "beforeBytes": 90028,
+      "beforeSha256": "25203ef14c44cb87401497e2ceb6c32693f6ae3dafd42b23ad51de996d06769f",
+      "afterBytes": 89907,
+      "afterSha256": "8b56da2501e55468360617d65910f54c6f0c2be8bd6cf277a11bde6361cda803"
+    },
+    {
+      "path": "site-copy/surrey/index.html",
+      "beforeBytes": 161152,
+      "beforeSha256": "4c4502024a3b6c4fc5ef3211fc3f48c121bc317c3a4a6c05b56c3c8720cd1391",
+      "afterBytes": 161031,
+      "afterSha256": "ff987af968e4b9fd9ad9faf6a5c48ce79c51f72a2a86b60776b4f6106ce8a547"
+    },
+    {
+      "path": "site-copy/testimonials/index.html",
+      "beforeBytes": 150865,
+      "beforeSha256": "7a941fd3981be02c066f1e7dbd625faf683d431e8d6e5c46b8d50e078f018172",
+      "afterBytes": 150744,
+      "afterSha256": "fe2f950d5a1c63e84f172dec0612e04f5147ce2c234462283abe35e3f92c4f86"
+    },
+    {
+      "path": "site-copy/toronto-long-distance-movers/index.html",
+      "beforeBytes": 122849,
+      "beforeSha256": "f7b2ce2c331746ea32c5fc146632e86ced88b94aa086ab7f1bc86387b579d5b5",
+      "afterBytes": 122728,
+      "afterSha256": "141111e2255fcf91651c21f253e4f885d9f408278194fbc411144887bb637f91"
+    },
+    {
+      "path": "site-copy/toronto-to-calgary-movers/index.html",
+      "beforeBytes": 123822,
+      "beforeSha256": "55fab903e33746ba11929015681b5897b602fc2bebc14b220f04d29c7a8e052d",
+      "afterBytes": 123701,
+      "afterSha256": "61e20df9601b442c4f835e22d496560e3d84c0508d01184accb6fb19b7ef5cc5"
+    },
+    {
+      "path": "site-copy/toronto-to-edmonton-movers/index.html",
+      "beforeBytes": 122575,
+      "beforeSha256": "33f2a5d97af8815124278c483621c3ad8fb6ff86dc375bfb54f5133c812640d7",
+      "afterBytes": 122454,
+      "afterSha256": "0b4e0d54f59a90c96fbaf6a49d96acdcde07c3dc8dc6e3eac50e6c23ec88c0bb"
+    },
+    {
+      "path": "site-copy/toronto-to-montreal-movers/index.html",
+      "beforeBytes": 117721,
+      "beforeSha256": "3d913d9696424fcb0778e7445d3dad6f0779d7e2344c92dd0ad7f2c6594cdc86",
+      "afterBytes": 117600,
+      "afterSha256": "43900a1fba4d4c9f299db47f514e12d486b1e89aad40c20b3405acb4e8bab0f7"
+    },
+    {
+      "path": "site-copy/toronto-to-vancouver-movers/index.html",
+      "beforeBytes": 98544,
+      "beforeSha256": "40ac7c9a72662fd582e5aa10858da8ccaa7e1e5e2d319a02c82c86504188aaed",
+      "afterBytes": 98423,
+      "afterSha256": "2326ba3c51a47bf889678c114ef9ccefc88f568663664ad4f15647f15f79f861"
+    },
+    {
+      "path": "site-copy/valuation-coverage-protection/index.html",
+      "beforeBytes": 85590,
+      "beforeSha256": "949489b4cf74ddabb84b8a56a6e87a4e2d78a8b31d525ed95843a91dc3075533",
+      "afterBytes": 85469,
+      "afterSha256": "2a6fed50986ba392e10e3828b8d56d6e7e77eb4dd9ca4313ca8ee64c95253874"
+    },
+    {
+      "path": "site-copy/vancouver-long-distance-movers/index.html",
+      "beforeBytes": 118110,
+      "beforeSha256": "2bf75b785c9d2483b2534445938ab522f69e9bce7320aceacfb77a15e62d2525",
+      "afterBytes": 117989,
+      "afterSha256": "219ec88c4fe28ff5c519cd166a9dc5e8351bf227a9ecf9ced5acc2caade1a004"
+    },
+    {
+      "path": "site-copy/vancouver-to-calgary-movers/index.html",
+      "beforeBytes": 113929,
+      "beforeSha256": "7306c13c259e5f53a99e430bd0ba1172f83c505606d4c74526a6d91063f668e3",
+      "afterBytes": 113808,
+      "afterSha256": "42e7709602ddec82400103039619df7b0a6731641f37f2300977159a263d409a"
+    },
+    {
+      "path": "site-copy/vancouver-to-edmonton-movers/index.html",
+      "beforeBytes": 150537,
+      "beforeSha256": "90204792f0cb1f0d37fea9c3ae6887ce1aac8113e9ff449d9c077ea9d86f7c0c",
+      "afterBytes": 150416,
+      "afterSha256": "ca17b02679be5f451991aabec11adaae72ea1a504787fa60423164af37db2e29"
+    },
+    {
+      "path": "site-copy/vancouver-to-toronto-movers/index.html",
+      "beforeBytes": 98511,
+      "beforeSha256": "cd3d200739c684a7b95c4fafe0fa04170c2aaee8f47bc20dbf1d5fb48b980156",
+      "afterBytes": 98390,
+      "afterSha256": "63b3b0f86bb9b27c6052eea28d6049ac2aad8501e901cdaca9551475a75b1a85"
+    },
+    {
+      "path": "site-copy/vancouver/index.html",
+      "beforeBytes": 106882,
+      "beforeSha256": "af24dfb9d8b962bf8c1d893ce2878b57627843aa1a7a1438c47a08bcb741f518",
+      "afterBytes": 106761,
+      "afterSha256": "a9509c475191a5a4e6a8eed9135bff6230d6e1996dbad24e2182d6158884698b"
+    },
+    {
+      "path": "site-copy/victoria-long-distance-movers/index.html",
+      "beforeBytes": 124255,
+      "beforeSha256": "0e5945bcdfb8974979af6c768d27a5ef5110715aaf13d9126cf40dc8360699e1",
+      "afterBytes": 124134,
+      "afterSha256": "1f47ff1746fc77ccdf89cdb6df272852d613e0aea3ac4c61d84be419aa358dfc"
+    },
+    {
+      "path": "site-copy/west-vancouver/index.html",
+      "beforeBytes": 14250,
+      "beforeSha256": "fae7bd57040c0838acedf3bdc0c9aa10727e06cb2d8e13979563e6cfaaf64244",
+      "afterBytes": 14114,
+      "afterSha256": "d0976bbb53bee1b793e270fcccfe0a97287ef97127060e003cf836917a427d0a"
+    },
+    {
+      "path": "site-copy/white-rock/index.html",
+      "beforeBytes": 83548,
+      "beforeSha256": "c750121033f336fd83e40141fd38a7d5a9ad63162adcebee8d935d90b272a6b0",
+      "afterBytes": 83427,
+      "afterSha256": "d79f547154f8cc171c3b2586fc09fb0f1b321ea67ebadb779bc5c3ebab35da24"
+    },
+    {
+      "path": "site-copy/x-country/index.html",
+      "beforeBytes": 88842,
+      "beforeSha256": "1153cb8eadaaf1241a2d096997ec549786e4f6814793aa7fac576f9083325f37",
+      "afterBytes": 88721,
+      "afterSha256": "c1ba3165d430247508ecfdc2074b72875cec078b8ed50282c7769a01e42d201a"
+    }
+  ],
+  "activeTemplates": [
+    {
+      "path": "tools/templates/bc-washington-static-route.html",
+      "beforeSha256": "b909c14ef694fef0b4dafede7ad6457d05a2a9a0977838e2e03b203752266a06",
+      "afterSha256": "a915c7a529b1d07be107afc694e942f3560002c3e477ed6d1f6d1798957ad978",
+      "bytesAfter": 116544
+    },
+    {
+      "path": "tools/templates/calgary-long-distance-hub-rendered.html",
+      "beforeSha256": "fa72c8285c40a08ac96525c2ab8fba5a60cb65dab760fa1e1db8595aac63c8c3",
+      "afterSha256": "e7b5545cab74178847138a2082253ba68949121f337f0f7bcb953f3cd3fe8bb1",
+      "bytesAfter": 127952
+    },
+    {
+      "path": "tools/templates/calgary-toronto-static-routes/calgary-to-toronto-movers.html",
+      "beforeSha256": "585107f749b386eeadfc9e6bc2d30a0d0cdc666e1f22c1ec4ea0aef86d02cbeb",
+      "afterSha256": "e92cbe75d5fc34565c0b9fc2007e025a86b02bc252a9cec4820cdf5085b2537f",
+      "bytesAfter": 119895
+    },
+    {
+      "path": "tools/templates/calgary-toronto-static-routes/toronto-to-calgary-movers.html",
+      "beforeSha256": "d7deb4224a7494c1bb0e0d9139ba31f2d930f575645aae8fccdc1a8bd46afb3c",
+      "afterSha256": "e112806839b5c42776601d2282db896b1ddaff82727bc317bd0397009fb73908",
+      "bytesAfter": 123464
+    },
+    {
+      "path": "tools/templates/calgary-vancouver-static-routes/calgary-to-vancouver-movers.html",
+      "beforeSha256": "fe881187e8267680d1b7d6611fb893a650532588904807dbe477d4ce56e2c5c6",
+      "afterSha256": "ed4ad2508e27a6458b66ed5a6dae6d16dfc1e302c943ecb30243f635bcd8e5ed",
+      "bytesAfter": 112533
+    },
+    {
+      "path": "tools/templates/calgary-vancouver-static-routes/vancouver-to-calgary-movers.html",
+      "beforeSha256": "d8b741303ea9ac794906e775bfe0c62ffe447291432ea84466effea0855e2d68",
+      "afterSha256": "7a8a07138ebc6454e0a919be9db57f723139bdc75cbdfba3503239265b0677c4",
+      "bytesAfter": 112544
+    },
+    {
+      "path": "tools/templates/edmonton-long-distance-hub-shell.html",
+      "beforeSha256": "82df4de29768ae1267c806ed6f28bd30d30f5484a6f666b3b43b149b6034858d",
+      "afterSha256": "6863e2f932db633e9e61cef982807376acf58a372b2d927d945beb73e97f5729",
+      "bytesAfter": 168102
+    },
+    {
+      "path": "tools/templates/edmonton-to-montreal-route.html",
+      "beforeSha256": "ea39db6109d91ac15c6f256b48074a6660adb8975c9f8da0b09faf1907840cc1",
+      "afterSha256": "b1125730f4c545e874eb34cec39389ae0a54be4ca51054737bcef666451a39a6",
+      "bytesAfter": 142642
+    },
+    {
+      "path": "tools/templates/edmonton-toronto-static-routes/edmonton-to-toronto-movers.html",
+      "beforeSha256": "edfaf2fcd275252357367ddd770e1bd0a92fd9f2ed826aa24c3be6dad8c085ba",
+      "afterSha256": "2d50c427354eb01504198618db44720cea4c01e7bf5beaa7d8fb1919ea314b10",
+      "bytesAfter": 122285
+    },
+    {
+      "path": "tools/templates/edmonton-toronto-static-routes/toronto-to-edmonton-movers.html",
+      "beforeSha256": "b8edfe76b1bda793932606649af1144188eb6443e467a561fbdbaa9f7b74deb8",
+      "afterSha256": "4eb2609ad6501449dd5c0e9ccbb6cc3f1d627e04fb9aacafbf5000fbb53927c7",
+      "bytesAfter": 121215
+    },
+    {
+      "path": "tools/templates/edmonton-vancouver-static-route.html",
+      "beforeSha256": "348420200acb1face550b62e3c5340f3f122cb462389f32308d5d227096f3f75",
+      "afterSha256": "5a6dd5b9056bf1a6347119c06e22b0a9c4c3998dd01dc17a033182c790008e9d",
+      "bytesAfter": 138132
+    },
+    {
+      "path": "tools/templates/hydration-static-routes/vancouver-to-halifax-movers.html",
+      "beforeSha256": "e76bebcd180a45899f9e57bbfa919cc46a51f572b792e7f350ce5d265e4aff7d",
+      "afterSha256": "e9d5d99017d2d574cee852cb30bd4821d125c03531aa2c675030779f2a243662",
+      "bytesAfter": 138372
+    },
+    {
+      "path": "tools/templates/montreal-calgary-static-routes/montreal-to-calgary-movers.html",
+      "beforeSha256": "c691634207d31dd209c4eaafdd9f5decf13d04b2b10c207f4c22bc568e4f2198",
+      "afterSha256": "a36fdfe4e1d8d6c03c0bd737c8b207147e17cfd898c8354d81ef1eee0e561941",
+      "bytesAfter": 131603
+    },
+    {
+      "path": "tools/templates/montreal-to-edmonton-route.html",
+      "beforeSha256": "a0cdee20f57d9c4e280ccdb76b26305d12e83b451c7570ddc077ae138ea5f03d",
+      "afterSha256": "647317238a4d0dddb71bb9664d895b03d1d05a85ef6fa53f9e929ac72f250c4e",
+      "bytesAfter": 118627
+    },
+    {
+      "path": "tools/templates/montreal-toronto-static-routes/montreal-to-toronto-movers.html",
+      "beforeSha256": "78a2f85f4cf5c36a182b08d3d724f2b32bf4f744216456c80d685036520e2fda",
+      "afterSha256": "55a8f2d4699d8001e2abe007a6e4861e7ea5517ce3337d44aa7f607fcab293ce",
+      "bytesAfter": 124001
+    },
+    {
+      "path": "tools/templates/montreal-toronto-static-routes/toronto-to-montreal-movers.html",
+      "beforeSha256": "7ad38b9e153007bf40025d62e7d503be5dc14c46baa8a9cd4c47fc4f1aa81592",
+      "afterSha256": "f8fb8fd25a8f4738eddfdd6c15d7ea3602d63e0efd3aa925465b82d75b52c568",
+      "bytesAfter": 116338
+    },
+    {
+      "path": "tools/templates/phase4-calgary-to-halifax.html",
+      "beforeSha256": "2b6b77ac73aebd9057d9e4588990d3fe11e54318823cd362de9fdcce7c2b77e0",
+      "afterSha256": "761a7b29de2a0c9dae7bdef04d9f85bf2dd59f235768afb011c08acd7187ad6b",
+      "bytesAfter": 137167
+    },
+    {
+      "path": "tools/templates/toronto-vancouver-static-routes/toronto-to-vancouver-movers.html",
+      "beforeSha256": "6797387db6023cc5ffded3ce92e983205e1e00134685ecb8d27bf8cea677877b",
+      "afterSha256": "7c0eae2b2f726363a9c63f31165bf0521eac02aab54bf408718bd83cee309334",
+      "bytesAfter": 97155
+    },
+    {
+      "path": "tools/templates/toronto-vancouver-static-routes/vancouver-to-toronto-movers.html",
+      "beforeSha256": "c4f1e025b78b39872ac5a0cbeafb8851868a2b5285c4f094125b29e53bab8e8e",
+      "afterSha256": "43ceae41eb245acc60b71b79965b9998058ca5beeb898fbd442ae2a3281ddc09",
+      "bytesAfter": 97122
+    },
+    {
+      "path": "tools/templates/victoria-ottawa-routes/ottawa-to-victoria-movers.html",
+      "beforeSha256": "d784e9d528638bdaa8be505d5b9e579e1a5f379cce3ea4a0dfee149593f431e9",
+      "afterSha256": "a99066b86cbb21cbba15cecd849750b1b44ef54d0659bbf93dc7823d764e0dd6",
+      "bytesAfter": 139905
+    }
+  ],
+  "activeTemplateCount": 20,
+  "activeAnchorWriters": [
+    {
+      "path": "tools/build-office-movers-coquitlam.mjs",
+      "beforeSha256": "cb435bc96a0b1a63570068760e59fae9cf1aaa9ba7db64513580244d825a10c7",
+      "afterSha256": "4dbf17aeb066317e4be4f81a5c92df0d2592842755e63968038f7ae27b704fb8",
+      "bytesAfter": 19106
+    },
+    {
+      "path": "tools/finalize-vancouver-edmonton-routes.mjs",
+      "beforeSha256": "5c08da76da81190870fdf3fa5b8729f68ba6b45ca5accb9970e349d8427c6a35",
+      "afterSha256": "a98edf2f95f2b0c851b8f23bf71d6bc4efc556d27f70d6314ba830def9c9e724",
+      "bytesAfter": 30740
+    }
+  ],
+  "retiredTemplateAndWriterFiles": [
+    {
+      "path": "tools/templates/montreal-victoria-static-route.html",
+      "beforeSha256": "a5e7b80703d751cc3db96642f21dd66469abb1d0e1c12fb66dcc3bb33a5a4d38",
+      "afterSha256": "a5e7b80703d751cc3db96642f21dd66469abb1d0e1c12fb66dcc3bb33a5a4d38",
+      "unchanged": true,
+      "containsScriptUrl": true,
+      "containsEndpoint": false
+    },
+    {
+      "path": "tools/templates/ottawa-edmonton-static-route.html",
+      "beforeSha256": "9b5eb4ae6f3621a0e1ddaf6835561b9c7cafa9aa0c758d8f79111c093f49ec3f",
+      "afterSha256": "9b5eb4ae6f3621a0e1ddaf6835561b9c7cafa9aa0c758d8f79111c093f49ec3f",
+      "unchanged": true,
+      "containsScriptUrl": true,
+      "containsEndpoint": false
+    },
+    {
+      "path": "tools/templates/toronto-victoria-static-route.html",
+      "beforeSha256": "03804d2ed747ee7b36fe7aa9d8e6a42e7932d841e2cf0e2e6e998f9d41742c2d",
+      "afterSha256": "03804d2ed747ee7b36fe7aa9d8e6a42e7932d841e2cf0e2e6e998f9d41742c2d",
+      "unchanged": true,
+      "containsScriptUrl": true,
+      "containsEndpoint": false
+    },
+    {
+      "path": "tools/finalize-calgary-toronto-routes.mjs",
+      "beforeSha256": "ba39ff5bdeecb2f166386522b01c26a2556289e35a762ccd599a133a1946e3fd",
+      "afterSha256": "ba39ff5bdeecb2f166386522b01c26a2556289e35a762ccd599a133a1946e3fd",
+      "unchanged": true,
+      "containsScriptUrl": false,
+      "containsEndpoint": false
+    },
+    {
+      "path": "tools/finalize-montreal-toronto-routes.mjs",
+      "beforeSha256": "9a018224aed5638e506f5e87726e5374020f01b64519c72be7d915cb95b76084",
+      "afterSha256": "9a018224aed5638e506f5e87726e5374020f01b64519c72be7d915cb95b76084",
+      "unchanged": true,
+      "containsScriptUrl": false,
+      "containsEndpoint": false
+    },
+    {
+      "path": "tools/finalize-toronto-edmonton-routes.mjs",
+      "beforeSha256": "7813c34bd4daf1b3b775d5ebf8f934789f562a92469e59b31c5e45dfef9034e1",
+      "afterSha256": "7813c34bd4daf1b3b775d5ebf8f934789f562a92469e59b31c5e45dfef9034e1",
+      "unchanged": true,
+      "containsScriptUrl": false,
+      "containsEndpoint": false
+    }
+  ],
+  "regressionTests": [
+    {
+      "path": "tools/manus-analytics-retirement-stage2.test.mjs",
+      "beforeSha256": null,
+      "afterSha256": "469a80dbd75d0da32124956e593abaf0f2d3b55554537bcd51847342d3953c4c",
+      "bytesAfter": 9696
+    },
+    {
+      "path": "tools/manus-retirement-source-ownership.test.mjs",
+      "beforeSha256": "8fb38165baba2565b2c7382a998f92319f606c1f9732e8ca87b1f6ca6ca01aff",
+      "afterSha256": "22cb55ea907de78e7e8f9047f3cec23604fd965cbfea4af36e48d8b8f003d98d",
+      "bytesAfter": 9942
+    },
+    {
+      "path": "tools/calgary-to-halifax-route.test.mjs",
+      "beforeSha256": "499133267ab6855df165ba613856d9a6fa98842353f53dd87edde8b269fc0a52",
+      "afterSha256": "623811ec2ea742e0f0bdb8df73dd5d4f2f6e3a2e88e3035d0779e02474565eb9",
+      "bytesAfter": 6020
+    }
+  ],
+  "activeSourceReferenceCheck": {
+    "scannedPathCount": 48,
+    "matches": [],
+    "affectedPageMatches": []
+  },
+  "retiredSourceHandling": {
+    "retiredTemplateCount": 3,
+    "retiredWriterCount": 3,
+    "allRetiredFilesUnchanged": true,
+    "retainedLiteralReferences": [
+      "tools/templates/montreal-victoria-static-route.html",
+      "tools/templates/ottawa-edmonton-static-route.html",
+      "tools/templates/toronto-victoria-static-route.html"
+    ],
+    "retiredWriterRegexMarkers": [
+      "tools/finalize-calgary-toronto-routes.mjs",
+      "tools/finalize-montreal-toronto-routes.mjs",
+      "tools/finalize-toronto-edmonton-routes.mjs"
+    ],
+    "checkerScope": "The unchanged specialized checker scans only its supplied inventory.sourceFiles; Stage 3 must bind active owners and must not declare retired templates as active sources.",
+    "affectedPageSourcePathIntersection": [],
+    "allRetiredFilesAreOutsideAffectedPageSources": true
+  },
+  "sourceCheckoutReconciliations": [
+    {
+      "path": "site-copy/ottawa-to-winnipeg-movers/index.html",
+      "stage1BeforeSha256": "8b2183acb755e0958cf4c1ad265cd1e6661ba9d8c7640b6d6c2982ac3484d86f",
+      "acceptedAndStage2Sha256": "8afe2e386be059183532657e1f3e89819b259ef3d37dc50bd365d65681cd96a7",
+      "matchesAcceptedProduction": true,
+      "reason": "Reverted only the Stage 1 prepared-page divergence in the isolated Stage 2 worktree; Stage 1 route preparation remains in its separate worktree."
+    },
+    {
+      "path": "site-copy/winnipeg-to-ottawa-movers/index.html",
+      "stage1BeforeSha256": "e95fc329f31cd7c2479092a30e1a4120a65c186d8accaaa9128e876903ca3867",
+      "acceptedAndStage2Sha256": "bba4aa8534d9ae474643e6e22280e91f4d06d744c691d7bb98f5a5f480a0bc57",
+      "matchesAcceptedProduction": true,
+      "reason": "Reverted only the Stage 1 prepared-page divergence in the isolated Stage 2 worktree; Stage 1 route preparation remains in its separate worktree."
+    }
+  ]
+}

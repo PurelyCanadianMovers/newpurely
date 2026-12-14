@@ -64,3 +64,13 @@
   main { padding-top: 24px; }
   .pcm-static-dropdown { display: none !important; }
 }
+/* Mobile Long-Distance disclosure; desktop navigation is unchanged. */
+.pcm-static-mobile .pcm-static-mobile-long-distance-row { display: flex; align-items: center; }
+.pcm-static-mobile .pcm-static-mobile-long-distance-row > a { flex: 1; }
+.pcm-static-mobile .pcm-static-mobile-long-distance-toggle { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 12px; border: 0; background: transparent; color: #4b5563; cursor: pointer; }
+.pcm-static-mobile .pcm-static-mobile-long-distance-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pcm-static-mobile .pcm-static-mobile-long-distance-destinations[hidden] { display: none; }
+.pcm-static-mobile .pcm-static-mobile-long-distance-destinations a { padding-left: 32px; }
+.pcm-static-mobile .pcm-static-mobile-long-distance-toggle:focus-visible,
+.pcm-static-mobile .pcm-static-mobile-long-distance-row > a:focus-visible,
+.pcm-static-mobile .pcm-static-mobile-long-distance-destinations a:focus-visible { outline: 2px solid #14213d; outline-offset: -2px; }

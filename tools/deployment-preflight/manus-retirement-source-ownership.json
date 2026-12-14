@@ -1,0 +1,3785 @@
+{
+  "schema": "pcm-manus-retirement-source-ownership/v1",
+  "dependency": {
+    "id": "manus-analytics-umami",
+    "scriptUrl": "https://manus-analytics.com/umami",
+    "endpointUrl": "https://manus-analytics.com/api/send"
+  },
+  "sourceBaseCommit": "477bdf4d618ce86cf5cad29ed89a712294709b48",
+  "acceptedPredecessor": {
+    "baselinePath": "C:/Users/HP/PCM-deployment/accepted/calgary-to-halifax-production-20261207/baseline.json",
+    "baselineSha256": "69a8dad13d70d20cd13a9605e9e0fbd8ba7203bb6339e6c8d56faafa44174413",
+    "productionVersion": "4b581ce6-b9f8-4ec1-8084-ab3de9d4e597",
+    "productionDeploymentId": "80dcc14a-1af2-438b-8d26-4e072163ef86",
+    "packageRoot": "C:\\Users\\HP\\PCM-deployment\\runs\\phase4-release1-calgary-to-halifax-20261207-880f3e6\\new-baseline-draft\\package",
+    "manifestFileCount": 364,
+    "affectedHtmlCount": 100
+  },
+  "ownershipSummary": {
+    "registeredPagesRetained": 23,
+    "newlyReconciledStaticPages": 77,
+    "aggregateShellOverwriteCases": 65,
+    "aggregateWriteCases": 66,
+    "aggregateSelfWriteBytesUnchanged": 1,
+    "previouslyPreservedPages": 5,
+    "standaloneStaticPages": 2,
+    "notBundleDiscoveredPages": 4,
+    "unresolvedPages": 0,
+    "templateCount": 23,
+    "activeOrMaintainedTemplates": 20,
+    "retiredTemplates": 3,
+    "templateConsumerUnresolved": 0,
+    "pageTestFileCount": 5
+  },
+  "pages": [
+    {
+      "path": "site-copy/404/index.html",
+      "route": "/404/",
+      "acceptedProductionSha256": "a6554c13c72a9513e6a603af7d278ff91face15fcda40054c427ba02e1c12b1f",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/404/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/abbotsford/index.html",
+      "route": "/abbotsford/",
+      "acceptedProductionSha256": "526c647a0cc77c34ad42ac798b62db6ede564a2648a91d8bbb8fd69e2b17c39e",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/abbotsford/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/about/index.html",
+      "route": "/about/",
+      "acceptedProductionSha256": "e69654612101f050ef7d9beef98e74d6f6a3523068ec232d64ac813b1468a5d0",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/about/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "existing-aggregate-preservation",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: existing-aggregate-preservation"
+      ]
+    },
+    {
+      "path": "site-copy/admin/blog/index.html",
+      "route": "/admin/blog/",
+      "acceptedProductionSha256": "32be44ca5e1c5b662da594d3d5a9f641e984226d7c4fe82cae1bd83a6461bf2c",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/admin/blog/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/admin/login/index.html",
+      "route": "/admin/login/",
+      "acceptedProductionSha256": "32be44ca5e1c5b662da594d3d5a9f641e984226d7c4fe82cae1bd83a6461bf2c",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/admin/login/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/blog/index.html",
+      "route": "/blog/",
+      "acceptedProductionSha256": "1b33ad014932a769b4b74a6ea6ffbf32bbda9f9df6c1be5d2cdb418fbaadd6b6",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/blog/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/burnaby/index.html",
+      "route": "/burnaby/",
+      "acceptedProductionSha256": "eeeb504e030d5b9fdcf471315a73f769267a48d189a7e191ddc430bac4617d1a",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/burnaby/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/calgary-long-distance-movers/index.html",
+      "route": "/calgary-long-distance-movers/",
+      "acceptedProductionSha256": "5f5ff58a5d78bb023a7ff2cc3d03ad4d61bea8ce33cc447ad07f31e816531527",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/calgary-long-distance-movers/index.html",
+        "tools/templates/calgary-long-distance-hub-rendered.html"
+      ],
+      "writerPaths": [
+        "tools/update-calgary-hub-routes.mjs",
+        "tools/calgary-hub-routes.mjs"
+      ],
+      "permittedTransformations": [
+        "replace only the single existing marked route-list block; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "existing-aggregate-preservation",
+        "guardedWriter": null,
+        "permittedWriters": [
+          "tools/update-calgary-hub-routes.mjs",
+          "tools/calgary-hub-routes.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: existing-aggregate-preservation"
+      ],
+      "templatePaths": [
+        "tools/templates/calgary-long-distance-hub-rendered.html"
+      ]
+    },
+    {
+      "path": "site-copy/calgary-to-edmonton-movers/index.html",
+      "route": "/calgary-to-edmonton-movers/",
+      "acceptedProductionSha256": "a80be2e4e124789f6497d700337968ae16ff8ea5bbddbdeba3d03474f83abd03",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-static-route-source",
+      "sourcePaths": [
+        "site-copy/calgary-to-edmonton-movers/index.html",
+        "tools/finalize-calgary-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "writerPaths": [
+        "tools/finalize-calgary-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-calgary-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/step35-calgary-edmonton.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step35-calgary-edmonton.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/finalize-calgary-edmonton-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/calgary-to-halifax-movers/index.html",
+      "route": "/calgary-to-halifax-movers/",
+      "acceptedProductionSha256": "d85688d8a8132d85e8a9984f547213318f74fbba0bedf39cb780dccf656268cb",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "build-calgary-to-halifax-route.mjs",
+      "sourcePaths": [
+        "site-copy/calgary-to-halifax-movers/index.html",
+        "tools/build-calgary-to-halifax-route.mjs",
+        "tools/templates/phase4-calgary-to-halifax.html"
+      ],
+      "writerPaths": [
+        "tools/build-calgary-to-halifax-route.mjs"
+      ],
+      "permittedTransformations": [],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/build-calgary-to-halifax-route.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs",
+        "tools/calgary-to-halifax-route.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/phase4-calgary-to-halifax.html"
+      ]
+    },
+    {
+      "path": "site-copy/calgary-to-toronto-movers/index.html",
+      "route": "/calgary-to-toronto-movers/",
+      "acceptedProductionSha256": "54c364f81b82521053f7ed5b3f8be12dacf9f80ef0b4f9067dcd9380341bd8ee",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-calgary-toronto-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/calgary-to-toronto-movers/index.html",
+        "tools/rebuild-calgary-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/calgary-toronto-static-routes/calgary-to-toronto-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-calgary-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/step01-calgary-toronto-static.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step01-calgary-toronto-static.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-calgary-toronto-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/calgary-toronto-static-routes/calgary-to-toronto-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/calgary-to-vancouver-movers/index.html",
+      "route": "/calgary-to-vancouver-movers/",
+      "acceptedProductionSha256": "76603f047e968d4ad7911851058d8f028673bf0ec75b2c17cc4ebfc8dbaf31a4",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-calgary-vancouver-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/calgary-to-vancouver-movers/index.html",
+        "tools/rebuild-calgary-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/calgary-vancouver-static-routes/calgary-to-vancouver-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-calgary-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/step02-calgary-vancouver-static.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step33-calgary-vancouver.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-calgary-vancouver-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/calgary-vancouver-static-routes/calgary-to-vancouver-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/canada-usa/index.html",
+      "route": "/canada-usa/",
+      "acceptedProductionSha256": "eae7065ff1fe062288a4f5ecbaee2958739c2d7d28e3d37f77fc0158b3e0c5a9",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/canada-usa/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/contact/index.html",
+      "route": "/contact/",
+      "acceptedProductionSha256": "9b8778eb0e16fe8e0f4a947b4f86a9c57a1452e974d525615e4a788dff40bd2b",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/contact/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/coquitlam/index.html",
+      "route": "/coquitlam/",
+      "acceptedProductionSha256": "7831ae4486a1b3ddcda48d9cdcb3914985fc409ba9e62751e8f3488337aa8355",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/coquitlam/index.html"
+      ],
+      "writerPaths": [
+        "tools/build-office-movers-coquitlam.mjs"
+      ],
+      "permittedTransformations": [
+        "insert the exact office-context link when absent; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [
+          "tools/build-office-movers-coquitlam.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/coquitlam-bc/index.html",
+      "route": "/coquitlam-bc/",
+      "acceptedProductionSha256": "c8d610f2da4eed5b135d86c86e65942ba9a0f0ed1e96a9567c5789fca3b58d6e",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/coquitlam-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/cross-country-movers/index.html",
+      "route": "/cross-country-movers/",
+      "acceptedProductionSha256": "0d34350327d548244ed01bf7b95e5dff92a643ea4e403f2d570f61685a5870b7",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/cross-country-movers/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/cross-country-moving-guide/index.html",
+      "route": "/cross-country-moving-guide/",
+      "acceptedProductionSha256": "2da44b9eafc87b9dc046efb956f4dc8c52274c90ab81048c70f8e1f2992c6ab5",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/cross-country-moving-guide/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/delta/index.html",
+      "route": "/delta/",
+      "acceptedProductionSha256": "dd365d17f4ae9192f23de2718a688aefb213370f8bdd3973c29f131edf017c0e",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/delta/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/distance/index.html",
+      "route": "/distance/",
+      "acceptedProductionSha256": "e2cbeb17fc6a6f9f8c4d381f160310f271fced28e8d62e9c62e1da5d58ea42e9",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/distance/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/edmonton-long-distance-movers/index.html",
+      "route": "/edmonton-long-distance-movers/",
+      "acceptedProductionSha256": "c2f3b45be6994c57621b15013f903425595e38adc9b4aa2c3f317dbadb5fef3f",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-static-route-source",
+      "sourcePaths": [
+        "site-copy/edmonton-long-distance-movers/index.html",
+        "tools/templates/edmonton-long-distance-hub-shell.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/edmonton-long-distance-hub-shell.html"
+      ]
+    },
+    {
+      "path": "site-copy/edmonton-to-calgary-movers/index.html",
+      "route": "/edmonton-to-calgary-movers/",
+      "acceptedProductionSha256": "77dc0254c021f4335eaf420e53b144c1fad9b6d8cae73846149a22103941c545",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-static-route-source",
+      "sourcePaths": [
+        "site-copy/edmonton-to-calgary-movers/index.html",
+        "tools/finalize-calgary-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "writerPaths": [
+        "tools/finalize-calgary-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-calgary-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/step35-calgary-edmonton.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step35-calgary-edmonton.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/finalize-calgary-edmonton-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/edmonton-to-halifax-movers/index.html",
+      "route": "/edmonton-to-halifax-movers/",
+      "acceptedProductionSha256": "916778f61535de8824a4696448757cb681b642c9f03fffc1599332108f0a3bc8",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-halifax-edmonton-routes.mjs",
+      "sourcePaths": [
+        "site-copy/edmonton-to-halifax-movers/index.html",
+        "tools/rebuild-halifax-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "writerPaths": [
+        "tools/rebuild-halifax-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-halifax-edmonton-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/edmonton-to-montreal-movers/index.html",
+      "route": "/edmonton-to-montreal-movers/",
+      "acceptedProductionSha256": "772a876c6c2f05f5a380d26758956d03c6e79cb63d4056c655eb5d98734833b4",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "build-edmonton-to-montreal-route.mjs",
+      "sourcePaths": [
+        "site-copy/edmonton-to-montreal-movers/index.html",
+        "tools/build-edmonton-to-montreal-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/templates/edmonton-to-montreal-route.html"
+      ],
+      "writerPaths": [
+        "tools/build-edmonton-to-montreal-route.mjs",
+        "tools/finalize-route-promo.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/build-edmonton-to-montreal-route.mjs",
+          "tools/finalize-route-promo.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs",
+        "tools/edmonton-to-montreal-route.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/edmonton-to-montreal-route.html"
+      ]
+    },
+    {
+      "path": "site-copy/edmonton-to-toronto-movers/index.html",
+      "route": "/edmonton-to-toronto-movers/",
+      "acceptedProductionSha256": "0208bd7d87e26ea4aab24e1bfef452530d0d7dc6eb1682e13feccf497887f116",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-edmonton-toronto-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/edmonton-to-toronto-movers/index.html",
+        "tools/rebuild-edmonton-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/edmonton-toronto-static-routes/edmonton-to-toronto-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-edmonton-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-edmonton-toronto-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/edmonton-toronto-static-routes/edmonton-to-toronto-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/edmonton-to-vancouver-movers/index.html",
+      "route": "/edmonton-to-vancouver-movers/",
+      "acceptedProductionSha256": "6deec54f0d8c37ffa016f2bdf9e4e413088e41a7343379c2e004743087b7be98",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-edmonton-vancouver-static-route.mjs",
+      "sourcePaths": [
+        "site-copy/edmonton-to-vancouver-movers/index.html",
+        "tools/rebuild-edmonton-vancouver-static-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/edmonton-vancouver-static-route.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-edmonton-vancouver-static-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-edmonton-vancouver-static-route.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/edmonton-vancouver-static-route.html"
+      ]
+    },
+    {
+      "path": "site-copy/halifax-long-distance-movers/index.html",
+      "route": "/halifax-long-distance-movers/",
+      "acceptedProductionSha256": "00d35fccc9a9bf53fdad5617ba0a3f564052a59e51ff651ca9437ab437a70b31",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/halifax-long-distance-movers/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/halifax-to-calgary-movers/index.html",
+      "route": "/halifax-to-calgary-movers/",
+      "acceptedProductionSha256": "711abc8dfe7bf3b9392a183f30523fded717d98cc9e9055f6d4d8a4267257fbc",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "generate-halifax-calgary-route-pages.mjs",
+      "sourcePaths": [
+        "site-copy/halifax-to-calgary-movers/index.html",
+        "tools/generate-halifax-calgary-route-pages.mjs",
+        "tools/strip-unsupported-route-bootstrap.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "writerPaths": [
+        "tools/generate-halifax-calgary-route-pages.mjs",
+        "tools/strip-unsupported-route-bootstrap.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/strip-unsupported-route-bootstrap.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/generate-halifax-calgary-route-pages.mjs",
+          "tools/strip-unsupported-route-bootstrap.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/halifax-to-edmonton-movers/index.html",
+      "route": "/halifax-to-edmonton-movers/",
+      "acceptedProductionSha256": "089e117ac7b053e0640b2043f5fa55b9497793f6dd1194ce32954789cc66ad65",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-halifax-edmonton-routes.mjs",
+      "sourcePaths": [
+        "site-copy/halifax-to-edmonton-movers/index.html",
+        "tools/rebuild-halifax-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "writerPaths": [
+        "tools/rebuild-halifax-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-halifax-edmonton-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/how-to-choose-a-mover/index.html",
+      "route": "/how-to-choose-a-mover/",
+      "acceptedProductionSha256": "138bc5de6f7b1c25a05ba77e0f3eb2384115da84743004f871dc8a41ddd6a49c",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/how-to-choose-a-mover/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/index.html",
+      "route": "/",
+      "acceptedProductionSha256": "22dad630d4184fc8321f0723ce6312da18c6850c37e3d85b9b2d53782de11284",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-homepage-self-write",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "generator writes homepage source to itself; present bytes remain unchanged"
+      ]
+    },
+    {
+      "path": "site-copy/langley/index.html",
+      "route": "/langley/",
+      "acceptedProductionSha256": "cd70ac85378106f75e29ca78558be3ea59351b298566dd369367f62f11d84320",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-static-route-source",
+      "sourcePaths": [
+        "site-copy/langley/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/local/index.html",
+      "route": "/local/",
+      "acceptedProductionSha256": "ac6f98076cf775ea7f6edd12b87bc12bb99eac7ce4237acc4996e1a52fe311bb",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-burnaby-bc/index.html",
+      "route": "/local-movers-burnaby-bc/",
+      "acceptedProductionSha256": "b6da605a28249b00c170af25dd32ce02964f0aaf3b7f6e038d743715b35b8ce4",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-burnaby-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-delta-bc/index.html",
+      "route": "/local-movers-delta-bc/",
+      "acceptedProductionSha256": "b5ae46ab7c7627a63d7cfb151b5918b841ece58c4756d7b452b8752175f26fa3",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-delta-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-in-coquitlam-bc/index.html",
+      "route": "/local-movers-in-coquitlam-bc/",
+      "acceptedProductionSha256": "489cd318b6d9868f2c6569931625a728c4ca87509989f23c23e9f31bbbab808f",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-in-coquitlam-bc/index.html"
+      ],
+      "writerPaths": [
+        "tools/build-office-movers-coquitlam.mjs"
+      ],
+      "permittedTransformations": [
+        "insert the exact office-context link when absent; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [
+          "tools/build-office-movers-coquitlam.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-in-vancouver-bc/index.html",
+      "route": "/local-movers-in-vancouver-bc/",
+      "acceptedProductionSha256": "791ef613b0e66e64661b8d2cc28e89967c4f523aec896ed7869399ee358d10ba",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-in-vancouver-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-new-westminster-bc/index.html",
+      "route": "/local-movers-new-westminster-bc/",
+      "acceptedProductionSha256": "844c3a17c34a1741778c19b5f7584184e49970e20befcf244c08ae12718d9876",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-new-westminster-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "not-discovered-by-spa-bundle",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: not-discovered-by-spa-bundle"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-north-vancouver-bc/index.html",
+      "route": "/local-movers-north-vancouver-bc/",
+      "acceptedProductionSha256": "30ac952a9aa19e4ec381b62240560d958bfdfef139464fa6adb325a20d9302d1",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-north-vancouver-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-port-moody-bc/index.html",
+      "route": "/local-movers-port-moody-bc/",
+      "acceptedProductionSha256": "de4baec2c27b7829310006e43c25b3d8a5efa1b1b4acf3315be221c5c4c981b4",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-port-moody-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-richmond-bc/index.html",
+      "route": "/local-movers-richmond-bc/",
+      "acceptedProductionSha256": "dd296808d96b05cb59c36e5eb2a7d06fc225ff32d7bace3a41f4879c05497a26",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-richmond-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-surrey-bc/index.html",
+      "route": "/local-movers-surrey-bc/",
+      "acceptedProductionSha256": "72cbc7ac28f0f023175f5f7a9f397fae2fd5f3285895fd93884ace5e3b670172",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-surrey-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/local-movers-white-rock-bc/index.html",
+      "route": "/local-movers-white-rock-bc/",
+      "acceptedProductionSha256": "9c8b4957f2995d67e6319cd05b41ba2d04dcb527b3aae40f9ef0bd26a4c2b8c0",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/local-movers-white-rock-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance/index.html",
+      "route": "/long-distance/",
+      "acceptedProductionSha256": "cfb56d4fe8f4f58c28354d06aca3d904a7d74d47a554ff935acbfd12aa361bd5",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-calgary/index.html",
+      "route": "/long-distance-movers-calgary/",
+      "acceptedProductionSha256": "176137a7e6b26d914310a8eb2d7448b72e83d7142b3d673c3cf9caf6a0db97c2",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-calgary/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "not-discovered-by-spa-bundle",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: not-discovered-by-spa-bundle"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-edmonton/index.html",
+      "route": "/long-distance-movers-edmonton/",
+      "acceptedProductionSha256": "c2d8df107f2d7aee78c216f26a9066afa60617720c0918a5e66d86cf6ef25bbc",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-edmonton/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-halifax/index.html",
+      "route": "/long-distance-movers-halifax/",
+      "acceptedProductionSha256": "bf789b5d4b0843c7cdce75b32ff7b243cfec329fb23062fec60167010a8eb47d",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-halifax/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-montreal/index.html",
+      "route": "/long-distance-movers-montreal/",
+      "acceptedProductionSha256": "e6d0e3ddbce2fd531f6f8931209ca2b23a1be2f593b7e997c92c301217504a86",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-montreal/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-ottawa/index.html",
+      "route": "/long-distance-movers-ottawa/",
+      "acceptedProductionSha256": "3221603027715246e1c0de5425035d872b90f0490d7d99238ec2dea7827fa811",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-ottawa/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-toronto/index.html",
+      "route": "/long-distance-movers-toronto/",
+      "acceptedProductionSha256": "579ea3c37d78b5f26750aab6e8f097c4a53a0ede7c77e3fcdc5fa325267e8063",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-toronto/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-movers-victoria/index.html",
+      "route": "/long-distance-movers-victoria/",
+      "acceptedProductionSha256": "68a01be461ae5f555e1572ffa33aea1dff95de26640fab702a1b1c2edd53ff5f",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-movers-victoria/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/long-distance-moving-cost-canada/index.html",
+      "route": "/long-distance-moving-cost-canada/",
+      "acceptedProductionSha256": "7e5ccb9b509c1ff7506680d136f2979c421fe751594922861db48607e7dea28c",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/long-distance-moving-cost-canada/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "standalone-static-route",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: standalone-static-route"
+      ]
+    },
+    {
+      "path": "site-copy/maple-ridge/index.html",
+      "route": "/maple-ridge/",
+      "acceptedProductionSha256": "8c14a677aa5f6051fd32320d7450cea3470295e310d5a327a333be014aece021",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-static-route-source",
+      "sourcePaths": [
+        "site-copy/maple-ridge/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/montreal-long-distance-movers/index.html",
+      "route": "/montreal-long-distance-movers/",
+      "acceptedProductionSha256": "e89b68856beca0fdb621c518f32a9ad17d579534ff25cc8c9d9684ea7d6eaf9b",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/montreal-long-distance-movers/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/montreal-to-edmonton-movers/index.html",
+      "route": "/montreal-to-edmonton-movers/",
+      "acceptedProductionSha256": "652435370135669775160b5af993d1dee9b0c37321d8c1c84e453e6ed1b86db5",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "build-montreal-to-edmonton-route.mjs",
+      "sourcePaths": [
+        "site-copy/montreal-to-edmonton-movers/index.html",
+        "tools/build-montreal-to-edmonton-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/templates/montreal-to-edmonton-route.html"
+      ],
+      "writerPaths": [
+        "tools/build-montreal-to-edmonton-route.mjs",
+        "tools/finalize-route-promo.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step36-montreal-calgary.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/build-montreal-to-edmonton-route.mjs",
+          "tools/finalize-route-promo.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs",
+        "tools/montreal-to-edmonton-route.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/montreal-to-edmonton-route.html"
+      ]
+    },
+    {
+      "path": "site-copy/montreal-to-toronto-movers/index.html",
+      "route": "/montreal-to-toronto-movers/",
+      "acceptedProductionSha256": "f8203aed7be8797a27ec70f6a0bc58c361f5a96aed6aa1325dfdf96e677ba8a9",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-montreal-toronto-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/montreal-to-toronto-movers/index.html",
+        "tools/rebuild-montreal-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/montreal-toronto-static-routes/montreal-to-toronto-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-montreal-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-montreal-toronto-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/montreal-toronto-static-routes/montreal-to-toronto-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/moving-in-abbotsford-bc/index.html",
+      "route": "/moving-in-abbotsford-bc/",
+      "acceptedProductionSha256": "68fd69f7956542641038a0c31fa6481d715db7ab14138a74d23dd98ae533676e",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/moving-in-abbotsford-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/new-westminster/index.html",
+      "route": "/new-westminster/",
+      "acceptedProductionSha256": "95f9e6db4e951be5bff5638b48852636df2bb61de60e119c4fb7983f26970303",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/new-westminster/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office/index.html",
+      "route": "/office/",
+      "acceptedProductionSha256": "a9424462c4ce636fed120f20c45c9841c7f5a4cba2f7eeedd3a4d9d3c3a58422",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-burnaby-bc/index.html",
+      "route": "/office-movers-burnaby-bc/",
+      "acceptedProductionSha256": "69ceb0854ba31a4b61fecef997b553e281dd4bcdb6ca054b2b68bf55c2e1c4e5",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-burnaby-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-coquitlam-bc/index.html",
+      "route": "/office-movers-coquitlam-bc/",
+      "acceptedProductionSha256": "43cece074adbe7a27fe8867794c166ebd53ccfdd102b92814758f2040bc4e970",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-coquitlam-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "not-discovered-by-spa-bundle",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: not-discovered-by-spa-bundle"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-in-vancouver-bc/index.html",
+      "route": "/office-movers-in-vancouver-bc/",
+      "acceptedProductionSha256": "5a2307fdf6a01c8bb878eb7b173900f4c3db0db1ee5af3adbb04c4334e1ce10f",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-in-vancouver-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-langley-bc/index.html",
+      "route": "/office-movers-langley-bc/",
+      "acceptedProductionSha256": "3029c498ac0ecbaa1cb48cda5f45e35bb626979504ba4421ae6f79860e52b4e7",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-langley-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-richmond-bc/index.html",
+      "route": "/office-movers-richmond-bc/",
+      "acceptedProductionSha256": "e03ace9a867a79d2c8805e05efff9c696c135e05f0b684eb02093932bff6ed6c",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-richmond-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-surrey-bc/index.html",
+      "route": "/office-movers-surrey-bc/",
+      "acceptedProductionSha256": "ff4d8a8b0c042ae32841588273217f7e697d462eb78b178ac10bdf8183c24496",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-surrey-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/office-movers-vancouver-bc/index.html",
+      "route": "/office-movers-vancouver-bc/",
+      "acceptedProductionSha256": "d519ab3c66ae9fc76bdb7beee1d9f31c8c28c560b3b62c4e64c4d1514c6b44b7",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/office-movers-vancouver-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/ottawa-long-distance-movers/index.html",
+      "route": "/ottawa-long-distance-movers/",
+      "acceptedProductionSha256": "e09c754affdbd1a5e83ccea3a0d92e6eaa78fa40cb575c254d6c655816d77be0",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/ottawa-long-distance-movers/index.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-calgary-ottawa-routes.mjs",
+        "tools/rebuild-ottawa-toronto-routes.mjs",
+        "tools/rebuild-victoria-ottawa-route.mjs",
+        "tools/ottawa-hub-routes.mjs"
+      ],
+      "permittedTransformations": [
+        "replace only the single existing marked route-list block; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "existing-aggregate-preservation",
+        "guardedWriter": null,
+        "permittedWriters": [
+          "tools/rebuild-calgary-ottawa-routes.mjs",
+          "tools/rebuild-ottawa-toronto-routes.mjs",
+          "tools/rebuild-victoria-ottawa-route.mjs",
+          "tools/ottawa-hub-routes.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: existing-aggregate-preservation"
+      ]
+    },
+    {
+      "path": "site-copy/our-network/index.html",
+      "route": "/our-network/",
+      "acceptedProductionSha256": "9bf84752f54f17723180c95f6de3814126cfef26eb6786bc36e4f157c428f663",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/our-network/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/overseas/index.html",
+      "route": "/overseas/",
+      "acceptedProductionSha256": "43e019840f2e4e6d50a95aa1ea45834027c9966d41b748993537a4634e4a4058",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/overseas/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing/index.html",
+      "route": "/packing/",
+      "acceptedProductionSha256": "2a4c7f7e1503aafd9921f358f11e6f555a48deaae76d09693c1773df227ffce3",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-service-in-coquitlam-bc/index.html",
+      "route": "/packing-service-in-coquitlam-bc/",
+      "acceptedProductionSha256": "0b9c34d3855d302602dc8b73ddcb87d63685bf94509473898e46f884cb9736e9",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-service-in-coquitlam-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-services-burnaby-bc/index.html",
+      "route": "/packing-services-burnaby-bc/",
+      "acceptedProductionSha256": "b158833af481510d5c602952c751d5484046f7c3d134f6782c8c6feac4dac7da",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-services-burnaby-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-services-coquitlam-bc/index.html",
+      "route": "/packing-services-coquitlam-bc/",
+      "acceptedProductionSha256": "e2f052db205d482a1ad208ed4296e5f5be9409a52d2791842928663478614346",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-services-coquitlam-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-services-langley-bc/index.html",
+      "route": "/packing-services-langley-bc/",
+      "acceptedProductionSha256": "b10b76c6ef7811b5384401c13d7578f211b9f5fe0f8817fb1b96112e24c6f20d",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-services-langley-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-services-richmond-bc/index.html",
+      "route": "/packing-services-richmond-bc/",
+      "acceptedProductionSha256": "63ad16fda277d8fd4ceab1b8ec5bca6ab8b1ab642e3ddf6f57520fd02d406220",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-services-richmond-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-services-surrey-bc/index.html",
+      "route": "/packing-services-surrey-bc/",
+      "acceptedProductionSha256": "ee49696a924d3a8cc14d1c06bc817b07dd2c55d3da898655f92fc244e697631d",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-services-surrey-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/packing-services-vancouver-bc/index.html",
+      "route": "/packing-services-vancouver-bc/",
+      "acceptedProductionSha256": "4a18adf07ff072d170d3b8d157f09c60b64081d7c178ee13e079fecdb81e5632",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/packing-services-vancouver-bc/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/pitt-meadows/index.html",
+      "route": "/pitt-meadows/",
+      "acceptedProductionSha256": "c3627db26fb1561225388ef05902a59f0f31f80f5cb5f4caff84fa7b68ab52b4",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/pitt-meadows/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/port-coquitlam/index.html",
+      "route": "/port-coquitlam/",
+      "acceptedProductionSha256": "da392f091f1e01080de103f11249fba711366824e6363e492fd7925fb46bc020",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/port-coquitlam/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "standalone-static-route",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: standalone-static-route"
+      ]
+    },
+    {
+      "path": "site-copy/port-moody/index.html",
+      "route": "/port-moody/",
+      "acceptedProductionSha256": "aa3bcf2ca8d99f94ad6af39c24580d8741299ffe03a757d85d32f7b8ce3f61ff",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/port-moody/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/richmond/index.html",
+      "route": "/richmond/",
+      "acceptedProductionSha256": "aa89be12fab73b972e340df2894761d08cb6368efb12349accf0c1719e017e21",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/richmond/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/services/index.html",
+      "route": "/services/",
+      "acceptedProductionSha256": "94feb34b08766ef9f1253cf39ddf4b7081776d2a75277982a410bedc8607e0b0",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/services/index.html"
+      ],
+      "writerPaths": [
+        "tools/build-office-movers-coquitlam.mjs"
+      ],
+      "permittedTransformations": [
+        "insert the exact office-context link when absent; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [
+          "tools/build-office-movers-coquitlam.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/storage/index.html",
+      "route": "/storage/",
+      "acceptedProductionSha256": "25203ef14c44cb87401497e2ceb6c32693f6ae3dafd42b23ad51de996d06769f",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/storage/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/surrey/index.html",
+      "route": "/surrey/",
+      "acceptedProductionSha256": "4c4502024a3b6c4fc5ef3211fc3f48c121bc317c3a4a6c05b56c3c8720cd1391",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/surrey/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/testimonials/index.html",
+      "route": "/testimonials/",
+      "acceptedProductionSha256": "7a941fd3981be02c066f1e7dbd625faf683d431e8d6e5c46b8d50e078f018172",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/testimonials/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/toronto-long-distance-movers/index.html",
+      "route": "/toronto-long-distance-movers/",
+      "acceptedProductionSha256": "f7b2ce2c331746ea32c5fc146632e86ced88b94aa086ab7f1bc86387b579d5b5",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/toronto-long-distance-movers/index.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-ottawa-toronto-routes.mjs",
+        "tools/toronto-hub-routes.mjs"
+      ],
+      "permittedTransformations": [
+        "replace only the single existing marked route-list block; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "existing-aggregate-preservation",
+        "guardedWriter": null,
+        "permittedWriters": [
+          "tools/rebuild-ottawa-toronto-routes.mjs",
+          "tools/toronto-hub-routes.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: existing-aggregate-preservation"
+      ]
+    },
+    {
+      "path": "site-copy/toronto-to-calgary-movers/index.html",
+      "route": "/toronto-to-calgary-movers/",
+      "acceptedProductionSha256": "55fab903e33746ba11929015681b5897b602fc2bebc14b220f04d29c7a8e052d",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-calgary-toronto-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/toronto-to-calgary-movers/index.html",
+        "tools/rebuild-calgary-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/calgary-toronto-static-routes/toronto-to-calgary-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-calgary-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/step01-calgary-toronto-static.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step01-calgary-toronto-static.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-calgary-toronto-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/calgary-toronto-static-routes/toronto-to-calgary-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/toronto-to-edmonton-movers/index.html",
+      "route": "/toronto-to-edmonton-movers/",
+      "acceptedProductionSha256": "33f2a5d97af8815124278c483621c3ad8fb6ff86dc375bfb54f5133c812640d7",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-edmonton-toronto-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/toronto-to-edmonton-movers/index.html",
+        "tools/rebuild-edmonton-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/edmonton-toronto-static-routes/toronto-to-edmonton-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-edmonton-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-edmonton-toronto-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/edmonton-toronto-static-routes/toronto-to-edmonton-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/toronto-to-montreal-movers/index.html",
+      "route": "/toronto-to-montreal-movers/",
+      "acceptedProductionSha256": "3d913d9696424fcb0778e7445d3dad6f0779d7e2344c92dd0ad7f2c6594cdc86",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-montreal-toronto-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/toronto-to-montreal-movers/index.html",
+        "tools/rebuild-montreal-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/montreal-toronto-static-routes/toronto-to-montreal-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-montreal-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-montreal-toronto-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/montreal-toronto-static-routes/toronto-to-montreal-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/toronto-to-vancouver-movers/index.html",
+      "route": "/toronto-to-vancouver-movers/",
+      "acceptedProductionSha256": "40ac7c9a72662fd582e5aa10858da8ccaa7e1e5e2d319a02c82c86504188aaed",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-toronto-vancouver-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/toronto-to-vancouver-movers/index.html",
+        "tools/rebuild-toronto-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/toronto-vancouver-static-routes/toronto-to-vancouver-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-toronto-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step38-toronto-vancouver.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-toronto-vancouver-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/toronto-vancouver-static-routes/toronto-to-vancouver-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/valuation-coverage-protection/index.html",
+      "route": "/valuation-coverage-protection/",
+      "acceptedProductionSha256": "949489b4cf74ddabb84b8a56a6e87a4e2d78a8b31d525ed95843a91dc3075533",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/valuation-coverage-protection/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/vancouver/index.html",
+      "route": "/vancouver/",
+      "acceptedProductionSha256": "af24dfb9d8b962bf8c1d893ce2878b57627843aa1a7a1438c47a08bcb741f518",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/vancouver/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/vancouver-long-distance-movers/index.html",
+      "route": "/vancouver-long-distance-movers/",
+      "acceptedProductionSha256": "2bf75b785c9d2483b2534445938ab522f69e9bce7320aceacfb77a15e62d2525",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/vancouver-long-distance-movers/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/vancouver-to-calgary-movers/index.html",
+      "route": "/vancouver-to-calgary-movers/",
+      "acceptedProductionSha256": "7306c13c259e5f53a99e430bd0ba1172f83c505606d4c74526a6d91063f668e3",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-calgary-vancouver-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/vancouver-to-calgary-movers/index.html",
+        "tools/rebuild-calgary-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/calgary-vancouver-static-routes/vancouver-to-calgary-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-calgary-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/step02-calgary-vancouver-static.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step33-calgary-vancouver.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-calgary-vancouver-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/calgary-vancouver-static-routes/vancouver-to-calgary-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/vancouver-to-edmonton-movers/index.html",
+      "route": "/vancouver-to-edmonton-movers/",
+      "acceptedProductionSha256": "90204792f0cb1f0d37fea9c3ae6887ce1aac8113e9ff449d9c077ea9d86f7c0c",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "finalize-vancouver-edmonton-routes.mjs",
+      "sourcePaths": [
+        "site-copy/vancouver-to-edmonton-movers/index.html",
+        "tools/finalize-vancouver-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "writerPaths": [
+        "tools/finalize-vancouver-edmonton-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/finalize-vancouver-edmonton-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ]
+    },
+    {
+      "path": "site-copy/vancouver-to-toronto-movers/index.html",
+      "route": "/vancouver-to-toronto-movers/",
+      "acceptedProductionSha256": "cd3d200739c684a7b95c4fafe0fa04170c2aaee8f47bc20dbf1d5fb48b980156",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "independent_route",
+      "ownerId": "rebuild-toronto-vancouver-static-routes.mjs",
+      "sourcePaths": [
+        "site-copy/vancouver-to-toronto-movers/index.html",
+        "tools/rebuild-toronto-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs",
+        "tools/templates/toronto-vancouver-static-routes/vancouver-to-toronto-movers.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-toronto-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "permittedTransformations": [
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "runtimeDependencies": [
+        "site-copy/assets/conversion-boost.js",
+        "site-copy/assets/static-nav.js",
+        "site-copy/assets/static-chat.js",
+        "site-copy/assets/conversion-boost.css",
+        "site-copy/assets/step38-toronto-vancouver.css",
+        "site-copy/assets/static-nav.css",
+        "site-copy/assets/static-chat.css"
+      ],
+      "overwriteProtection": {
+        "class": "registered-route-owner",
+        "guardedWriter": "tools/route-page-ownership.mjs and tools/validate-route-page-ownership.mjs",
+        "permittedWriters": [
+          "tools/rebuild-toronto-vancouver-static-routes.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/finalize-route-faq-architecture.mjs",
+          "tools/normalize-route-title-metadata.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "registered in route-page-ownership.mjs",
+        "writers and post-processors read from current owner record"
+      ],
+      "templatePaths": [
+        "tools/templates/toronto-vancouver-static-routes/vancouver-to-toronto-movers.html"
+      ]
+    },
+    {
+      "path": "site-copy/victoria-long-distance-movers/index.html",
+      "route": "/victoria-long-distance-movers/",
+      "acceptedProductionSha256": "0e5945bcdfb8974979af6c768d27a5ef5110715aaf13d9126cf40dc8360699e1",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/victoria-long-distance-movers/index.html"
+      ],
+      "writerPaths": [
+        "tools/rebuild-victoria-ottawa-route.mjs",
+        "tools/victoria-hub-routes.mjs"
+      ],
+      "permittedTransformations": [
+        "replace only the single existing marked route-list block; preserve all other HTML bytes"
+      ],
+      "overwriteProtection": {
+        "class": "existing-aggregate-preservation",
+        "guardedWriter": null,
+        "permittedWriters": [
+          "tools/rebuild-victoria-ottawa-route.mjs",
+          "tools/victoria-hub-routes.mjs"
+        ],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: existing-aggregate-preservation"
+      ]
+    },
+    {
+      "path": "site-copy/west-vancouver/index.html",
+      "route": "/west-vancouver/",
+      "acceptedProductionSha256": "fae7bd57040c0838acedf3bdc0c9aa10727e06cb2d8e13979563e6cfaaf64244",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/west-vancouver/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "not-discovered-by-spa-bundle",
+        "guardedWriter": null,
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "existing generator classification: not-discovered-by-spa-bundle"
+      ]
+    },
+    {
+      "path": "site-copy/white-rock/index.html",
+      "route": "/white-rock/",
+      "acceptedProductionSha256": "c750121033f336fd83e40141fd38a7d5a9ad63162adcebee8d935d90b272a6b0",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/white-rock/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    },
+    {
+      "path": "site-copy/x-country/index.html",
+      "route": "/x-country/",
+      "acceptedProductionSha256": "1153cb8eadaaf1241a2d096997ec549786e4f6814793aa7fac576f9083325f37",
+      "ownershipStatus": "VERIFIED",
+      "architecture": "authoritative_static_html",
+      "ownerId": "checked-in-production-static-html",
+      "sourcePaths": [
+        "site-copy/x-country/index.html"
+      ],
+      "writerPaths": [],
+      "permittedTransformations": [],
+      "overwriteProtection": {
+        "class": "aggregate-shell-overwrite",
+        "guardedWriter": "tools/generate-spa-routes.mjs",
+        "permittedWriters": [],
+        "missingSourceBehavior": "fail-closed"
+      },
+      "testPaths": [
+        "tools/manus-retirement-source-ownership.test.mjs",
+        "tools/route-page-ownership.test.mjs"
+      ],
+      "evidence": [
+        "exact byte match to accepted production baseline",
+        "isolated generator simulation would replace page with generic homepage shell"
+      ]
+    }
+  ],
+  "sourceInventory": {
+    "tools/build-office-movers-coquitlam.mjs": {
+      "path": "tools/build-office-movers-coquitlam.mjs",
+      "sha256": "cb435bc96a0b1a63570068760e59fae9cf1aaa9ba7db64513580244d825a10c7",
+      "status": "active supporting writer; inserts one contextual link in four affected pages and builds a separate route"
+    },
+    "tools/finalize-vancouver-edmonton-routes.mjs": {
+      "path": "tools/finalize-vancouver-edmonton-routes.mjs",
+      "sha256": "5c08da76da81190870fdf3fa5b8729f68ba6b45ca5accb9970e349d8427c6a35",
+      "status": "active registered route owner; source contains Manus markup anchors; update anchors in Stage 2"
+    },
+    "tools/finalize-calgary-toronto-routes.mjs": {
+      "path": "tools/finalize-calgary-toronto-routes.mjs",
+      "sha256": "ba39ff5bdeecb2f166386522b01c26a2556289e35a762ccd599a133a1946e3fd",
+      "status": "retired guarded legacy finalizer; Manus anchor only; excluded from aggregate build"
+    },
+    "tools/finalize-montreal-toronto-routes.mjs": {
+      "path": "tools/finalize-montreal-toronto-routes.mjs",
+      "sha256": "9a018224aed5638e506f5e87726e5374020f01b64519c72be7d915cb95b76084",
+      "status": "retired guarded legacy finalizer; Manus anchor only; excluded from aggregate build"
+    },
+    "tools/finalize-toronto-edmonton-routes.mjs": {
+      "path": "tools/finalize-toronto-edmonton-routes.mjs",
+      "sha256": "7813c34bd4daf1b3b775d5ebf8f934789f562a92469e59b31c5e45dfef9034e1",
+      "status": "retired guarded legacy finalizer; Manus anchor only; excluded from aggregate build"
+    },
+    "tools/templates/bc-washington-static-route.html": {
+      "path": "tools/templates/bc-washington-static-route.html",
+      "sha256": "b909c14ef694fef0b4dafede7ad6457d05a2a9a0977838e2e03b203752266a06",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-bc-washington-static-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/bc-to-washington-movers/"
+    },
+    "tools/templates/calgary-long-distance-hub-rendered.html": {
+      "path": "tools/templates/calgary-long-distance-hub-rendered.html",
+      "sha256": "fa72c8285c40a08ac96525c2ab8fba5a60cb65dab760fa1e1db8595aac63c8c3",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/update-calgary-long-distance-static-source.mjs"
+      ],
+      "mappedRoute": "/calgary-long-distance-movers/"
+    },
+    "tools/templates/calgary-toronto-static-routes/calgary-to-toronto-movers.html": {
+      "path": "tools/templates/calgary-toronto-static-routes/calgary-to-toronto-movers.html",
+      "sha256": "585107f749b386eeadfc9e6bc2d30a0d0cdc666e1f22c1ec4ea0aef86d02cbeb",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-calgary-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/calgary-to-toronto-movers/"
+    },
+    "tools/templates/calgary-toronto-static-routes/toronto-to-calgary-movers.html": {
+      "path": "tools/templates/calgary-toronto-static-routes/toronto-to-calgary-movers.html",
+      "sha256": "d7deb4224a7494c1bb0e0d9139ba31f2d930f575645aae8fccdc1a8bd46afb3c",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-calgary-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/toronto-to-calgary-movers/"
+    },
+    "tools/templates/calgary-vancouver-static-routes/calgary-to-vancouver-movers.html": {
+      "path": "tools/templates/calgary-vancouver-static-routes/calgary-to-vancouver-movers.html",
+      "sha256": "fe881187e8267680d1b7d6611fb893a650532588904807dbe477d4ce56e2c5c6",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-calgary-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/calgary-to-vancouver-movers/"
+    },
+    "tools/templates/calgary-vancouver-static-routes/vancouver-to-calgary-movers.html": {
+      "path": "tools/templates/calgary-vancouver-static-routes/vancouver-to-calgary-movers.html",
+      "sha256": "d8b741303ea9ac794906e775bfe0c62ffe447291432ea84466effea0855e2d68",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-calgary-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/vancouver-to-calgary-movers/"
+    },
+    "tools/templates/edmonton-long-distance-hub-shell.html": {
+      "path": "tools/templates/edmonton-long-distance-hub-shell.html",
+      "sha256": "82df4de29768ae1267c806ed6f28bd30d30f5484a6f666b3b43b149b6034858d",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/update-edmonton-long-distance-static-source.mjs"
+      ],
+      "mappedRoute": "/edmonton-long-distance-movers/"
+    },
+    "tools/templates/edmonton-to-montreal-route.html": {
+      "path": "tools/templates/edmonton-to-montreal-route.html",
+      "sha256": "ea39db6109d91ac15c6f256b48074a6660adb8975c9f8da0b09faf1907840cc1",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/build-edmonton-to-montreal-route.mjs",
+        "tools/finalize-route-promo.mjs"
+      ],
+      "mappedRoute": "/edmonton-to-montreal-movers/"
+    },
+    "tools/templates/edmonton-toronto-static-routes/edmonton-to-toronto-movers.html": {
+      "path": "tools/templates/edmonton-toronto-static-routes/edmonton-to-toronto-movers.html",
+      "sha256": "edfaf2fcd275252357367ddd770e1bd0a92fd9f2ed826aa24c3be6dad8c085ba",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-edmonton-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/edmonton-to-toronto-movers/"
+    },
+    "tools/templates/edmonton-toronto-static-routes/toronto-to-edmonton-movers.html": {
+      "path": "tools/templates/edmonton-toronto-static-routes/toronto-to-edmonton-movers.html",
+      "sha256": "b8edfe76b1bda793932606649af1144188eb6443e467a561fbdbaa9f7b74deb8",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-edmonton-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/toronto-to-edmonton-movers/"
+    },
+    "tools/templates/edmonton-vancouver-static-route.html": {
+      "path": "tools/templates/edmonton-vancouver-static-route.html",
+      "sha256": "348420200acb1face550b62e3c5340f3f122cb462389f32308d5d227096f3f75",
+      "status": "active template/source for current route owner",
+      "consumers": [
+        "tools/rebuild-edmonton-vancouver-static-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/edmonton-to-vancouver-movers/"
+    },
+    "tools/templates/hydration-static-routes/vancouver-to-halifax-movers.html": {
+      "path": "tools/templates/hydration-static-routes/vancouver-to-halifax-movers.html",
+      "sha256": "e76bebcd180a45899f9e57bbfa919cc46a51f572b792e7f350ce5d265e4aff7d",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-halifax-vancouver-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/vancouver-to-halifax-movers/"
+    },
+    "tools/templates/montreal-calgary-static-routes/montreal-to-calgary-movers.html": {
+      "path": "tools/templates/montreal-calgary-static-routes/montreal-to-calgary-movers.html",
+      "sha256": "c691634207d31dd209c4eaafdd9f5decf13d04b2b10c207f4c22bc568e4f2198",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/build-calgary-montreal-pages.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/montreal-to-calgary-movers/"
+    },
+    "tools/templates/montreal-to-edmonton-route.html": {
+      "path": "tools/templates/montreal-to-edmonton-route.html",
+      "sha256": "a0cdee20f57d9c4e280ccdb76b26305d12e83b451c7570ddc077ae138ea5f03d",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/build-montreal-to-edmonton-route.mjs",
+        "tools/finalize-route-promo.mjs"
+      ],
+      "mappedRoute": "/montreal-to-edmonton-movers/"
+    },
+    "tools/templates/montreal-toronto-static-routes/montreal-to-toronto-movers.html": {
+      "path": "tools/templates/montreal-toronto-static-routes/montreal-to-toronto-movers.html",
+      "sha256": "78a2f85f4cf5c36a182b08d3d724f2b32bf4f744216456c80d685036520e2fda",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-montreal-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/montreal-to-toronto-movers/"
+    },
+    "tools/templates/montreal-toronto-static-routes/toronto-to-montreal-movers.html": {
+      "path": "tools/templates/montreal-toronto-static-routes/toronto-to-montreal-movers.html",
+      "sha256": "7ad38b9e153007bf40025d62e7d503be5dc14c46baa8a9cd4c47fc4f1aa81592",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-montreal-toronto-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/toronto-to-montreal-movers/"
+    },
+    "tools/templates/montreal-victoria-static-route.html": {
+      "path": "tools/templates/montreal-victoria-static-route.html",
+      "sha256": "a5e7b80703d751cc3db96642f21dd66469abb1d0e1c12fb66dcc3bb33a5a4d38",
+      "status": "retired template; current route is maintained by another source",
+      "consumers": [],
+      "mappedRoute": "/montreal-victoria-static-movers/"
+    },
+    "tools/templates/ottawa-edmonton-static-route.html": {
+      "path": "tools/templates/ottawa-edmonton-static-route.html",
+      "sha256": "9b5eb4ae6f3621a0e1ddaf6835561b9c7cafa9aa0c758d8f79111c093f49ec3f",
+      "status": "retired template; current route is maintained by another source",
+      "consumers": [],
+      "mappedRoute": "/ottawa-edmonton-static-movers/"
+    },
+    "tools/templates/phase4-calgary-to-halifax.html": {
+      "path": "tools/templates/phase4-calgary-to-halifax.html",
+      "sha256": "2b6b77ac73aebd9057d9e4588990d3fe11e54318823cd362de9fdcce7c2b77e0",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/build-calgary-to-halifax-route.mjs"
+      ],
+      "mappedRoute": "/calgary-to-halifax-movers/"
+    },
+    "tools/templates/toronto-vancouver-static-routes/toronto-to-vancouver-movers.html": {
+      "path": "tools/templates/toronto-vancouver-static-routes/toronto-to-vancouver-movers.html",
+      "sha256": "6797387db6023cc5ffded3ce92e983205e1e00134685ecb8d27bf8cea677877b",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-toronto-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/toronto-to-vancouver-movers/"
+    },
+    "tools/templates/toronto-vancouver-static-routes/vancouver-to-toronto-movers.html": {
+      "path": "tools/templates/toronto-vancouver-static-routes/vancouver-to-toronto-movers.html",
+      "sha256": "c4f1e025b78b39872ac5a0cbeafb8851868a2b5285c4f094125b29e53bab8e8e",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-toronto-vancouver-static-routes.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/vancouver-to-toronto-movers/"
+    },
+    "tools/templates/toronto-victoria-static-route.html": {
+      "path": "tools/templates/toronto-victoria-static-route.html",
+      "sha256": "03804d2ed747ee7b36fe7aa9d8e6a42e7932d841e2cf0e2e6e998f9d41742c2d",
+      "status": "retired template; current route is maintained by another source",
+      "consumers": [],
+      "mappedRoute": "/toronto-victoria-static-movers/"
+    },
+    "tools/templates/victoria-ottawa-routes/ottawa-to-victoria-movers.html": {
+      "path": "tools/templates/victoria-ottawa-routes/ottawa-to-victoria-movers.html",
+      "sha256": "d784e9d528638bdaa8be505d5b9e579e1a5f379cce3ea4a0dfee149593f431e9",
+      "status": "active template/source for current or separately owned route",
+      "consumers": [
+        "tools/rebuild-victoria-ottawa-route.mjs",
+        "tools/finalize-route-promo.mjs",
+        "tools/finalize-route-faq-architecture.mjs",
+        "tools/normalize-route-title-metadata.mjs"
+      ],
+      "mappedRoute": "/ottawa-to-victoria-movers/"
+    },
+    "tools/update-calgary-hub-routes.mjs": {
+      "path": "tools/update-calgary-hub-routes.mjs",
+      "sha256": "27518611012d6f4f1e0c8d4df8f5f3ad539c65df8502960004a3cd63c8297d84",
+      "status": "active supporting route writer"
+    },
+    "tools/calgary-hub-routes.mjs": {
+      "path": "tools/calgary-hub-routes.mjs",
+      "sha256": "ece151f5178c492601bfe6cbc48b5cba200e17be36919df0696df624fc0f52d4",
+      "status": "registered owner/post-processor source"
+    },
+    "tools/finalize-calgary-edmonton-routes.mjs": {
+      "path": "tools/finalize-calgary-edmonton-routes.mjs",
+      "sha256": "eb70a9803ee417da33d189e566bb88d7bb4f4d1ea4ac1d775d9d9bca8a2b519b",
+      "status": "active post-processor route writer"
+    },
+    "tools/finalize-route-promo.mjs": {
+      "path": "tools/finalize-route-promo.mjs",
+      "sha256": "c9c74962a76bd7c73d82f934c635ee32dd260c88ce47589d7453b50a66afb3b2",
+      "status": "active post-processor route writer"
+    },
+    "tools/finalize-route-faq-architecture.mjs": {
+      "path": "tools/finalize-route-faq-architecture.mjs",
+      "sha256": "a950c5510921baf5d1f0e49b063b4290a8283d3a065ba42fd05f13207b7b2e0d",
+      "status": "active post-processor route writer"
+    },
+    "tools/normalize-route-title-metadata.mjs": {
+      "path": "tools/normalize-route-title-metadata.mjs",
+      "sha256": "9e8ddf7c1dde6ad5dc9ffbeec457bb87075d58ce41c855bd4281ae212003d1f2",
+      "status": "active post-processor route writer"
+    },
+    "tools/build-calgary-to-halifax-route.mjs": {
+      "path": "tools/build-calgary-to-halifax-route.mjs",
+      "sha256": "15624ffbfde932c82ddc20e953201dc074f7b100519b7f2a6af0fa65d27233d1",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-calgary-toronto-static-routes.mjs": {
+      "path": "tools/rebuild-calgary-toronto-static-routes.mjs",
+      "sha256": "17f8a259bb3d6934fa2229963dfda1f57f83a9c60cea02f8c1bfe250a58762ee",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-calgary-vancouver-static-routes.mjs": {
+      "path": "tools/rebuild-calgary-vancouver-static-routes.mjs",
+      "sha256": "b3c8bab896907204887f596b17791ae7a319a9831c3247ed39a9824a198dc75e",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-halifax-edmonton-routes.mjs": {
+      "path": "tools/rebuild-halifax-edmonton-routes.mjs",
+      "sha256": "662c9247ceed32c9396eb3aaaeddd3f9d39ef7a96a1d2669478696893e938ac0",
+      "status": "active authoritative route writer"
+    },
+    "tools/build-edmonton-to-montreal-route.mjs": {
+      "path": "tools/build-edmonton-to-montreal-route.mjs",
+      "sha256": "4926cef81f81a8ff291f2df142ed2140bede80b73d7caa3e6f39850893e3b063",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-edmonton-toronto-static-routes.mjs": {
+      "path": "tools/rebuild-edmonton-toronto-static-routes.mjs",
+      "sha256": "427161a58cc9a0d64031ffe67ff5374433394981b16d5a869db63a10a3d03c36",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-edmonton-vancouver-static-route.mjs": {
+      "path": "tools/rebuild-edmonton-vancouver-static-route.mjs",
+      "sha256": "8876f949856ac35f10d4dc2829c3cd768f719eef50c8beba556e734370099458",
+      "status": "active authoritative route writer"
+    },
+    "tools/generate-halifax-calgary-route-pages.mjs": {
+      "path": "tools/generate-halifax-calgary-route-pages.mjs",
+      "sha256": "5814aaaca3f92ab9954a2d6b4a66cfd2775803c06c66e549a3aba1be63f09715",
+      "status": "active authoritative route writer"
+    },
+    "tools/strip-unsupported-route-bootstrap.mjs": {
+      "path": "tools/strip-unsupported-route-bootstrap.mjs",
+      "sha256": "e7677a4f6dd886de753dd0d527336e96308e63455e51c0b9782759e067e2a5ba",
+      "status": "active post-processor route writer"
+    },
+    "tools/build-montreal-to-edmonton-route.mjs": {
+      "path": "tools/build-montreal-to-edmonton-route.mjs",
+      "sha256": "278726fa88128c2a7e4707d7ea4a8e7c9cf5e27ebbf0be117f20bfaa6bf88ab2",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-montreal-toronto-static-routes.mjs": {
+      "path": "tools/rebuild-montreal-toronto-static-routes.mjs",
+      "sha256": "56a855254068587e5b85a22d53f82fb58e4b22f4b33012118fda1f282a4a956b",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-calgary-ottawa-routes.mjs": {
+      "path": "tools/rebuild-calgary-ottawa-routes.mjs",
+      "sha256": "3436be40be52795019b57d805a21a743a07e038a5a20f1e860a646cc920c1d59",
+      "status": "active authoritative route writer"
+    },
+    "tools/rebuild-ottawa-toronto-routes.mjs": {
+      "path": "tools/rebuild-ottawa-toronto-routes.mjs",
+      "sha256": "4720bfd7e532b5dddc53165d0a118890963ed1bf47946cfb2ddabf5da4a6880d",
+      "status": "guarded-legacy retained outside aggregate generation"
+    },
+    "tools/rebuild-victoria-ottawa-route.mjs": {
+      "path": "tools/rebuild-victoria-ottawa-route.mjs",
+      "sha256": "c12834113a6fd27d9ea751917216abc62615cb72f369d528729f2f17989bf74f",
+      "status": "active authoritative route writer"
+    },
+    "tools/ottawa-hub-routes.mjs": {
+      "path": "tools/ottawa-hub-routes.mjs",
+      "sha256": "d1c9414b714ceb51df0664cb3f5ed1d5861243d0143afe1f430be0118c82196c",
+      "status": "registered owner/post-processor source"
+    },
+    "tools/toronto-hub-routes.mjs": {
+      "path": "tools/toronto-hub-routes.mjs",
+      "sha256": "3133efd0ddb3366697ea3137d65034a6092f4a1af54344879d7142ec4c6ad0c5",
+      "status": "registered owner/post-processor source"
+    },
+    "tools/rebuild-toronto-vancouver-static-routes.mjs": {
+      "path": "tools/rebuild-toronto-vancouver-static-routes.mjs",
+      "sha256": "d5125fa0eab71bf8151288245e2e1f998f5912328dd5bc84618597e8e9da1199",
+      "status": "active authoritative route writer"
+    },
+    "tools/victoria-hub-routes.mjs": {
+      "path": "tools/victoria-hub-routes.mjs",
+      "sha256": "28c30cbe7e1ab62be650e358604576d53c6da35dbd11d65bd3f3ee0a0307c9d5",
+      "status": "registered owner/post-processor source"
+    },
+    "tools/generate-spa-routes.mjs": {
+      "path": "tools/generate-spa-routes.mjs",
+      "sha256": "84792ca61164cdfe4b39245b0efbb56afbe24791fe29b5789ede94a76df880fe",
+      "status": "Stage 1 ownership preservation guard"
+    },
+    "tools/static-page-ownership.mjs": {
+      "path": "tools/static-page-ownership.mjs",
+      "sha256": "627b5f67932fb383ba8719254829743345c2ee46a5eb7f4401e207a885a8fdc7",
+      "status": "Stage 1 ownership preservation guard"
+    },
+    "tools/manus-retirement-source-ownership.test.mjs": {
+      "path": "tools/manus-retirement-source-ownership.test.mjs",
+      "sha256": "8fb38165baba2565b2c7382a998f92319f606c1f9732e8ca87b1f6ca6ca01aff",
+      "status": "Stage 1 regression test"
+    },
+    "tools/route-page-ownership.test.mjs": {
+      "path": "tools/route-page-ownership.test.mjs",
+      "sha256": "1a72199bf606ca805a3baac5bcea68abc0d5578f41a5e7b808a938b68041b576",
+      "status": "Stage 1 regression test"
+    },
+    "tools/calgary-to-halifax-route.test.mjs": {
+      "path": "tools/calgary-to-halifax-route.test.mjs",
+      "sha256": "499133267ab6855df165ba613856d9a6fa98842353f53dd87edde8b269fc0a52",
+      "status": "page-level ownership regression test"
+    },
+    "tools/edmonton-to-montreal-route.test.mjs": {
+      "path": "tools/edmonton-to-montreal-route.test.mjs",
+      "sha256": "4003af0ee8d36f828519bf101277ac8b69a4b6126d379c8388aed303f2bb32d4",
+      "status": "page-level ownership regression test"
+    },
+    "tools/montreal-to-edmonton-route.test.mjs": {
+      "path": "tools/montreal-to-edmonton-route.test.mjs",
+      "sha256": "370f69be943a033f079d40cd45eec93a78ca44ed49d28f874e67ad2032d814c0",
+      "status": "page-level ownership regression test"
+    }
+  },
+  "verification": {
+    "productionPayloadChanges": 0,
+    "packageBytesChanged": false,
+    "simulationRoot": "temporary directory only",
+    "aggregateGeneratorSimulated": true,
+    "allAffectedSourceHtmlMatchesAcceptedPackage": true
+  },
+  "protectionSourcePaths": [
+    "tools/generate-spa-routes.mjs",
+    "tools/static-page-ownership.mjs",
+    "tools/deployment-preflight/manus-retirement-source-ownership.json",
+    "tools/manus-retirement-source-ownership.test.mjs",
+    "tools/route-page-ownership.test.mjs"
+  ]
+}

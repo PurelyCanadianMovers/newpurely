@@ -1,0 +1,698 @@
+{
+  "schema": "pcm-deployment-route-ownership-snapshot/v1",
+  "source": {
+    "commit": "5ef5ecf77b758a3dbcae4817a350c0717cf4ef0a",
+    "registryPath": "tools/route-page-ownership.mjs",
+    "registryBlobObjectId": "82dc62a7013b53ee05ce35e7c65cf9bf67998d04"
+  },
+  "routes": [
+    {
+      "route": "/bc-to-washington-movers/",
+      "owner": "rebuild-bc-washington-static-route.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/calgary-to-edmonton-movers/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/calgary-to-halifax-movers/",
+      "owner": "build-calgary-to-halifax-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-calgary-to-halifax-route.mjs",
+          "tools/calgary-to-halifax-route-data.mjs",
+          "tools/templates/phase4-calgary-to-halifax.html",
+          "tools/phase4-independent-route-builder.mjs",
+          "tools/route-ownership-guard.mjs",
+          "tools/finalize-route-promo.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/route-writer-manifest.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/calgary-to-halifax-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "../assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "/assets/conversion-boost.js",
+          "/assets/openai-ads-attribution.js",
+          "/assets/static-chat.css",
+          "/assets/static-chat.js",
+          "/assets/static-nav.css",
+          "/assets/static-nav.js",
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "https://manus-analytics.com/umami",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/calgary-to-montreal-movers/",
+      "owner": "build-calgary-montreal-pages.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/calgary-to-ottawa-movers/",
+      "owner": "rebuild-calgary-ottawa-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/calgary-to-toronto-movers/",
+      "owner": "rebuild-calgary-toronto-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/calgary-to-vancouver-movers/",
+      "owner": "rebuild-calgary-vancouver-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/calgary-to-winnipeg-movers/",
+      "owner": "build-calgary-to-winnipeg-movers-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-calgary-to-winnipeg-movers-route.mjs",
+          "tools/calgary-to-winnipeg-movers-route-data.mjs",
+          "tools/templates/calgary-to-winnipeg-movers-route.html",
+          "tools/finalize-route-promo.mjs",
+          "tools/shared-company-data.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/independent-route-test-support.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/calgary-to-winnipeg-movers-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "../assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "/assets/conversion-boost.js",
+          "/assets/openai-ads-attribution.js",
+          "/assets/static-chat.css",
+          "/assets/static-chat.js",
+          "/assets/static-nav.css",
+          "/assets/static-nav.js",
+          "/assets/step44-calgary-winnipeg.css",
+          "/assets/step44-calgary-winnipeg.js",
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/edmonton-long-distance-movers/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/edmonton-to-calgary-movers/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/edmonton-to-halifax-movers/",
+      "owner": "rebuild-halifax-edmonton-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/edmonton-to-montreal-movers/",
+      "owner": "build-edmonton-to-montreal-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-edmonton-to-montreal-route.mjs",
+          "tools/edmonton-to-montreal-route-data.mjs",
+          "tools/templates/edmonton-to-montreal-route.html",
+          "tools/finalize-route-promo.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/edmonton-to-montreal-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "/assets/openai-ads-attribution.js",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70",
+          "../assets/static-nav.js",
+          "https://manus-analytics.com/umami",
+          "/assets/conversion-boost.js",
+          "/assets/static-chat.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "../assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "../assets/static-nav.css",
+          "/assets/static-chat.css"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": [
+          {
+            "id": "pcm-step62-montreal-edmonton-runtime",
+            "beforeSha256": "733ecd56ec5f2aec7c3bd79060ec6a63b5138e011d434bf36732479d8ab4891e",
+            "afterSha256": null,
+            "review": "Retire the obsolete route-local runtime after the independent builder emits the approved static content, FAQ schema, estimate form, navigation, promotion, and chat markup directly."
+          }
+        ]
+      }
+    },
+    {
+      "route": "/edmonton-to-ottawa-movers/",
+      "owner": "build-edmonton-ottawa-pages.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/edmonton-to-toronto-movers/",
+      "owner": "rebuild-edmonton-toronto-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/edmonton-to-vancouver-movers/",
+      "owner": "rebuild-edmonton-vancouver-static-route.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/edmonton-to-winnipeg-movers/",
+      "owner": "rebuild-edmonton-winnipeg-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/great-canadian-vanlines-agent/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/halifax-to-calgary-movers/",
+      "owner": "generate-halifax-calgary-route-pages.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/halifax-to-edmonton-movers/",
+      "owner": "rebuild-halifax-edmonton-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/halifax-to-toronto-movers/",
+      "owner": "update-halifax-toronto-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/halifax-to-vancouver-movers/",
+      "owner": "rebuild-halifax-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/langley/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/local-movers-langley-bc/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/maple-ridge/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/montreal-to-calgary-movers/",
+      "owner": "rebuild-montreal-calgary-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/montreal-to-edmonton-movers/",
+      "owner": "build-montreal-to-edmonton-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-montreal-to-edmonton-route.mjs",
+          "tools/montreal-to-edmonton-route-data.mjs",
+          "tools/templates/montreal-to-edmonton-route.html",
+          "tools/finalize-route-promo.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/montreal-to-edmonton-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "/assets/openai-ads-attribution.js",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70",
+          "https://manus-analytics.com/umami",
+          "/assets/conversion-boost.js",
+          "/assets/static-nav.js",
+          "/assets/static-chat.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "../assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "/assets/step36-montreal-calgary.css",
+          "/assets/static-nav.css",
+          "/assets/static-chat.css"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/montreal-to-toronto-movers/",
+      "owner": "rebuild-montreal-toronto-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/montreal-to-vancouver-movers/",
+      "owner": "standardize-montreal-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/montreal-to-victoria-movers/",
+      "owner": "rebuild-montreal-victoria-static-route.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/montreal-to-winnipeg-movers/",
+      "owner": "rebuild-winnipeg-montreal-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/ottawa-to-calgary-movers/",
+      "owner": "rebuild-calgary-ottawa-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/ottawa-to-edmonton-movers/",
+      "owner": "build-edmonton-ottawa-pages.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/ottawa-to-toronto-movers/",
+      "owner": "build-ottawa-to-toronto-movers-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-ottawa-to-toronto-movers-route.mjs",
+          "tools/ottawa-to-toronto-movers-route-data.mjs",
+          "tools/templates/ottawa-to-toronto-movers-route.html",
+          "tools/finalize-route-promo.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/route-writer-manifest.mjs",
+          "tools/independent-route-test-support.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/ottawa-to-toronto-movers-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "/assets/conversion-boost.css",
+          "/assets/conversion-boost.js",
+          "/assets/index-DOGLBY_X.css",
+          "/assets/openai-ads-attribution.js",
+          "/assets/static-chat.css",
+          "/assets/static-chat.js",
+          "/assets/static-nav.css",
+          "/assets/static-nav.js",
+          "/assets/step45-ottawa-toronto.css",
+          "/assets/step45-ottawa-toronto.js",
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/ottawa-to-vancouver-movers/",
+      "owner": "standardize-montreal-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/ottawa-to-victoria-movers/",
+      "owner": "rebuild-victoria-ottawa-route.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/ottawa-to-winnipeg-movers/",
+      "owner": "build-ottawa-to-winnipeg-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-ottawa-to-winnipeg-route.mjs",
+          "tools/ottawa-to-winnipeg-route-data.mjs",
+          "tools/templates/ottawa-to-winnipeg-route.html",
+          "tools/winnipeg-ottawa-route-template-renderer.mjs",
+          "tools/build-calgary-montreal-pages.mjs",
+          "tools/route-ownership-guard.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/route-writer-manifest.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/winnipeg-ottawa-route-build.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "/assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "/assets/static-nav.css",
+          "/assets/static-chat.css",
+          "/assets/static-nav.js",
+          "/assets/static-chat.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/seattle-to-vancouver-movers/",
+      "owner": "rebuild-seattle-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-calgary-movers/",
+      "owner": "rebuild-calgary-toronto-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-edmonton-movers/",
+      "owner": "rebuild-edmonton-toronto-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-halifax-movers/",
+      "owner": "update-halifax-toronto-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-montreal-movers/",
+      "owner": "rebuild-montreal-toronto-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-ottawa-movers/",
+      "owner": "build-toronto-to-ottawa-movers-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-toronto-to-ottawa-movers-route.mjs",
+          "tools/toronto-to-ottawa-movers-route-data.mjs",
+          "tools/templates/toronto-to-ottawa-movers-route.html",
+          "tools/finalize-route-promo.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/route-writer-manifest.mjs",
+          "tools/independent-route-test-support.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/toronto-to-ottawa-movers-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "/assets/conversion-boost.css",
+          "/assets/conversion-boost.js",
+          "/assets/index-DOGLBY_X.css",
+          "/assets/openai-ads-attribution.js",
+          "/assets/static-chat.css",
+          "/assets/static-chat.js",
+          "/assets/static-nav.css",
+          "/assets/static-nav.js",
+          "/assets/step45-ottawa-toronto.css",
+          "/assets/step45-ottawa-toronto.js",
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/toronto-to-vancouver-movers/",
+      "owner": "rebuild-toronto-vancouver-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-victoria-movers/",
+      "owner": "build-toronto-victoria-pages.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/toronto-to-winnipeg-movers/",
+      "owner": "rebuild-toronto-winnipeg-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-bellevue-movers/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/vancouver-to-calgary-movers/",
+      "owner": "rebuild-calgary-vancouver-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-edmonton-movers/",
+      "owner": "finalize-vancouver-edmonton-routes.mjs",
+      "ownerType": "static-finalizer"
+    },
+    {
+      "route": "/vancouver-to-halifax-movers/",
+      "owner": "rebuild-halifax-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-montreal-movers/",
+      "owner": "standardize-montreal-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-ottawa-movers/",
+      "owner": "standardize-montreal-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-seattle-movers/",
+      "owner": "rebuild-seattle-vancouver-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-toronto-movers/",
+      "owner": "rebuild-toronto-vancouver-static-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/vancouver-to-winnipeg-movers/",
+      "owner": "rebuild-winnipeg-modern-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/victoria-to-montreal-movers/",
+      "owner": "rebuild-montreal-victoria-static-route.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/victoria-to-ottawa-movers/",
+      "owner": "rebuild-victoria-ottawa-route.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/victoria-to-toronto-movers/",
+      "owner": "build-toronto-victoria-pages.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/victoria-to-vancouver-movers/",
+      "owner": "checked-in-static-route-source",
+      "ownerType": "checked-in-static-source"
+    },
+    {
+      "route": "/winnipeg-to-calgary-movers/",
+      "owner": "build-winnipeg-to-calgary-movers-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-winnipeg-to-calgary-movers-route.mjs",
+          "tools/winnipeg-to-calgary-movers-route-data.mjs",
+          "tools/templates/winnipeg-to-calgary-movers-route.html",
+          "tools/finalize-route-promo.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/route-writer-manifest.mjs",
+          "tools/independent-route-test-support.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/winnipeg-to-calgary-movers-route.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "../assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "/assets/conversion-boost.js",
+          "/assets/openai-ads-attribution.js",
+          "/assets/static-chat.css",
+          "/assets/static-chat.js",
+          "/assets/static-nav.css",
+          "/assets/static-nav.js",
+          "/assets/step44-calgary-winnipeg.css",
+          "/assets/step44-calgary-winnipeg.js",
+          "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap",
+          "https://www.googletagmanager.com/gtag/js?id=G-V391NLDX70"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/winnipeg-to-edmonton-movers/",
+      "owner": "rebuild-edmonton-winnipeg-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/winnipeg-to-montreal-movers/",
+      "owner": "rebuild-winnipeg-montreal-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/winnipeg-to-ottawa-movers/",
+      "owner": "build-winnipeg-to-ottawa-route.mjs",
+      "ownerType": "full-page-generator",
+      "independentStaticEvidence": {
+        "rendering": "static",
+        "sourcePaths": [
+          "tools/build-winnipeg-to-ottawa-route.mjs",
+          "tools/winnipeg-to-ottawa-route-data.mjs",
+          "tools/templates/winnipeg-to-ottawa-route.html",
+          "tools/winnipeg-ottawa-route-template-renderer.mjs",
+          "tools/build-calgary-montreal-pages.mjs",
+          "tools/route-ownership-guard.mjs",
+          "tools/route-page-ownership.mjs",
+          "tools/route-writer-manifest.mjs"
+        ],
+        "reproducibilityTests": [
+          "tools/winnipeg-ottawa-route-build.test.mjs"
+        ],
+        "reviewedRuntimeDependencies": [
+          "/assets/index-DOGLBY_X.css",
+          "/assets/conversion-boost.css",
+          "/assets/static-nav.css",
+          "/assets/static-chat.css",
+          "/assets/static-nav.js",
+          "/assets/static-chat.js",
+          "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap"
+        ],
+        "reviewedFormContract": {
+          "action": "/contact/",
+          "method": "get",
+          "controls": [
+            "from:text",
+            "to:text",
+            "homeSize:select",
+            "moveDate:date",
+            ":submit"
+          ]
+        },
+        "reviewedInlineScriptTransitions": []
+      }
+    },
+    {
+      "route": "/winnipeg-to-toronto-movers/",
+      "owner": "rebuild-toronto-winnipeg-routes.mjs",
+      "ownerType": "full-page-generator"
+    },
+    {
+      "route": "/winnipeg-to-vancouver-movers/",
+      "owner": "rebuild-winnipeg-modern-routes.mjs",
+      "ownerType": "full-page-generator"
+    }
+  ]
+}
