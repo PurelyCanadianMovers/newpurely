@@ -3,7 +3,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
-import { copyFile, lstat, mkdir, open, readFile, readdir, rename, writeFile, unlink } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, open, readFile, readdir, realpath, rename, writeFile, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readAcceptedSelection, inspectOwnerBaseline, compatibilityFlagsMatchEvidence, GCVL_CTA_BEHAVIORAL_LIMITATION } from './owner-attested-baseline.mjs';
@@ -18,6 +18,7 @@ import { readPostPromotionState, validatePostPromotionRecoveryEvidence, validate
 import { MANUS_RETIREMENT_EVIDENCE_PATHS, assertManusRetirementSmokeScope, isManusRetirementReleaseType, resolveManusRetirementOwners, validateManusRetirementEvidence } from './manus-retirement-workflow.mjs';
 import { HERO_IMAGE_REPAIR_POLICY_PATH, HERO_IMAGE_REPAIR_RELEASE_TYPE, assessHeroImageReferenceRepair, isExactHeroImageBundleChange } from './image-reference-repair-eligibility.mjs';
 import { createIndependentSourceRootBinding, validateIndependentSourceRootBinding, sourceRootBindingPath, prepareToolingRootSuccessor, validateToolingRootSuccessorChain, toolingSuccessorChallenge, createToolingRootSuccessor } from './independent-source-root.mjs';
+import { PHASE6_ROOT, atomicWriteNew, createCandidateIdentity, createManagedSourceWorktree, createPreparationIdentity, listPreparationRoots, nextAction, resolveUniqueIdentity, validateLifecycleArtifacts, validateManagedSourceWorktree, validatePreparationIdentity, validatePreparationInputs } from './candidate-lifecycle.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)),REPO=resolve(HERE,'../..');
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -130,7 +131,9 @@ function verifyLimitedBaselineImpact(baseline,workflow,packagePath) {
     .then(resolved=>assessLimitedBaselineChangeImpact(baseline,resolved,workflow.owners));
 }
 function gitValue(root,args) {
-  const result=spawnSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true,timeout:10000});
+  const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!/^GIT_/i.test(key)));
+  env.GIT_NO_REPLACE_OBJECTS='1';
+  const result=spawnSync('git',['-C',root,...args],{encoding:'utf8',env,windowsHide:true,timeout:10000});
   if(result.error||result.status!==0)fail('Could not verify the deployment tooling Git identity');
   return result.stdout.trim();
 }
@@ -140,7 +143,7 @@ export async function bindIndependentSourceRoot({runDir,sourceRoot,approvedSourc
   const planBytes=await readFile(join(releaseDir,'release-plan.json')),plan=JSON.parse(planBytes.toString('utf8'));
   const {releasePlanSha256,...unsigned}=plan;
   if(sha(json(unsigned))!==releasePlanSha256)fail('Release plan integrity validation failed before source-root binding');
-  const boundWorkflow={selection:workflow.selection,verificationFiles:workflow.verificationFiles,owners:workflow.owners,...(workflow.redirectChecks?.length?{redirectChecks:workflow.redirectChecks}:{}),...(workflow.limitedBaselineImpact?{limitedBaselineImpact:workflow.limitedBaselineImpact}:{}),...(workflow.manusRetirement?{releaseType:'manus-analytics-retirement',manusRetirement:workflow.manusRetirement}:{}),...(workflow.releaseType===HERO_IMAGE_REPAIR_RELEASE_TYPE?{releaseType:workflow.releaseType,heroImageReferenceRepair:workflow.heroImageReferenceRepair}:{})};
+  const boundWorkflow={selection:workflow.selection,verificationFiles:workflow.verificationFiles,owners:workflow.owners,...(workflow.redirectChecks?.length?{redirectChecks:workflow.redirectChecks}:{}),...(workflow.limitedBaselineImpact?{limitedBaselineImpact:workflow.limitedBaselineImpact}:{}),...(workflow.manusRetirement?{releaseType:'manus-analytics-retirement',manusRetirement:workflow.manusRetirement}:{}),...(workflow.releaseType===HERO_IMAGE_REPAIR_RELEASE_TYPE?{releaseType:workflow.releaseType,heroImageReferenceRepair:workflow.heroImageReferenceRepair}:{}),...(workflow.candidateLifecycle?{candidateLifecycle:workflow.candidateLifecycle}:{})};
   if(JSON.stringify(plan.workflow)!==JSON.stringify(boundWorkflow))fail('Workflow metadata does not match its immutable release plan');
   const record=await createIndependentSourceRootBinding({workflow,planSha256:releasePlanSha256,workflowSha256:sha(workflowBytes),runDir,sourceRoot,sourceCommit:approvedSourceCommit,sourceBranch:approvedSourceBranch,toolingRoot:REPO,toolingCommit:gitValue(REPO,['rev-parse','HEAD']),toolingBranch:gitValue(REPO,['branch','--show-current'])});
   const path=sourceRootBindingPath(releaseDir),bytes=json(record);
@@ -179,13 +182,15 @@ async function validateIndependentRouteEvidence(workflow,runDir,plan,workflowByt
 export async function localChecks(packagePath,changes,tests,features,dependencies,{repositorySourceRoot=null,candidateBinding=null}={}) {
   const files=tests??[];
   for(const feature of features)if(!files.some(t=>t.covers?.includes(feature)))fail('Required local functionality test missing: '+feature);
-  const paths=[join(HERE,'website-candidate.test.mjs'),...files.map(t=>t.path)];
-  const fingerprints=[];
-  for(const p of paths){if(!isAbsolute(p)||!inside(p,join(REPO,'tools'))||!p.match(/\.test\.(?:mjs|cjs)$/))fail('Local tests must be explicit repository test files');await ordinary(p);fingerprints.push(await ref(p));}
-  for(const name of ['validate-candidate-html.mjs','package.json','package-lock.json']){const p=join(HERE,name);await ordinary(p);fingerprints.push(await ref(p));}
-  for(const t of files)if(t.sha256!==(await ref(t.path)).sha256)fail('Local test source hash mismatch');
   const executionRoot=repositorySourceRoot?resolve(repositorySourceRoot):packagePath;
-  if(repositorySourceRoot&&(!isAbsolute(repositorySourceRoot)||executionRoot!==REPO))fail('Manus repository-source tests must execute from the verified release repository root');
+  if(repositorySourceRoot&&!isAbsolute(repositorySourceRoot))fail('Repository source root must be absolute');
+  if(repositorySourceRoot&&candidateBinding&&executionRoot!==REPO)fail('Manus repository-source tests must execute from the verified release repository root');
+  const toolSourceRoot=repositorySourceRoot?executionRoot:REPO;
+  const paths=[join(toolSourceRoot,'tools/deployment-preflight/website-candidate.test.mjs'),...files.map(t=>t.path)];
+  const fingerprints=[];
+  for(const p of paths){if(!isAbsolute(p)||!inside(p,join(toolSourceRoot,'tools'))||!p.match(/\.test\.(?:mjs|cjs)$/))fail('Local tests must be explicit repository test files');await ordinary(p);fingerprints.push(await ref(p));}
+  for(const name of ['validate-candidate-html.mjs','package.json','package-lock.json']){const p=join(toolSourceRoot,'tools/deployment-preflight',name);await ordinary(p);fingerprints.push(await ref(p));}
+  for(const t of files)if(t.sha256!==(await ref(t.path)).sha256)fail('Local test source hash mismatch');
   const bindingFiles=[];
   if(candidateBinding){
     const {baselinePackageRoot,baselineManifestSha256,candidateManifestSha256,sourceEvidencePaths=[]}=candidateBinding;
@@ -245,11 +250,26 @@ async function context(runDir,{allowSelectedVersion=null}={}) {
   if(workflow.releaseType!==undefined&&!heroImageRelease&&workflow.releaseType!=='manus-analytics-retirement')fail('Workflow release type is not supported');
   if(heroImageRelease&&workflow.manusRetirement)fail('Image-reference repair cannot be combined with Manus retirement');
   const boundWorkflow={selection:workflow.selection,verificationFiles:workflow.verificationFiles,owners:workflow.owners,...(workflow.redirectChecks?.length?{redirectChecks:workflow.redirectChecks}:{}),...(workflow.limitedBaselineImpact?{limitedBaselineImpact:workflow.limitedBaselineImpact}:{}),...(workflow.manusRetirement?{releaseType:'manus-analytics-retirement',manusRetirement:workflow.manusRetirement}:{}),...(heroImageRelease?{releaseType:HERO_IMAGE_REPAIR_RELEASE_TYPE,heroImageReferenceRepair:workflow.heroImageReferenceRepair}:{})};
+  if(workflow.candidateLifecycle)boundWorkflow.candidateLifecycle=workflow.candidateLifecycle;
   if(JSON.stringify(plan.workflow)!==JSON.stringify(boundWorkflow))fail('Workflow metadata does not match the hash-bound release plan');
+  let lifecyclePreparation=null;
+  if(workflow.candidateLifecycle){
+    const {preparation}=await validateLifecycleArtifacts(dirname(runDir));lifecyclePreparation=preparation;
+    const candidate=JSON.parse(await readFile(join(runDir,'candidate-identity.json'),'utf8'));
+    if(resolve(plan.candidatePackage)!==resolve(workflow.packagePath)||plan.candidateManifestSha256!==workflow.candidateManifestSha256
+      ||plan.allowlistSha256!==candidate.inputs.approvedChangesSha256)fail('Release plan does not bind the managed candidate');
+    if(workflow.candidateLifecycle.sourceWorktree){
+      const source=preparation.inputs.sourceRevision;
+      if(!source)fail('Managed source revision is missing from preparation identity');
+      const checked=await validateManagedSourceWorktree({repoRoot:REPO,deploymentRoot:dirname(dirname(dirname(dirname(runDir)))),preparationId:preparation.preparationId,sourceCommit:source.commit,sourceRef:source.ref});
+      if(JSON.stringify(checked)!==JSON.stringify(workflow.candidateLifecycle.sourceWorktree))fail('Managed source worktree differs from the approved binding');
+    }else if(preparation.inputs.sourceRevision!==null)fail('Managed source worktree binding is missing');
+  }
   const selected=await readAcceptedSelection(workflow.selection.path);
   const sourceRootBindingSha256=await validateIndependentRouteEvidence(workflow,runDir,plan,await readFile(join(runDir,'workflow.json')));
   const selectionUnchanged=(await ref(workflow.selection.path)).sha256===workflow.selection.sha256&&selected.workerVersion===workflow.productionVersion;
   if(!selectionUnchanged&&(!allowSelectedVersion||selected.workerVersion!==allowSelectedVersion))fail('Accepted selection changed; prepare a new candidate');
+  if(lifecyclePreparation)await validatePreparationInputs(lifecyclePreparation,REPO,{allowSelectionChange:!selectionUnchanged&&Boolean(allowSelectedVersion),allowToolingSuccessor:Boolean(sourceRootBindingSha256)});
   // Limited-impact evidence is assessed against the immutable predecessor
   // package bound into the release plan. Baseline acceptance advances the
   // central selection, but must not change the meaning of that assessment.
@@ -274,12 +294,23 @@ async function context(runDir,{allowSelectedVersion=null}={}) {
   await validatePreparedWorkflowEvidence({runDir,workflow,plan,allowSelectedVersion});
   const candidate=await scanCandidate(workflow.packagePath);
   if(sha(json({schema:'pcm-release-candidate-manifest/v1',files:candidate.files}))!==workflow.candidateManifestSha256)fail('Candidate package changed after verification');
-  return {workflow,selected,sourceRootBindingSha256};
+  return {workflow,plan,selected,sourceRootBindingSha256};
 }
 async function effectiveSmokePolicy(workflow,plan) {
   return deriveSmokePolicy(plan,workflow.owners);
 }
-export async function prepareWorkflow({selectionPath,changesPath,runDir},dependencies={}) {
+async function validatePreparationExecution(preparationContext) {
+  if(!preparationContext)return;
+  const record=preparationContext.identity,source=record.inputs.sourceRevision;
+  await validatePreparationInputs(record,REPO);
+  if(source){
+    const checked=await validateManagedSourceWorktree({repoRoot:REPO,deploymentRoot:dirname(dirname(dirname(preparationContext.preparationRoot))),
+      preparationId:record.preparationId,sourceCommit:source.commit,sourceRef:source.ref});
+    if(JSON.stringify(checked)!==JSON.stringify(preparationContext.sourceWorktree))fail('Source worktree changed before execution');
+  }else if(preparationContext.sourceWorktree)fail('Unexpected source worktree');
+}
+export async function prepareWorkflow({selectionPath,changesPath,runDir},dependencies={},preparationContext=null) {
+  await validatePreparationExecution(preparationContext);
   for(const p of [selectionPath,changesPath,runDir])if(!isAbsolute(p??''))fail('selection, changes and run-dir must be explicit absolute paths');
   await outsideGit(runDir);
   const selected=await readAcceptedSelection(selectionPath),baseline=await load(selected.baselinePath);
@@ -308,17 +339,20 @@ export async function prepareWorkflow({selectionPath,changesPath,runDir},depende
     const after=bytes?`${bytes.length}:${sha(bytes)}`:null;if(c.after!==after)fail('Replacement hash differs from authorized bytes');
     const oldBytes=old?await readFile(join(baseline.package.root,c.path)):Buffer.alloc(0);
     const exactHeroBundle=heroImageRelease&&isExactHeroImageBundleChange({path:c.path,beforeBytes:oldBytes,afterBytes:bytes??Buffer.alloc(0)});
-    const inferred=exactHeroBundle?[]:inferredFeatures(oldBytes.toString(),bytes?.toString()??'',c.path);
+    const inferred=before===after||exactHeroBundle?[]:inferredFeatures(oldBytes.toString(),bytes?.toString()??'',c.path);
     for(const feature of inferred)features.add(feature);
     const redirectChecks=c.path==='worker/index.mjs'&&before!==after?addedWorkerRedirects(oldBytes,bytes??Buffer.alloc(0))??undefined:undefined;
     changes.push({path:c.path,before,after,reason:c.reason,bytes,beforeBytes:oldBytes,...(redirectChecks?{redirectChecks}:{})});
   }
-  const declaredTestPaths=new Set((request.localTests??[]).map(test=>resolve(test.path)));
+  const sourceRoot=preparationContext?.sourceWorktree?.path??REPO;
+  const sourcePath=path=>join(sourceRoot,...path.split('/'));
+  const sourceTestPath=testPath=>inside(resolve(testPath),REPO)?join(sourceRoot,relative(REPO,resolve(testPath))):resolve(testPath);
+  const declaredTestPaths=new Set((request.localTests??[]).map(test=>resolve(sourceTestPath(test.path))));
   for(const owner of owners){
     const evidence=owner.independentStaticEvidence;
     if(!evidence)continue;
     for(const path of [...evidence.sourcePaths,...evidence.reproducibilityTests]){
-      const absolute=resolve(REPO,path);
+      const absolute=sourcePath(path);
       await ordinary(absolute);
       if(evidence.reproducibilityTests.includes(path)&&!declaredTestPaths.has(absolute))fail('Independent static route preparation must execute its registered reproducibility test: '+path);
     }
@@ -338,9 +372,9 @@ export async function prepareWorkflow({selectionPath,changesPath,runDir},depende
   const allowlist=[];
   for(const c of changes){if(c.before===c.after)continue;const dest=join(packagePath,c.path);if(c.bytes===null)await unlink(dest);else{await mkdir(dirname(dest),{recursive:true});await writeFile(dest,c.bytes);}allowlist.push({path:c.path,before:c.before,after:c.after,reason:c.reason});}
   const allowlistPath=join(runDir,'approved-changes.json');await save(allowlistPath,{schema:'pcm-approved-changes/v1',changes:allowlist});
-  let requestedTests=request.localTests??[];
+  let requestedTests=(request.localTests??[]).map(test=>({...test,path:sourceTestPath(test.path)}));
   if(heroImageRelease){
-    const testPath=join(HERE,'image-reference-repair-eligibility.test.mjs'),testRef=await ref(testPath);
+      const testPath=join(sourceRoot,'tools/deployment-preflight/image-reference-repair-eligibility.test.mjs'),testRef=await ref(testPath);
     const supplied=new Map(requestedTests.map(test=>[resolve(test.path),test]));
     const existing=supplied.get(resolve(testPath));
     if(existing&&existing.sha256!==testRef.sha256)fail('Hero image-reference eligibility test hash does not match the approved tooling source');
@@ -352,19 +386,30 @@ export async function prepareWorkflow({selectionPath,changesPath,runDir},depende
     const stage2=await load(MANUS_RETIREMENT_EVIDENCE_PATHS[1]);
     const required=[...new Set([...(ownership.pages??[]).flatMap(p=>p.testPaths??[]),...(stage2.regressionTests??[]).map(t=>t.path)])];
     const supplied=new Map(requestedTests.map(t=>[resolve(t.path),t]));
-    for(const path of required){const absolute=resolve(REPO,path);if(!supplied.has(absolute))supplied.set(absolute,{path:absolute,sha256:(await ref(absolute)).sha256});}
+      for(const path of required){const absolute=resolve(REPO,path);if(!supplied.has(absolute))supplied.set(absolute,{path:absolute,sha256:(await ref(absolute)).sha256});}
     requestedTests=[...supplied.values()];
   }
   const localChanges=changes.filter(c=>c.before!==c.after);
-  const local=await localChecks(packagePath,localChanges,requestedTests,[...features],dependencies,manusRelease?{repositorySourceRoot:REPO,candidateBinding:{candidatePackageRoot:packagePath,baselinePackageRoot:baseline.package.root,candidateManifestSha256:candidateManifestHash((await scanCandidate(packagePath)).files),baselineManifestSha256:candidateManifestHash((await scanCandidate(baseline.package.root)).files),sourceEvidencePaths:MANUS_RETIREMENT_EVIDENCE_PATHS}}:{});await save(join(runDir,'local-verification.json'),local);
+  await validatePreparationExecution(preparationContext);
+  const local=await localChecks(packagePath,localChanges,requestedTests,[...features],dependencies,manusRelease?{repositorySourceRoot:REPO,candidateBinding:{candidatePackageRoot:packagePath,baselinePackageRoot:baseline.package.root,candidateManifestSha256:candidateManifestHash((await scanCandidate(packagePath)).files),baselineManifestSha256:candidateManifestHash((await scanCandidate(baseline.package.root)).files),sourceEvidencePaths:MANUS_RETIREMENT_EVIDENCE_PATHS}}:preparationContext?.sourceWorktree?{repositorySourceRoot:sourceRoot}:{});await save(join(runDir,'local-verification.json'),local);
   const verificationFiles=[await ref(changesPath),await ref(join(runDir,'local-verification.json')),...local.tests,await ref((await readAccountBinding()).configPath),await ref(routeOwnershipSnapshotPath),await ref(routeOwnershipModulePath)];
-  for(const owner of owners)for(const source of owner.independentStaticEvidence?.sourcePaths??[])verificationFiles.push(await ref(resolve(REPO,source)));
-  for(const owner of owners){if(!owner.sourcePath||owner.kind==='asset'||owner.kind==='worker')continue;const p=resolve(REPO,owner.sourcePath);await ordinary(p);verificationFiles.push(await ref(p));}
+  for(const owner of owners)for(const source of owner.independentStaticEvidence?.sourcePaths??[])verificationFiles.push(await ref(sourcePath(source)));
+  for(const owner of owners){if(!owner.sourcePath||owner.kind==='asset'||owner.kind==='worker')continue;const p=sourcePath(owner.sourcePath.replaceAll('\\','/'));await ordinary(p);verificationFiles.push(await ref(p));}
   if(manusRelease)for(const p of MANUS_RETIREMENT_EVIDENCE_PATHS)verificationFiles.push(await ref(p));
   if(heroImageRelease)verificationFiles.push(await ref(HERO_IMAGE_REPAIR_POLICY_PATH));
   const candidate=await scanCandidate(packagePath),candidateManifestSha256=candidateManifestHash(candidate.files);
+  let candidateLifecycle=null;
+  if(preparationContext){
+    validatePreparationIdentity(preparationContext.identity);
+    const allowlistBytes=await readFile(allowlistPath),manifestBytes=json({schema:'pcm-release-candidate-manifest/v1',files:candidate.files});
+    const candidateIdentity=createCandidateIdentity({preparationId:preparationContext.identity.preparationId,preparationIdentitySha256:preparationContext.identity.preparationId.slice(5),approvedChangesBytes:allowlistBytes,candidateManifestBytes:manifestBytes,operationalPaths:{preparationRoot:preparationContext.preparationRoot,runDir:resolve(runDir),sourceWorktree:preparationContext.sourceWorktree?.path??null}});
+    await atomicWriteNew(join(runDir,'candidate-manifest.json'),manifestBytes);
+    const candidateIdentityPath=join(runDir,'candidate-identity.json');await atomicWriteNew(candidateIdentityPath,json(candidateIdentity));
+    const preparationIdentityPath=join(preparationContext.preparationRoot,'preparation-identity.json');
+    candidateLifecycle={schema:'pcm-candidate-lifecycle-binding/v1',preparationId:preparationContext.identity.preparationId,candidateId:candidateIdentity.candidateId,preparationIdentitySha256:preparationContext.identity.preparationId.slice(5),preparationIdentityRecordSha256:sha(await readFile(preparationIdentityPath)),candidateIdentityRecordSha256:sha(await readFile(candidateIdentityPath)),preparationIdentityPath,sourceWorktree:preparationContext.sourceWorktree??null};
+  }
   const redirectChecks=changes.flatMap(c=>c.redirectChecks??[]);
-  const workflow={schema:'pcm-guarded-workflow/v1',selection:await ref(selectionPath),changes:changes.map(({bytes,beforeBytes,...c})=>c),owners,verificationFiles,packagePath,productionVersion:selected.workerVersion,candidateManifestSha256,noChanges:allowlist.length===0,...(redirectChecks.length?{redirectChecks}:{})};
+  const workflow={schema:'pcm-guarded-workflow/v1',selection:await ref(selectionPath),changes:changes.map(({bytes,beforeBytes,...c})=>c),owners,verificationFiles,packagePath,productionVersion:selected.workerVersion,candidateManifestSha256,noChanges:allowlist.length===0,...(redirectChecks.length?{redirectChecks}:{}),...(candidateLifecycle?{candidateLifecycle}:{})};
   let limitedImpact=null,heroImageReferenceRepair=null;
   if(manusRelease){
     const manifest=await scanCandidate(packagePath);
@@ -390,14 +435,16 @@ export async function prepareWorkflow({selectionPath,changesPath,runDir},depende
   await save(join(runDir,'workflow.json'),workflow);
   const riskAssessment=classifyChangeRisk({changes:changes.filter(c=>c.before!==c.after).map(c=>({path:c.path,beforeBytes:c.beforeBytes,afterBytes:c.bytes})),owners,features:[...features]});
   const policy=smokePolicy(allowlist,[...features],routes,riskAssessment);
+  await validatePreparationExecution(preparationContext);
   if(!allowlist.length){
     const report=await runUnifiedPreflight({baselineMode:'owner-attested',selectionPath,packagePath,workerName:'newpurely',allowlistPath,reportPath:join(runDir,'zero-change-verification.json')},dependencies.preflightDependencies??{});
     validatePreflightReport(report,selected.workerVersion);
-    const summary={status:'NO_CHANGES',requested:changes.map(c=>c.path),actual:[],unexpected:[],verification:'PASS_WITH_ACCEPTED_LIMITATIONS',rollback:report.rollbackVersion,approvalScope:'NONE: nothing to upload',releaseCreated:false};summary.summaryText=summaryText(summary);await save(join(runDir,'summary.json'),summary);await writeFile(join(runDir,'summary.txt'),summary.summaryText,{flag:'wx'});return summary;
+    const summary={status:'NO_CHANGES',requested:changes.map(c=>c.path),actual:[],unexpected:[],verification:'PASS_WITH_ACCEPTED_LIMITATIONS',knownLimitations:report.acceptedLimitations.filter(item=>item.accepted===true&&item.status==='INCOMPLETE').map(item=>item.id),rollback:report.rollbackVersion,approvalScope:'NONE: nothing to upload',releaseCreated:false,...(candidateLifecycle?{preparationId:candidateLifecycle.preparationId,candidateId:candidateLifecycle.candidateId}:{})};summary.summaryText=summaryText(summary);await save(join(runDir,'summary.json'),summary);await writeFile(join(runDir,'summary.txt'),summary.summaryText,{flag:'wx'});return summary;
   }
-  const release=await createReleasePlan({packagePath,baselinePath:selected.baselinePath,acceptancePath:selected.acceptancePath,allowlistPath,workerVersion:selected.workerVersion,releaseDir:join(runDir,'release'),smokeRequirements:policy,workflow:{selection:workflow.selection,verificationFiles,owners,...(redirectChecks.length?{redirectChecks}:{}),...(limitedImpact?{limitedBaselineImpact:limitedImpact}:{}),...(workflow.manusRetirement?{releaseType:'manus-analytics-retirement',manusRetirement:workflow.manusRetirement}:{}),...(heroImageRelease?{releaseType:HERO_IMAGE_REPAIR_RELEASE_TYPE,heroImageReferenceRepair}:{})}},dependencies);
+  const release=await createReleasePlan({packagePath,baselinePath:selected.baselinePath,acceptancePath:selected.acceptancePath,allowlistPath,workerVersion:selected.workerVersion,releaseDir:join(runDir,'release'),smokeRequirements:policy,workflow:{selection:workflow.selection,verificationFiles,owners,...(redirectChecks.length?{redirectChecks}:{}),...(limitedImpact?{limitedBaselineImpact:limitedImpact}:{}),...(workflow.manusRetirement?{releaseType:'manus-analytics-retirement',manusRetirement:workflow.manusRetirement}:{}),...(heroImageRelease?{releaseType:HERO_IMAGE_REPAIR_RELEASE_TYPE,heroImageReferenceRepair}:{}),...(candidateLifecycle?{candidateLifecycle}:{})}},dependencies);
+  if(preparationContext?.sourceWorktree&&owners.some(owner=>owner.independentStaticEvidence))await bindIndependentSourceRoot({runDir,sourceRoot:preparationContext.sourceWorktree.path,approvedSourceCommit:preparationContext.sourceWorktree.commit,approvedSourceBranch:preparationContext.sourceWorktree.branch});
   const rollbackIdentities=await resolveRollbackIdentities(release.plan);
-  const summary={status:'AWAITING_UPLOAD_APPROVAL',accountId:release.plan.account.id,requested:changes.map(c=>c.path),actual:release.plan.approvedChanges.map(c=>c.path),unexpected:[],verification:'PASS_WITH_ACCEPTED_LIMITATIONS',riskClassification:policy.classification,knownLimitations:release.plan.acceptedLimitations,rollback:rollbackIdentities.baselineRollbackVersion,immediateRollback:rollbackIdentities.immediateRollbackAfterPromotion,historicalFallback:rollbackIdentities.historicalFallbackVersion,productionVersion:release.plan.productionVersion,owners,approvalScope:'UPLOAD only: exact candidate manifest '+release.plan.candidateManifestSha256+'; no production traffic',candidateManifestSha256,releasePlanSha256:release.plan.releasePlanSha256,requiredSmokeTests:policy};
+  const summary={status:'AWAITING_UPLOAD_APPROVAL',accountId:release.plan.account.id,requested:changes.map(c=>c.path),actual:release.plan.approvedChanges.map(c=>c.path),unexpected:[],verification:'PASS_WITH_ACCEPTED_LIMITATIONS',riskClassification:policy.classification,knownLimitations:release.plan.acceptedLimitations,rollback:rollbackIdentities.baselineRollbackVersion,immediateRollback:rollbackIdentities.immediateRollbackAfterPromotion,historicalFallback:rollbackIdentities.historicalFallbackVersion,productionVersion:release.plan.productionVersion,owners,approvalScope:'UPLOAD only: exact candidate manifest '+release.plan.candidateManifestSha256+'; no production traffic',candidateManifestSha256,releasePlanSha256:release.plan.releasePlanSha256,requiredSmokeTests:policy,...(candidateLifecycle?{preparationId:candidateLifecycle.preparationId,candidateId:candidateLifecycle.candidateId}:{})};
   summary.summaryText=summaryText(summary);await save(join(runDir,'summary.json'),summary);await writeFile(join(runDir,'summary.txt'),summary.summaryText,{flag:'wx'});return summary;
 }
 export async function importCandidateWorkflow({selectionPath,changesPath,approvedChangesPath,candidatePackagePath,candidateManifestSha256,runDir},dependencies={}){
@@ -720,6 +767,7 @@ async function inspectToolingSuccessorProposal(runDir) {
     ...(workflow.redirectChecks?.length?{redirectChecks:workflow.redirectChecks}:{}),
     ...(workflow.limitedBaselineImpact?{limitedBaselineImpact:workflow.limitedBaselineImpact}:{}),
     ...(workflow.releaseType===HERO_IMAGE_REPAIR_RELEASE_TYPE?{releaseType:workflow.releaseType,heroImageReferenceRepair:workflow.heroImageReferenceRepair}:{}) };
+  if(workflow.candidateLifecycle)boundWorkflow.candidateLifecycle=workflow.candidateLifecycle;
   if (JSON.stringify(plan.workflow) !== JSON.stringify(boundWorkflow)) fail('Workflow metadata does not match its immutable release plan');
   const original = await load(sourceRootBindingPath(releaseDir));
   const workflowSha256 = sha(workflowBytes);
@@ -861,6 +909,207 @@ async function promptCloseoutException(challenge) {
   const rl=createInterface({input:process.stdin,output:process.stdout});
   try { const confirmation=await rl.question(`Type exactly to approve administrative exception closure (does not grant deployment authorization):\n${challenge}\n> `); const approver=await rl.question('Business owner name: '); return {confirmation,approver}; }
   finally { rl.close(); }
+}
+
+const defaultDeploymentRoot=()=>process.env.PCM_DEPLOYMENT_ROOT||'C:\\Users\\HP\\PCM-deployment';
+async function ordinaryDirectory(path) {
+  const st=await lstat(path);
+  const actual=resolve(await realpath(path)),expected=resolve(path);
+  if(!st.isDirectory()||st.isSymbolicLink()||st.isReparsePoint?.()||(process.platform==='win32'?actual.toLowerCase()!==expected.toLowerCase():actual!==expected))fail('Candidate storage must use canonical ordinary directories');
+}
+async function phase6Root(deploymentRoot,{create=false}={}) {
+  if(!isAbsolute(deploymentRoot))fail('Deployment root must be absolute');
+  await ordinaryDirectory(deploymentRoot);await ordinaryDirectory(join(deploymentRoot,'runs'));
+  const root=join(deploymentRoot,...PHASE6_ROOT.split('/'));
+  if(create)await mkdir(root).catch(error=>{if(error.code!=='EEXIST')throw error;});
+  const st=await lstat(root).catch(error=>error.code==='ENOENT'?null:Promise.reject(error));
+  if(st)await ordinaryDirectory(root);
+  return root;
+}
+function sourceBindingRequired(request) {
+  if(request.releaseType==='manus-analytics-retirement')return false;
+  return (request.changes??[]).some(change=>{
+    const owner=identifyOwner(change.path);
+    return ['full-page-generator','static-finalizer'].includes(owner.kind)||!!owner.independentStaticEvidence;
+  });
+}
+
+function initializeManagedSourceDependencies(sourceRoot) {
+  const cwd=join(sourceRoot,'tools','deployment-preflight');
+  const args=['ci','--ignore-scripts','--no-audit','--no-fund','--offline'];
+  const result=process.platform==='win32'
+    ?spawnSync('cmd.exe',['/d','/s','/c','npm.cmd',...args],{cwd,encoding:'utf8',windowsHide:true,timeout:180000})
+    :spawnSync('npm',args,{cwd,encoding:'utf8',timeout:180000});
+  if(result.error||result.status!==0)fail('Managed source dependencies could not be initialized from the npm cache; preserve the interrupted preparation and restore the lockfile dependencies before a distinct request');
+}
+
+export async function prepareManagedCandidate({changesPath,sourceCommit=null,sourceBranch=null},dependencies={}) {
+  const deploymentRoot=dependencies.deploymentRoot??defaultDeploymentRoot();
+  const selectionPath=join(deploymentRoot,'current-selection.json');
+  if(!isAbsolute(changesPath??'')||!inside(changesPath,join(deploymentRoot,'requests')))fail('Change request must be an absolute path under PCM-deployment/requests');
+  if(gitValue(REPO,['status','--porcelain']))fail('Permanent tooling and source checkout must be clean before managed preparation');
+  const request=await load(changesPath),needsSource=sourceBindingRequired(request);
+  if(!needsSource&&(sourceCommit||sourceBranch))fail('Source revision is only accepted for changes requiring authoritative source binding');
+  if(Boolean(sourceCommit)!==Boolean(sourceBranch))fail('Source commit and branch must be supplied together');
+  const sourceRevision=needsSource?{commit:(sourceCommit??gitValue(REPO,['rev-parse','HEAD'])).toLowerCase(),ref:sourceBranch??gitValue(REPO,['branch','--show-current'])}:null;
+  const identity=await createPreparationIdentity({selectionPath,changesPath,repoRoot:REPO,sourceRevision});
+  const root=await phase6Root(deploymentRoot,{create:true}),preparationRoot=join(root,identity.preparationId),runDir=join(preparationRoot,'run');
+  let reserved=false;
+  try{await mkdir(preparationRoot);reserved=true;}catch(error){if(error.code!=='EEXIST')throw error;}
+  if(!reserved){
+    await ordinaryDirectory(preparationRoot);
+    const existing=await load(join(preparationRoot,'preparation-identity.json')).catch(error=>error.code==='ENOENT'?null:Promise.reject(error));
+    if(!existing)fail('Preparation is active or interrupted before its identity was published; preserve it and use a distinct request preparationKey');
+    validatePreparationIdentity(existing);
+    if(existing.preparationId!==identity.preparationId)fail('Preparation directory is claimed by a different identity');
+    try{
+      const rows=await listPreparationRoots(root),row=rows.find(item=>item.preparationId===identity.preparationId);
+      if(!row?.candidateId)fail('Candidate publication is incomplete');
+      const checked=await inspectManagedRow(row);
+      return {status:'EXISTING_CANDIDATE',preparationId:identity.preparationId,candidateId:checked.candidate.candidateId,runDir,lifecycleStatus:checked.status,nextAction:checked.nextAction};
+    }catch(error){fail(`Preparation is incomplete or no longer valid; preserve it and use a distinct request preparationKey: ${error.message}`);}
+  }
+  const lockPath=join(preparationRoot,'preparation.lock.json');
+  await atomicWriteNew(lockPath,json({schema:'pcm-preparation-lock/v1',preparationId:identity.preparationId,pid:process.pid,startedAtUtc:new Date().toISOString()}));
+  identity.provenance.paths.preparationRoot=preparationRoot;
+  // Only identity inputs are hashed for the ID; paths and timestamps are provenance.
+  const record={schema:identity.schema,preparationId:identity.preparationId,inputs:identity.inputs,provenance:identity.provenance};
+  await atomicWriteNew(join(preparationRoot,'preparation-identity.json'),json(record));
+  // Any failure leaves the reservation, lock and partial evidence intact.
+  const sourceWorktree=needsSource?await createManagedSourceWorktree({repoRoot:REPO,deploymentRoot,preparationId:identity.preparationId,sourceCommit:sourceRevision.commit,sourceRef:sourceRevision.ref}):null;
+  if(sourceWorktree){
+    initializeManagedSourceDependencies(sourceWorktree.path);
+    await validateManagedSourceWorktree({repoRoot:REPO,deploymentRoot,preparationId:identity.preparationId,sourceCommit:sourceRevision.commit,sourceRef:sourceRevision.ref});
+  }
+  const summary=await prepareWorkflow({selectionPath,changesPath,runDir},dependencies,{identity:record,preparationRoot,sourceWorktree});
+  const checked=await validateLifecycleArtifacts(preparationRoot);
+  if(summary.status!=='NO_CHANGES')await context(runDir);else await validatePreparationInputs(checked.preparation,REPO);
+  await unlink(lockPath);
+  return {status:'PREPARED',preparationId:identity.preparationId,candidateId:checked.candidate.candidateId,runDir,summary};
+}
+
+export async function validateManagedPreviewEvidence({releaseDir,plan,workflow,uploaded}) {
+  const state=uploaded.state;
+  if(uploaded.path!==join(releaseDir,'release-state-preview.json')||state.stage!=='UPLOADED_VERIFIED_NOT_PROMOTED'
+    ||uploaded.baseState?.schema!=='pcm-guarded-release-state/v1'||uploaded.baseState.stage!=='UPLOADED_VERIFIED_NOT_PROMOTED'
+    ||uploaded.baseState.candidateManifestSha256!==plan.candidateManifestSha256||uploaded.baseState.releasePlanSha256!==plan.releasePlanSha256
+    ||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uploaded.baseState.versionId??''))
+    ||state.versionId!==uploaded.baseState.versionId||state.candidateManifestSha256!==plan.candidateManifestSha256
+    ||state.releasePlanSha256!==plan.releasePlanSha256||state.previewBaseReleaseStateSha256!==uploaded.baseStateSha256
+    ||!state.previewSmokeEvidencePath||!(/^[a-f0-9]{64}$/.test(state.previewSmokeSha256??'')))
+    fail('Preview evidence is missing, mismatched or superseded');
+  const smoke=await validateSmoke({evidencePath:state.previewSmokeEvidencePath,plan,state,phase:'preview',
+    policyOverride:await effectiveSmokePolicy(workflow,plan),sourceOwners:workflow.owners,
+    expectedHomepageTitle:state.previewSmokeExpectedHomepageTitle,releaseDir});
+  if(smoke.sha256!==state.previewSmokeSha256)fail('Preview smoke evidence changed');
+  return smoke;
+}
+async function reconcileManagedSummary(checked,summary,plan,workflow,local) {
+  if(local.status!=='PASS'||local.exitCode!==0||summary.verification!=='PASS_WITH_ACCEPTED_LIMITATIONS')
+    fail('Candidate summary claims unsupported verification');
+  const localPath=join(checked.runDir,'local-verification.json');
+  const localRef=workflow.verificationFiles?.find(item=>resolve(item.path)===resolve(localPath));
+  if(!localRef||localRef.sha256!==sha(await readFile(localPath)))fail('Local verification evidence is not bound to the workflow');
+  let limitations;
+  if(workflow.noChanges){
+    const report=await load(join(checked.runDir,'zero-change-verification.json'));
+    validatePreflightReport(report,workflow.productionVersion);
+    limitations=report.acceptedLimitations.filter(item=>item.accepted===true&&item.status==='INCOMPLETE').map(item=>item.id);
+  }else{
+    if(!plan||summary.releasePlanSha256!==plan.releasePlanSha256||summary.candidateManifestSha256!==plan.candidateManifestSha256)
+      fail('Summary does not bind the validated release plan');
+    limitations=plan.acceptedLimitations;
+  }
+  if(!Array.isArray(limitations)||JSON.stringify(summary.knownLimitations)!==JSON.stringify(limitations))
+    fail('Summary limitations differ from authoritative verification evidence');
+  return {verification:'PASS_WITH_ACCEPTED_LIMITATIONS',limitations};
+}
+async function inspectManagedRow(row) {
+  if(!row.candidateId)return {...row,status:'PREPARATION_INCOMPLETE',nextAction:'Preserve this preparation; use a distinct request preparationKey after reviewing the interruption.'};
+  if(row.lock||row.status.startsWith('BLOCKED_'))fail('Candidate has incomplete or inconsistent lifecycle evidence');
+  const checked=await validateLifecycleArtifacts(row.root),summary=await load(join(row.runDir,'summary.json'));
+  let plan=null,workflow=checked.workflow;
+  if(summary.status!=='NO_CHANGES'){
+    const releaseDir=join(row.runDir,'release');
+    const promoted=await readPostPromotionState(releaseDir).catch(async error=>{
+      if(error.code!=='ENOENT')throw error;
+      for(const name of ['release-state-post-promotion.json','release-state-post-promotion-recovered.json']){
+        if(await lstat(join(releaseDir,name)).then(()=>true,e=>{if(e.code==='ENOENT')return false;throw e;}))throw error;
+      }
+      return null;
+    });
+    ({plan,workflow}=await context(row.runDir,{allowSelectedVersion:promoted?.state?.versionId??null}));
+    if(row.status!=='PREPARED_FOR_REVIEW'){
+      const uploaded=await readGuardedUploadedState(releaseDir);
+      if(uploaded.state.candidateManifestSha256!==plan.candidateManifestSha256||uploaded.state.releasePlanSha256!==plan.releasePlanSha256)
+        fail('Release state does not bind the selected candidate and plan');
+      if(row.status==='PREVIEW_VERIFIED_NOT_PROMOTED')await validateManagedPreviewEvidence({releaseDir,plan,workflow,uploaded});
+      if(promoted&&(promoted.state.versionId!==uploaded.state.versionId||promoted.state.candidateManifestSha256!==plan.candidateManifestSha256
+        ||promoted.state.releasePlanSha256!==plan.releasePlanSha256||promoted.state.postPromotionTrafficVerified!==true))fail('Promotion state does not bind the selected candidate and plan');
+      if(['PRODUCTION_CONFIRMED_BASELINE_PENDING','CLOSED','ADMINISTRATIVELY_CLOSED_WITH_VERIFICATION_EXCEPTION'].includes(row.status)){
+        const confirmed=await load(join(row.runDir,'production-confirmed.json'));
+        if(confirmed.status!=='PRODUCTION_CONFIRMED_BASELINE_PENDING'||confirmed.smoke?.status!=='PASS'
+          ||confirmed.smoke.versionId!==uploaded.state.versionId||confirmed.smoke.candidateManifestSha256!==plan.candidateManifestSha256
+          ||confirmed.publicBytes?.status!=='PASS')fail('Production confirmation does not bind the selected candidate');
+      }
+      if(row.status==='CLOSED'){
+        const closeout=await load(join(row.runDir,'release-closeout.json'));
+        if(closeout.versionId!==uploaded.state.versionId||closeout.deploymentId!==promoted?.state.productionDeploymentIdAfterPromotion
+          ||closeout.candidateManifestSha256!==plan.candidateManifestSha256||closeout.trafficPercentage!==100)
+          fail('Closeout does not bind the selected production deployment');
+      }
+      if(row.status.startsWith('ROLLED_BACK_')){
+        const rollback=await load(join(releaseDir,'release-state-post-rollback.json'));
+        if(rollback.releasePlanSha256!==plan.releasePlanSha256||rollback.candidateManifestSha256!==plan.candidateManifestSha256
+          ||rollback.rollbackAuthorizationSha256!==sha(await readFile(join(releaseDir,'rollback-authorization.json'))))
+          fail('Rollback state does not bind the selected candidate and authorization');
+      }
+    }
+  }else await validatePreparationInputs(checked.preparation,REPO);
+  const local=await load(join(row.runDir,'local-verification.json'));
+  const reconciled=await reconcileManagedSummary(checked,summary,plan,workflow,local);
+  return {...row,preparation:checked.preparation,candidate:checked.candidate,workflow,plan,summary,local,reconciled};
+}
+function publicRow(row) {
+  return {preparationId:row.preparationId,candidateId:row.candidateId,createdAtUtc:row.createdAtUtc,status:row.status,
+    requestedChangeCount:row.requestedChanges.length,changeSummary:row.changeSummary,nextAction:row.nextAction};
+}
+export async function listManagedCandidates({deploymentRoot=defaultDeploymentRoot()}={}) {
+  const root=await phase6Root(deploymentRoot),rows=await listPreparationRoots(root),out=[];
+  for(const row of rows){
+    try{out.push(publicRow(await inspectManagedRow(row)));}
+    catch(error){out.push({...publicRow(row),status:row.status.startsWith('BLOCKED_')?row.status:'BLOCKED_INVALID_OR_STALE',nextAction:'Inspect the retained evidence; no release action is eligible.'});}
+  }
+  return out;
+}
+export async function reportManagedCandidate({candidateId,deploymentRoot=defaultDeploymentRoot(),refreshVerification=false},dependencies={}) {
+  const root=await phase6Root(deploymentRoot),row=resolveUniqueIdentity(candidateId,await listPreparationRoots(root));
+  if(!row.candidateId){
+    if(refreshVerification)fail('Incomplete preparation cannot refresh verification');
+    return publicRow(await inspectManagedRow(row));
+  }
+  const checked=await inspectManagedRow(row);
+  let refreshed=null;
+  if(refreshVerification){
+    if(checked.status!=='PREPARED_FOR_REVIEW')fail('Verification refresh is unavailable for this lifecycle state');
+    refreshed=await verifyWorkflow({runDir:row.runDir},dependencies);
+  }
+  return {...publicRow(checked),baseline:{selectionSha256:checked.workflow.selection.sha256,baselineSha256:checked.plan?.baselineSha256??checked.preparation.provenance.observedHashes.baseline,workerVersion:checked.workflow.productionVersion},
+    sourceRevision:checked.preparation.inputs.sourceRevision,sourceWorktree:checked.workflow.candidateLifecycle.sourceWorktree,
+    candidateManifestSha256:checked.candidate.inputs.candidateManifestSha256,approvedChangesSha256:checked.candidate.inputs.approvedChangesSha256,
+    changes:checked.workflow.changes,owners:checked.workflow.owners,verification:{local:checked.local.status,preparation:checked.reconciled.verification,refreshed:refreshed?.status??null},
+    limitations:checked.reconciled.limitations,runDir:row.runDir,authorization:'NOT GRANTED'};
+}
+export async function runCandidateLifecycleCli(argv,dependencies={}) {
+  const [action,...rest]=argv,args={};
+  for(let i=0;i<rest.length;i+=2){const k=rest[i],v=rest[i+1];if(!k?.startsWith('--')||!v||v.startsWith('--')||Object.hasOwn(args,k))fail('Invalid candidate lifecycle argument');args[k]=v;}
+  const allowed={prepare:['--changes','--source-commit','--source-branch'],list:[],report:['--candidate-id'],resume:['--candidate-id','--refresh-verification']};
+  if(!Object.hasOwn(allowed,action)||Object.keys(args).some(k=>!allowed[action].includes(k))
+      || (action==='prepare'&&!args['--changes']) || (['report','resume'].includes(action)&&!args['--candidate-id']))fail('Unsupported or incomplete candidate lifecycle action');
+  if(args['--refresh-verification']&&!['true','false'].includes(args['--refresh-verification']))fail('Refresh verification must be true or false');
+  if(action==='prepare')return prepareManagedCandidate({changesPath:args['--changes'],sourceCommit:args['--source-commit'],sourceBranch:args['--source-branch']},dependencies);
+  if(action==='list')return listManagedCandidates(dependencies);
+  return reportManagedCandidate({candidateId:args['--candidate-id'],deploymentRoot:dependencies.deploymentRoot,refreshVerification:action==='resume'&&args['--refresh-verification']==='true'},dependencies);
 }
 export async function runWorkflowCli(argv) {
   const [action,...rest]=argv,args={};for(let i=0;i<rest.length;i+=2){const k=rest[i],v=rest[i+1];if(!k?.startsWith('--')||!v||v.startsWith('--')||Object.hasOwn(args,k))fail('Invalid workflow argument');args[k]=v;}

@@ -37,6 +37,9 @@ function Resolve-GitReportedPath([string]$Base, [string]$ReportedPath) {
 }
 
 function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
+    $candidateRequirements = @{
+        'prepare' = @('--changes'); 'list' = @(); 'report' = @('--candidate-id'); 'resume' = @('--candidate-id')
+    }
     $workflowRequirements = @{
         'prepare' = @('--selection','--changes','--run-dir')
         'import-candidate' = @('--selection','--changes','--approved-changes','--candidate-package','--candidate-manifest-sha256','--run-dir')
@@ -70,7 +73,13 @@ function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
         if ($Arguments.Count -ne 0) { throw 'help accepts no additional arguments' }
         return @{ NodeArguments = @('--help'); WorkflowAction = $null; Options = @{}; Required = @() }
     }
-    if ($RequestedAction -eq 'workflow') {
+    if ($candidateRequirements.ContainsKey($RequestedAction) -and -not ($RequestedAction -eq 'prepare' -and $Arguments -contains '--package')) {
+        $required = $candidateRequirements[$RequestedAction]
+        $tail = @($Arguments)
+        $nodeArguments = @('candidate-lifecycle', $RequestedAction) + $tail
+        $contractAction = 'candidate-' + $RequestedAction
+    }
+    elseif ($RequestedAction -eq 'workflow') {
         if ($Arguments.Count -lt 1 -or -not $workflowRequirements.ContainsKey($Arguments[0])) {
             throw 'workflow requires one supported guarded workflow action'
         }
@@ -87,7 +96,7 @@ function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
         $contractAction = $RequestedAction
     }
     else {
-        throw 'action must be doctor, help, workflow, prepare, upload, promote, rollback, or accept-baseline'
+        throw 'action must be doctor, help, workflow, prepare, list, report, resume, upload, promote, rollback, or accept-baseline'
     }
 
     if (($tail.Count % 2) -ne 0) { throw 'runner arguments must be complete --option value pairs' }
@@ -155,6 +164,9 @@ function Invoke-PCMDeploymentEntryPoint {
         if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -lt 1) {
             throw 'run this entry point with Windows PowerShell 5.1 (powershell.exe)'
         }
+        if (-not [string]::IsNullOrEmpty($env:NODE_OPTIONS) -or -not [string]::IsNullOrEmpty($env:NODE_PATH)) {
+            throw 'NODE_OPTIONS and NODE_PATH must be unset for guarded execution'
+        }
         $nodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
         if (-not $nodeCommand) { throw 'Node.js 20.19 or later is required on PATH' }
         $nodeExe = $nodeCommand.Source
@@ -163,10 +175,39 @@ function Invoke-PCMDeploymentEntryPoint {
         $nodeVersion = [Version]::Parse("$($Matches[1]).$($Matches[2]).$($Matches[3])")
         if ($nodeVersion -lt [Version]'20.19.0') { throw "Node.js 20.19 or later is required; found $nodeVersionText" }
 
+        # Verify the reviewed bootstrap before loading repository JavaScript.
+        $bootstrapSource = @'
+
+const fs=require('node:fs'),p=require('node:path'),c=require('node:crypto'),cp=require('node:child_process'),u=require('node:url');
+const root=process.argv[2],rel='tools/deployment-preflight/candidate-lifecycle.mjs',file=p.join(root,...rel.split('/'));
+const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^GIT_/i.test(k)));env.GIT_NO_REPLACE_OBJECTS='1';
+const git=(...args)=>cp.execFileSync('git',['-C',root,...args],{encoding:'utf8',env,windowsHide:true,timeout:20000}).trim();
+const oid=b=>c.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+(async()=>{
+ const st=fs.lstatSync(file);
+ if(!st.isFile()||st.isSymbolicLink()||fs.realpathSync(file).toLowerCase()!==p.resolve(file).toLowerCase())throw Error('Unsafe bootstrap file');
+ const expected=git('rev-parse','HEAD:'+rel),bytes=fs.readFileSync(file);
+ if(oid(bytes)!==expected){
+  const attrs=git('check-attr','text','eol','filter','ident','working-tree-encoding','--',rel);
+  const value=k=>attrs.split(/\r?\n/).find(s=>s.includes(': '+k+': '))?.split(': ').at(-1);
+  const auto=(()=>{try{return git('config','--get','core.autocrlf').toLowerCase()}catch{return ''}})();
+  const text=bytes.toString('latin1'),allowed=value('text')!=='unset'&&value('eol')!=='lf'&&(value('eol')==='crlf'||(value('eol')==='unspecified'&&auto==='true'));
+  if(!allowed||bytes.includes(0)||/([^\r]|^)\n|\r(?!\n)/.test(text)||['filter','ident','working-tree-encoding'].some(k=>!['unspecified','unset'].includes(value(k)))||oid(Buffer.from(text.replace(/\r\n/g,'\n'),'latin1'))!==expected)throw Error('Bootstrap bytes differ from Git');
+ }
+ const mod=await import(u.pathToFileURL(file).href);
+ await mod.verifyTrackedCheckout(root);
+})().catch(e=>{console.error('PCM bootstrap integrity: '+e.message);process.exitCode=1});
+
+'@
+        $bootstrapEncoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bootstrapSource))
+        & $nodeExe -e "eval(Buffer.from(process.argv[1],'base64').toString('utf8'))" $bootstrapEncoded $repositoryRoot
+        if ($LASTEXITCODE -ne 0) { throw 'protected checkout bootstrap failed' }
+
         $runner = Join-Path $repositoryRoot $script:RunnerRelativePath
         if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw 'guarded deployment runner is missing' }
         $toolRoot = Split-Path -Parent $runner
-        if ($Action -ne 'help') {
+        # Discovery and inspection must never install dependencies or run a write probe.
+        if ($Action -ne 'help' -and $Action -notin @('list','report','resume')) {
             $npmCommand = Get-Command npm.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $npmCommand) { throw 'npm.cmd is required to initialize locked deployment-tool dependencies' }
             $oldLocation = Get-Location
