@@ -1,5 +1,68 @@
 # Guarded website workflow
 
+## Managed candidates (Phase 6)
+
+Use the permanent PowerShell entry point from Windows PowerShell 5.1. Supply an
+explicit request under `PCM-deployment\requests`; preparation selects and pins
+`current-selection.json`. The permanent checkout must be clean. For a change
+whose registered owner requires source binding, the runner creates a clean
+worktree from the exact local source branch tip, descended from local main.
+Optional `--source-commit` and `--source-branch` must be supplied together.
+Static assets do not require a source worktree.
+
+Managed worktrees use process-only Git settings for deterministic checkout
+line endings. For source-bound requests, pin local test hashes to the exact
+committed blob bytes. The runner initializes the worktree's locked parser
+dependencies with `npm ci --offline --ignore-scripts`; populate the npm cache
+through the normal approved dependency initialization first. An offline cache
+miss leaves the preparation reserved for inspection.
+
+```powershell
+$entry = 'C:\Users\HP\PCM-website\tools\deployment-preflight\Invoke-PCMDeployment.ps1'
+$request = 'C:\Users\HP\PCM-deployment\requests\EXACT-request.json'
+& $entry -Action prepare -RunnerArguments @('--changes', $request)
+& $entry -Action list
+& $entry -Action report -RunnerArguments @('--candidate-id', 'cand-FULL_SHA256')
+& $entry -Action resume -RunnerArguments @('--candidate-id', 'cand-FULL_SHA256')
+# Optional: authenticated GET-only verification, with new evidence written to the run.
+& $entry -Action resume -RunnerArguments @('--candidate-id', 'cand-FULL_SHA256', '--refresh-verification', 'true')
+```
+
+Use the actual full ID from preparation or list. A unique prefix of at least
+12 characters is accepted; ambiguity and missing selectors fail. List and
+report validate retained evidence; resume defaults to inspection only. A refresh
+is allowed only before upload, and never grants approval or performs a release
+operation. Existing `-Action workflow` run-directory commands remain available.
+Upload and promotion still require their separate owner approvals.
+
+Preparation records live under `runs\phase6\prep-<hash>\`, with the immutable
+payload and run evidence under `run\`. A source worktree, when needed, lives
+under `source-worktrees\prep-<hash>`. The final `cand-<hash>` is bound to the
+preparation, exact allowlist bytes and completed manifest; it is not used to
+rename the run. Identity serialization is UTF-8 JSON with recursively sorted
+object keys, preserved array order and one trailing LF. Preparation binds the
+accepted selection, normalized baseline and acceptance, exact request fields
+and replacement fingerprints, applicable source revision, and committed
+tooling blob fingerprints. Operational paths and creation times are provenance.
+Raw input files are also pinned for subsequent validation.
+Request array order is significant; replacement locations are represented by
+their byte lengths and SHA-256 values.
+
+Preparation reserves its directory exclusively. Identity publication uses an
+exclusive directory lock and a no-replacement hard link on the same volume. An interrupted
+reservation or publication lock is retained for inspection; never remove or
+reuse it automatically. After reviewing the evidence, a distinct replacement
+request may include a unique `preparationKey` (letters, digits, dots, underscores
+or hyphens). Identical completed inputs reuse the validated existing candidate.
+No historical runs or worktrees are automatically removed.
+
+States are derived from existing run, upload, preview, promotion, confirmation
+and closeout evidence. Invalid or incomplete evidence blocks action. Existing
+run-directory operations retain their authorization checks; candidate ID
+aliases for upload, promotion, rollback and baseline acceptance are deliberately
+not provided. Concurrent consequential operations must still be coordinated by
+the operator; never replay an uncertain operation.
+
 Use `tools/deployment-preflight/Invoke-PCMDeployment.ps1` as the operator entry point described in `README.md`; it validates the permanent Windows environment and delegates to the existing guarded runner. Commands below show the runner action and argument contract and should be supplied through that entry point. The workflow reads an explicitly accepted baseline. It never chooses the newest draft, writes approval, or adopts a baseline. Synthetic test results do not authorize production operations.
 
 Every future production release is **fully verified and closed only after** the central accepted baseline has been reconciled to the exact deployed Worker version, deployment ID, manifest, and 100% traffic allocation. Production confirmation by itself leaves the release in `PRODUCTION_CONFIRMED_BASELINE_PENDING`. Run `workflow closeout` after guarded baseline acceptance and a new read-only production verifier PASS confirms the same release. A failed or unavailable reconciliation leaves the release open for verification and does not change baseline selection.
@@ -378,3 +441,44 @@ When emitting an owner command, obtain the full tooling commit from `git rev-par
 The explicit approved-hero-image-reference-repair release type is a narrowly scoped exception for the owner-approved repair of the failed Manus hero image and brightness correction. It binds the exact accepted baseline SHA-256, the 25 approved route paths and registered owners, the retired image URL and filename, the replacement URL, the accepted replacement asset SHA-256, and the exact homepage-matched hero treatment: remove `opacity-25`, use `bg-cover bg-center bg-no-repeat`, apply the approved horizontal gradient, and add one approved bottom gradient. The expanded rule also binds `site-copy/assets/index-CNBNs70h.js` to its accepted SHA-256 and length, requires exactly 24 substitutions of the failed URL, 24 image-class changes, 24 route horizontal-gradient changes, and 24 route bottom-gradient insertions, and binds the resulting bundle hash and length. The homepage and network-page gradients already present in the bundle are preserved byte-for-byte. Because the application bundle is minified to a single line, only this exact hash-bound bundle transformation is excluded from generic line-based estimate/callback feature inference; any different bundle bytes use the ordinary inference path and fail the dedicated eligibility check. This does not change the general limited-baseline classifier: the ordinary assessment remains BLOCKED and retained. The workflow automatically runs and hash-binds the eligibility regression test and policy module. It checks the complete 364-file package, requiring exactly 25 changed HTML pages, one changed JavaScript bundle, and 338 unchanged files. Each HTML file must equal its accepted predecessor bytes except for the exact failed-image URL substitution and approved hero-style transformations; the bundle must equal its accepted bytes except for the 24 exact image URL and approved hero-style transformations. It also checks replacement-asset bytes and rejects any remaining retired filename reference anywhere in the candidate package.
 
 The ordinary limited-baseline classifier remains unchanged and its BLOCKED assessment is retained in both workflow and release-plan evidence. Preparation proceeds only when that classifier remains BLOCKED and the dedicated policy independently returns PASS. The dedicated rule is available only through normal preparation with the exact release type; imported candidates and ordinary or unknown release types cannot select it. This exception does not change request collection, the smoke verifier, browser or HTTP requirements, GCVL verification, rollback checks, or either inherited baseline limitation. It authorizes neither upload nor promotion nor baseline acceptance.`n
+
+### Working-byte and evidence policy
+
+The reviewed PowerShell entry point verifies the Git blob identity of the
+builtin-only bootstrap module before importing it. That module verifies the
+entire tracked Git tree, including deployment-verifier PowerShell files,
+route generators, finalizers, shared data, tests, configuration and source.
+The inventory is the sorted list of regular HEAD paths, Git blob IDs and SHA-256
+hashes of verified canonical bytes. The preparation record retains the inventory
+and its SHA-256. Enumerate exact paths with git ls-tree -r HEAD.
+
+Protected working files must equal Git blob bytes or the exact CRLF expansion
+permitted by effective Git attributes and core.autocrlf/core.eol. Explicit
+-text and eol=lf prohibit CRLF substitution. Mixed endings, filters, ident
+expansion, working-tree encodings, links, untracked files, ignored files outside
+the approved parser dependency directory and unsafe index flags stop validation.
+The two installed parser package trees are checked against SHA-256 inventories
+derived from the lockfile's SHA-512-verified tarballs. A changed dependency
+requires a separately reviewed pin update.
+
+The same checks apply to managed source worktrees. Revalidation occurs before
+local source tests, preflight and guarded operations. The accepted baseline is
+re-inspected against its complete file inventory and its package fingerprint is
+recomputed. Preview status requires the existing smoke validator, including
+candidate, version, checkpoint and freshness checks. Summary limitations are
+reconciled with the validated release plan or zero-change preflight.
+
+Publication uses a same-volume hard link to a fully written and flushed temporary
+file. The destination must not exist. Unsupported filesystems fail closed with
+no rename fallback. Interrupted locks and partial records remain for inspection.
+Shared consequential-operation locking remains a Phase 8 requirement.
+
+The reviewed entry point, Git object store, installed Node/Git/PowerShell and
+local OS are trust anchors. A privileged writer or replacement of both the
+trusted entry point and its Git history is outside this protection. Checks
+cannot prevent a writer changing files after validation and before use.
+Retain filesystem access controls and independently review changes to the
+entry point, bootstrap, pins and verifier. Existing Wrangler plan and upload
+guards remain in force.
+
+Node preload and module-search overrides (NODE_OPTIONS and NODE_PATH) must be unset for guarded execution.

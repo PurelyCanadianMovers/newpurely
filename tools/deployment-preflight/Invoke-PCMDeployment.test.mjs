@@ -1,19 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const entry = join(repoRoot, 'tools', 'deployment-preflight', 'Invoke-PCMDeployment.ps1');
+let entry = join(repoRoot, 'tools', 'deployment-preflight', 'Invoke-PCMDeployment.ps1');
+let testedRepository = repoRoot;
 const deployRoot = 'C:\\Users\\HP\\PCM-deployment';
 const existingRun = join(deployRoot, 'runs', 'cost-guide-alpha-complete-snapshot-20261030');
 const missingEvidence = join(deployRoot, 'evidence', `phase5-missing-${process.pid}-${Date.now()}.json`);
 let tempRoot;
 
-test.before(async () => { tempRoot = await mkdtemp(join(os.tmpdir(), 'pcm-entrypoint-test-')); });
+test.before(async () => {
+  tempRoot = await mkdtemp(join(os.tmpdir(), 'pcm-entrypoint-test-'));
+  if (resolve(repoRoot).toLowerCase() !== 'c:\\users\\hp\\pcm-website') {
+    // Test the actual entrypoint in a disposable Git fixture. The production
+    // script continues to require its fixed permanent repository path.
+    testedRepository = join(tempRoot, 'repo');
+    await mkdir(testedRepository);
+    await cp(join(repoRoot, 'tools'), join(testedRepository, 'tools'), {
+      recursive: true, filter: source => !/[\\\\/]node_modules(?:[\\\\/]|$)/i.test(source),
+    });
+    const deps = join(testedRepository, 'tools', 'deployment-preflight', 'node_modules');
+    await mkdir(deps, { recursive: true });
+    for (const name of ['parse5', 'entities']) {
+      await cp(join(repoRoot, 'tools', 'deployment-preflight', 'node_modules', name), join(deps, name), { recursive: true });
+    }
+    const init = spawnSync('git', ['-C', testedRepository, 'init', '-q'], { encoding: 'utf8', windowsHide: true });
+    assert.equal(init.status, 0, init.stderr);
+    entry = join(testedRepository, 'tools', 'deployment-preflight', 'Invoke-PCMDeployment.ps1');
+    const source = await readFile(entry, 'utf8');
+    await writeFile(entry, source.replace("C:\\Users\\HP\\PCM-website", testedRepository.replaceAll("'", "''")), 'utf8');
+    const gitArgs=['-C',testedRepository];
+    for(const args of [['add','.'],['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','isolated fixture']]) {
+      const result=spawnSync('git',[...gitArgs,...args],{encoding:'utf8',windowsHide:true});assert.equal(result.status,0,result.stderr);
+    }
+  }
+});
 test.after(async () => { if (tempRoot) await rm(tempRoot, { recursive: true, force: true }); });
 
 function psQuote(value) { return `'${String(value).replaceAll("'", "''")}'`; }
@@ -39,7 +65,7 @@ test('doctor initializes and validates the permanent environment without a produ
   const result = await invokePowerShell(command('-Action doctor'));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /PASS: permanent repository, deployment root, accepted baseline selection/);
-  assert.match(result.stdout, /C:\\Users\\HP\\PCM-website/);
+  assert.ok(result.stdout.toLowerCase().includes(testedRepository.toLowerCase()));
   assert.match(result.stdout, /C:\\Users\\HP\\PCM-deployment/);
 });
 test('mismatched deployment-root override fails closed', async () => {
@@ -56,6 +82,24 @@ test('unsupported actions and missing action fail without delegation', async () 
   const missing = await invokePowerShell(`& ${psQuote(entry)}\nexit $LASTEXITCODE\n`);
   assert.equal(missing.status, 2);
   assert.match(missing.stderr, /supply an explicit action/);
+});
+
+test('candidate actions require explicit selectors and preparation input', async () => {
+  for (const [action, option] of [['prepare','--changes'], ['report','--candidate-id'], ['resume','--candidate-id']]) {
+    const result = await invokePowerShell(command('-Action ' + action));
+    assert.equal(result.status, 2, result.stderr);
+    assert.ok(result.stderr.includes('missing required runner input: ' + option));
+  }
+});
+
+test('resume rejects an unsupported verification flag before selecting any candidate', async () => {
+  const body = `& ${psQuote(entry)} -Action resume -RunnerArguments @(' --unused')\nexit $LASTEXITCODE\n`;
+  const invalid = await invokePowerShell(body);
+  assert.equal(invalid.status, 2);
+  const args = `& ${psQuote(entry)} -Action resume -RunnerArguments @('--candidate-id','cand-000000000000','--refresh-verification','yes')\nexit $LASTEXITCODE\n`;
+  const result = await invokePowerShell(args);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout + result.stderr, /Refresh verification must be true or false/);
 });
 
 test('workflow upload requires its separate authorization input', async () => {
@@ -95,4 +139,25 @@ test('runner output and nonzero exit code pass through on a read-only report', a
   assert.equal(result.status, 1);
   assert.match(result.stdout + result.stderr, /BLOCKED:/);
   assert.doesNotMatch(result.stdout + result.stderr, /PCM deployment entry point:/);
+});
+
+test('entry point rejects a changed bootstrap before importing repository code',async()=>{
+  if(testedRepository===repoRoot)return;
+  const bootstrap=join(testedRepository,'tools','deployment-preflight','candidate-lifecycle.mjs');
+  const original=await readFile(bootstrap);
+  try{
+    await writeFile(bootstrap,Buffer.concat([original,Buffer.from('\nthrow Error("untrusted fixture");\n')]));
+    const result=await invokePowerShell(command('-Action help'));
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Bootstrap bytes differ|protected checkout bootstrap failed/i);
+    assert.doesNotMatch(result.stderr,/untrusted fixture/);
+  }finally{await writeFile(bootstrap,original);}
+});
+
+test('entry point rejects Node preload and module search overrides before starting Node',async()=>{
+  for(const key of ['NODE_OPTIONS','NODE_PATH']){
+    const result=await invokePowerShell(command('-Action help'),{env:{...process.env,[key]:key==='NODE_OPTIONS'?'--no-warnings':tempRoot}});
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/NODE_OPTIONS|NODE_PATH/);
+  }
 });
