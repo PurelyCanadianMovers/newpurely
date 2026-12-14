@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const entry = join(repoRoot, 'tools', 'deployment-preflight', 'Invoke-PCMDeployment.ps1');
+const deployRoot = 'C:\\Users\\HP\\PCM-deployment';
+const existingRun = join(deployRoot, 'runs', 'cost-guide-alpha-complete-snapshot-20261030');
+const missingEvidence = join(deployRoot, 'evidence', `phase5-missing-${process.pid}-${Date.now()}.json`);
+let tempRoot;
+
+test.before(async () => { tempRoot = await mkdtemp(join(os.tmpdir(), 'pcm-entrypoint-test-')); });
+test.after(async () => { if (tempRoot) await rm(tempRoot, { recursive: true, force: true }); });
+
+function psQuote(value) { return `'${String(value).replaceAll("'", "''")}'`; }
+async function invokePowerShell(body, { cwd = tempRoot, env = process.env } = {}) {
+  const harness = join(tempRoot, `invoke-${Math.random().toString(16).slice(2)}.ps1`);
+  await writeFile(harness, body, 'utf8');
+  return spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', harness], {
+    cwd, env, encoding: 'utf8', windowsHide: true, timeout: 30000,
+  });
+}
+function command(args) {
+  return `& ${psQuote(entry)} ${args}\nexit $LASTEXITCODE\n`;
+}
+
+test('entry point works from outside the repository and delegates help to the guarded runner', async () => {
+  const result = await invokePowerShell(command('-Action help'));
+  assert.equal(result.error, undefined, result.error?.message);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Workflow: node guarded-deployment-runner\.mjs workflow prepare/);
+});
+
+test('doctor initializes and validates the permanent environment without a production action', async () => {
+  const result = await invokePowerShell(command('-Action doctor'));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /PASS: permanent repository, deployment root, accepted baseline selection/);
+  assert.match(result.stdout, /C:\\Users\\HP\\PCM-website/);
+  assert.match(result.stdout, /C:\\Users\\HP\\PCM-deployment/);
+});
+test('mismatched deployment-root override fails closed', async () => {
+  const env = { ...process.env, PCM_DEPLOYMENT_ROOT: tempRoot };
+  const result = await invokePowerShell(command('-Action help'), { env });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /must identify the permanent deployment root/);
+});
+
+test('unsupported actions and missing action fail without delegation', async () => {
+  const unsupported = await invokePowerShell(command('-Action deploy'));
+  assert.equal(unsupported.status, 2);
+  assert.match(unsupported.stderr, /action must be doctor, help, workflow/);
+  const missing = await invokePowerShell(`& ${psQuote(entry)}\nexit $LASTEXITCODE\n`);
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /supply an explicit action/);
+});
+
+test('workflow upload requires its separate authorization input', async () => {
+  const body = `& ${psQuote(entry)} -Action workflow -RunnerArguments @('upload','--run-dir',${psQuote(existingRun)})\nexit $LASTEXITCODE\n`;
+  const result = await invokePowerShell(body);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /missing required runner input: --authorization/);
+});
+
+test('workflow confirm rejects absent evidence before calling the runner', async () => {
+  const body = `& ${psQuote(entry)} -Action workflow -RunnerArguments @('confirm','--run-dir',${psQuote(existingRun)},'--evidence',${psQuote(missingEvidence)})\nexit $LASTEXITCODE\n`;
+  const result = await invokePowerShell(body);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--evidence input does not exist/);
+});
+
+test('prepare rejects an existing run directory instead of reusing release state', async () => {
+  const selection = join(deployRoot, 'current-selection.json');
+  const changes = join(deployRoot, 'requests', 'batch2-five-route-pricing-20261029.json');
+  const body = `& ${psQuote(entry)} -Action workflow -RunnerArguments @('prepare','--selection',${psQuote(selection)},'--changes',${psQuote(changes)},'--run-dir',${psQuote(existingRun)})\nexit $LASTEXITCODE\n`;
+  const result = await invokePowerShell(body);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /destination already exists/);
+});
+
+test('source-root binding rejects historical worktree locations', async () => {
+  const historical = 'C:\\Users\\HP\\.codex\\worktrees\\historical-source';
+  const body = `& ${psQuote(entry)} -Action workflow -RunnerArguments @('bind-source-root','--run-dir',${psQuote(existingRun)},'--source-root',${psQuote(historical)},'--approved-source-commit','${'a'.repeat(40)}','--approved-source-branch','codex/old')\nexit $LASTEXITCODE\n`;
+  const result = await invokePowerShell(body);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--source-root must be a clean managed worktree under PCM-deployment\\source-worktrees/);
+});
+
+test('runner output and nonzero exit code pass through on a read-only report', async () => {
+  const body = `& ${psQuote(entry)} -Action workflow -RunnerArguments @('report','--run-dir',${psQuote(existingRun)})\nexit $LASTEXITCODE\n`;
+  const result = await invokePowerShell(body);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout + result.stderr, /BLOCKED:/);
+  assert.doesNotMatch(result.stdout + result.stderr, /PCM deployment entry point:/);
+});
