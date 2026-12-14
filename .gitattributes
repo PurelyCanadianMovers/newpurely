@@ -362,3 +362,11 @@ site-copy/winnipeg-to-vancouver-movers/index.html -text
 site-copy/x-country/index.html -text
 worker/index.mjs -text
 wrangler.toml -text
+
+# Exact bytes are authority inputs or signed evidence, not line-ending text.
+tools/route-page-ownership.mjs -text
+tools/deployment-preflight/route-ownership-snapshot.json -text
+tools/deployment-preflight/route-ownership-authority.json -text
+tools/deployment-preflight/route-ownership-provenance.json -text
+tools/deployment-preflight/route-ownership-authority.sig -text
+tools/deployment-preflight/route-ownership-owner-public-key.pem -text
