@@ -363,6 +363,20 @@ site-copy/x-country/index.html -text
 worker/index.mjs -text
 wrangler.toml -text
 
+# Imported deployment tooling and its direct test dependencies use LF on every checkout.
+tools/deployment-preflight/** text eol=lf
+tools/deployment-verifier/** text eol=lf
+tools/build-edmonton-to-montreal-route.mjs text eol=lf
+tools/edmonton-to-montreal-route-data.mjs text eol=lf
+tools/edmonton-to-montreal-route.test.mjs text eol=lf
+tools/finalize-route-promo.mjs text eol=lf
+tools/shared-company-data.mjs text eol=lf
+docs/PCM_POWERSHELL_CHROME_DEPLOYMENT_RUNBOOK.md text eol=lf
+
+# Fingerprinted inputs and the route template must retain their committed bytes.
+tools/deployment-preflight/worker-redirect.test.mjs -text
+tools/templates/edmonton-to-montreal-route.html -text
+
 # Exact bytes are authority inputs or signed evidence, not line-ending text.
 tools/route-page-ownership.mjs -text
 tools/deployment-preflight/route-ownership-snapshot.json -text
