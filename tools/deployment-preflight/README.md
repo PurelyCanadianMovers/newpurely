@@ -11,7 +11,7 @@ Open an interactive **Windows PowerShell 5.1** session as Ed's normal Windows ac
 & 'C:\Users\HP\PCM-website\tools\deployment-preflight\Invoke-PCMDeployment.ps1' -Action doctor
 ```
 
-`doctor` is an explicit read-only environment check. It validates the permanent roots, the central accepted selection, runtime/dependency prerequisites, the existing Wrangler distribution, and temporary hard-link support; it does not contact Cloudflare or run a release action.
+`doctor` is an environment check, not a release action. It validates the permanent roots, central accepted selection, runtime and dependency prerequisites, the existing Wrangler distribution, and temporary hard-link support; it does not contact Cloudflare. If the lockfile-pinned parser dependency is missing, the entry point runs `npm ci` with lifecycle scripts disabled to initialize it before continuing.
 
 Edit website source in this repository. Static pages and deployed assets are under `site-copy/`; the accepted Worker and configuration are `worker/index.mjs` and `wrangler.toml`. Keep candidate packages, requests, approvals, release state, evidence, baselines, and recovery records in `C:\Users\HP\PCM-deployment`, never in Git. Do not rebuild the accepted compiled bundle as part of routine deployment preparation.
 
