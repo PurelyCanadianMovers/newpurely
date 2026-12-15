@@ -255,11 +255,11 @@ test('approval remains bound to candidate, plan and Worker and rejects missing r
   assert.throws(() => validateApprovalRecord(null, 'UPLOAD', valid.expected, temporalNow), /missing or unexpected fields/);
 });
 
-test('authenticated Wrangler upload uses only a temporary child environment and redacts output', () => {
+test('authenticated read-only Wrangler view uses a temporary child environment and redacts output', () => {
   const token = 'MOCK_CLOUDFLARE_TOKEN_CANARY';
   let wrapperEnv; let childEnv; let payload;
-  const result = runAuthenticatedWrangler('C:\\mock\\wrangler.js', ['versions', 'upload', '--name', 'newpurely'], root, {
-    baseEnv: { PATH: 'mock-path', CLOUDFLARE_API_TOKEN: 'STALE_PARENT_TOKEN' },
+  const result = runAuthenticatedWrangler('C:\\mock\\wrangler.js', ['versions', 'view', uploaded, '--name', 'newpurely','--json'], root, {
+    versionView:true,baseEnv: { PATH: 'mock-path', CLOUDFLARE_API_TOKEN: 'STALE_PARENT_TOKEN' },
     spawnWrapperSync: (executable, args, options) => {
       assert.equal(executable, 'powershell.exe');
       assert.equal(args[args.indexOf('-ExecutionPolicy') + 1], 'Bypass');
@@ -295,7 +295,8 @@ test('prepare never requests upload credentials', async () => {
 
 test('credential retrieval failure never launches Wrangler and returns sanitized diagnostics', () => {
   let wrapperEnv;
-  const result = runAuthenticatedWrangler('C:\\mock\\wrangler.js', ['versions', 'upload'], root, {
+  const result = runAuthenticatedWrangler('C:\\mock\\wrangler.js', ['versions', 'view', uploaded, '--name', 'newpurely','--json'], root, {
+    versionView:true,
     // The mocked PowerShell credential wrapper returns before its Wrangler launch stage.
     spawnWrapperSync: (_exe, _args, options) => {
       wrapperEnv = options.env;
@@ -310,7 +311,8 @@ test('credential retrieval failure never launches Wrangler and returns sanitized
 test('Wrangler error output is redacted and temporary token environment is cleared', () => {
   const token = 'MOCK_FAILURE_TOKEN_CANARY';
   let childEnvironment;
-  const result = runAuthenticatedWrangler('C:\\mock\\wrangler.js', ['versions', 'upload'], root, {
+  const result = runAuthenticatedWrangler('C:\\mock\\wrangler.js', ['versions', 'view', uploaded, '--name', 'newpurely','--json'], root, {
+    versionView:true,
     spawnWrapperSync: (_exe, _args, options) => {
       const payload = JSON.parse(Buffer.from(options.env.PCM_WRANGLER_PAYLOAD, 'base64').toString('utf8'));
       assert.equal(payload.arguments[0], 'versions');
@@ -750,4 +752,32 @@ test('credential handoff PowerShell parses under Windows PowerShell 5.1 without 
   const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { encoding: 'utf8', windowsHide: true, timeout: 30_000 });
   assert.equal(result.error, undefined, 'PowerShell parser process should start');
   assert.equal(result.status, 0, 'embedded handoff script should parse under Windows PowerShell 5.1');
+});
+
+test('the exported authenticated helper rejects mutation and nonverified execution',()=>{
+  let invoked=0;const mock={versionView:true,spawnWrapperSync:()=>{invoked++;return {status:1};}};
+  assert.throws(()=>runAuthenticatedWrangler('C:\\mock\\wrangler.js',['versions','upload'],'C:\\mock',mock),/read-only/);
+  assert.throws(()=>runAuthenticatedWrangler('C:\\mock\\wrangler.js',['versions','deploy',uploaded],'C:\\mock',mock),/read-only/);
+  assert.throws(()=>runAuthenticatedWrangler('C:\\mock\\wrangler.js',['versions','view',uploaded,'--name','newpurely','--json'],'C:\\mock',{versionView:true}),/verified version/);
+  assert.equal(invoked,0);
+});
+
+test('a lost or failed upload response leaves the environment blocked without retry',async()=>{
+  const plan=await makePlan('lost-upload-response'),authorizationPath=await writeApproval(plan,'UPLOAD');let calls=0;
+  const deps={runPreflight:preflight(),uploadVersion:async()=>{calls++;return {exitCode:1,stdout:'',stderr:'synthetic response lost'};}};
+  await assert.rejects(uploadRelease({releaseDir:plan.releaseDir,authorizationPath},deps),/upload failed/);
+  await assert.rejects(uploadRelease({releaseDir:plan.releaseDir,authorizationPath},deps),/locked/);
+  assert.equal(calls,1);
+});
+test('a lost promotion response never repeats the deployment',async()=>{
+  const plan=await makePlan('lost-promotion-response'),uploadAuth=await writeApproval(plan,'UPLOAD');
+  const state=await uploadRelease({releaseDir:plan.releaseDir,authorizationPath:uploadAuth},{
+    runPreflight:preflight(),uploadVersion:async()=>({exitCode:0,stdout:wranglerUploadSuccess(),stderr:'',assetGuard:{status:'PASS',requestedPaths:[]}}),
+    viewVersion:async()=>versionView()
+  });
+  const authorizationPath=await writeApproval(plan,'PROMOTE',{expectedActive:prod,releaseState:state});let calls=0;
+  const deps={runPreflight:preflight(),viewVersion:async()=>versionView(),deployVersion:async()=>{calls++;throw Error('synthetic response lost');}};
+  await assert.rejects(promoteRelease({releaseDir:plan.releaseDir,authorizationPath},deps),/response lost/);
+  await assert.rejects(promoteRelease({releaseDir:plan.releaseDir,authorizationPath},deps),/locked/);
+  assert.equal(calls,1);
 });

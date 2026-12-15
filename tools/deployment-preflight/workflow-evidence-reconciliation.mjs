@@ -1,3 +1,4 @@
+import { protectOperation, markOperationEffect } from './operation-coordinator.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { link, lstat, mkdir, open, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
@@ -107,7 +108,7 @@ export async function validatePreparedWorkflowEvidence({runDir,workflow,plan,all
   return {...await verifyReconciliationRecord(root,workflow,plan,loaded,{allowSelectedVersion}),reconciled:true};
 }
 
-export async function reconcileApprovedRedirectTest({runDir,dependencies={}}){
+async function reconcileApprovedRedirectTestUnprotected({runDir,dependencies={}}){
   const root=resolve(runDir);if(!isAbsolute(runDir??''))fail('run directory must be an explicit absolute path');
   const lockPath=join(root,'workflow-evidence-reconciliation.lock');let locked=false;
   try{
@@ -135,7 +136,13 @@ export async function reconcileApprovedRedirectTest({runDir,dependencies={}}){
       candidateManifestSha256:plan.candidateManifestSha256,candidateFileCount:candidateNow.length,releasePlanSha256:plan.releasePlanSha256,releasePlanFileSha256:hash(loaded.planBytes),workflowFileSha256:hash(loaded.workflowBytes),workflowFingerprintsSha256:hash(json(workflow.verificationFiles)),selectionSha256:hash(loaded.selectionBytes),uploadedVersionId:loaded.state.versionId,releaseStateSha256:hash(loaded.releaseStateBytes),uploadAuthorizationSha256:loaded.state.uploadAuthorizationSha256,uploadOutputSha256:loaded.state.uploadOutputSha256,historicalVerificationSha256:hash(loaded.historicalVerificationBytes),
       testResultPath,testResultSha256:hash(testBytes),verifiedAtUtc:new Date().toISOString()};
     const temp=`${recordPath}.${id}.tmp`,handle=await open(temp,'wx');try{await handle.writeFile(json(result));await handle.sync();}finally{await handle.close();}
+    await markOperationEffect();
     try{await link(temp,recordPath);await unlink(temp);}catch(error){await unlink(temp).catch(()=>{});throw error;}
     return await verifyReconciliationRecord(root,workflow,plan,loaded);
   }finally{if(locked)await unlink(lockPath).catch(()=>{});}
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function reconcileApprovedRedirectTest(options, dependencies = {}) {
+  return protectOperation({ kind: 'EVIDENCE_RECONCILE', releaseDir: join(options.runDir, 'release'), identity: {} }, () => reconcileApprovedRedirectTestUnprotected(options, dependencies));
 }

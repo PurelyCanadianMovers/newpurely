@@ -88,7 +88,26 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
   if(mode==='static'||mode==='no-change'){
     let liveCalls=0;
     const check=options=>workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId,'--format','json',...options],
-      {deploymentRoot,fixtureRoots:[f.root],collectLive:async()=>{liveCalls++;return null;}});
+      {deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],collectLive:async()=>{liveCalls++;return null;}});
+    for(const state of [
+      {lockPresent:true,unresolved:[],recoveryLocked:false},
+      {lockPresent:false,unresolved:['other-candidate-operation'],recoveryLocked:false},
+      {lockPresent:false,unresolved:[],recoveryLocked:true},
+    ]) {
+      let liveCalls=0;
+      const blocked=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId,'--live','true'],{
+        deploymentRoot,fixtureRoots:[f.root],inspectOperationControl:async()=>state,
+        collectLive:async()=>{liveCalls++;throw Error('must remain offline while blocked');}
+      });
+      assert.equal(blocked.report.result,'BLOCKED');
+      assert.equal(blocked.report.technicalEligibility,'NOT_ELIGIBLE');
+      assert.equal(blocked.report.contextualChecks[0].id,'environment-operation-control');
+      assert.equal(liveCalls,0);
+    }
+    const inconsistent=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{
+      deploymentRoot,fixtureRoots:[f.root],inspectOperationControl:async()=>{throw Error('inconsistent journal');}
+    });
+    assert.equal(inconsistent.report.result,'BLOCKED');
     const offline=await check([]);
     assert.equal(offline.report.result,'PASS_WITH_ACCEPTED_LIMITATIONS',JSON.stringify(offline.report));
     assert.equal(offline.report.authorization,'NOT_EVALUATED');
@@ -108,13 +127,33 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
       f.evidence.api_evidence[1].result.compatibility_flags={presence:'present',type:'array',value:[]};
       let getCalls=0;
       const liveVerified=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId,'--live','true','--format','json'],{
-        deploymentRoot,fixtureRoots:[f.root],
+        deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],
         runUnifiedPreflight:async options=>{getCalls++;return runUnifiedPreflight(options,f.dependencies);}
       });
       assert.equal(getCalls,1);
       assert.equal(liveVerified.report.result,'PASS_WITH_ACCEPTED_LIMITATIONS',JSON.stringify(liveVerified.report));
       assert.equal(liveVerified.report.technicalEligibility,'READY_FOR_SEPARATE_UPLOAD_REVIEW');
       assert.equal(liveVerified.report.authorization,'NOT_EVALUATED');
+      const {createOperationCoordinator}=await import('./operation-coordinator.mjs');
+      const plan=JSON.parse(await readFile(join(first.runDir,'release','release-plan.json'),'utf8'));
+      const controlRoot=join(f.root,'pcm-operation-test-control'),other=join(controlRoot,'runs','a','release');
+      await mkdir(other,{recursive:true});
+      await writeFile(join(controlRoot,'current-selection.json'),'{}');
+      await writeFile(join(other,'release-plan.json'),JSON.stringify(plan));
+      const auth=join(controlRoot,'approval.json');await writeFile(auth,'synthetic');
+      const control=createOperationCoordinator({root:controlRoot,getAccount:async()=>({id:plan.account.id})});
+      await assert.rejects(control.run({kind:'UPLOAD',releaseDir:other,authorizationPath:auth},async()=>{
+        await control.mark();throw Error('synthetic lost upload response');
+      }),/lost upload/);
+      for(const live of ['false','true']) {
+        const blocked=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId,'--live',live],{
+          deploymentRoot,fixtureRoots:[f.root],inspectOperationControl:()=>control.inspect(),
+          collectLive:async()=>{throw Error('blocked check must not collect live evidence');}
+        });
+        assert.equal(blocked.report.result,'BLOCKED');
+        assert.equal(blocked.report.technicalEligibility,'NOT_ELIGIBLE');
+      }
+      await assert.rejects(control.run({kind:'CONFIRM',releaseDir:other},async()=>assert.fail('entered')),/locked/);
     }
   }
   const list = await workflow.listManagedCandidates(dependencies);
@@ -198,7 +237,7 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
     await unlink(join(releaseDir,'release-state-preview.json'));await unlink(basePath);
   }
   assert.equal(git(repo, 'status', '--porcelain'), '');
-  if(mode==='lifecycle'||mode==='rollback'){
+  if(mode==='lifecycle'||mode==='rollback'||mode==='route'){
     // All external operations are replaced with synthetic evidence and mocks.
     const {verifyUploadedVersion,validateRetainedProductionForCheck,inspectRetainedUploadedForCheck}=await import('./guarded-deployment-runner.mjs');
     const {acceptProductionBaseline,baselineApprovalPhrase}=await import('./accept-production-baseline.mjs');
@@ -236,21 +275,27 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
       e.api_evidence[2].result.id.value=plan.productionVersion;return e;
     };
     const verifyProduction=async({evidencePath})=>{const evidence=production();await save(evidencePath,evidence);return {exitCode:0};};
+    if(mode==='route')assert.match(plan.smokeRequirements.classification,/HIGH.RISK/);
     const mockDeps={...dependencies,viewVersion:view,verifyProduction,
-      uploadVersion:async()=>({exitCode:0,stdout:`✨ Success! Uploaded 1 files\n+ /assets/phase6-fixture.txt\nUploaded newpurely (1 sec)\nWorker Version ID: ${candidateVersion}\nVersion Preview URL: https://44444444-newpurely.synthetic.workers.dev\n`,
-        assetGuard:{status:'PASS',requestedPaths:['/assets/phase6-fixture.txt'],candidateManifestSha256:plan.candidateManifestSha256}}),
+      uploadVersion:async()=>({exitCode:0,stdout:`✨ Success! Uploaded 1 files\n+ /${path.slice(10)}\nUploaded newpurely (1 sec)\nWorker Version ID: ${candidateVersion}\nVersion Preview URL: https://44444444-newpurely.synthetic.workers.dev\n`,
+        assetGuard:{status:'PASS',requestedPaths:['/'+path.slice(10)],candidateManifestSha256:plan.candidateManifestSha256}}),
       deployVersion:async()=>({exitCode:0,stdout:`Deployed newpurely version ${candidateVersion} at 100%`})};
-    await workflow.uploadWorkflow({runDir:first.runDir,authorizationPath:await approval('UPLOAD')},mockDeps);
+    const adapterDeps={...mockDeps,promptOwner:async({confirmation})=>({confirmation,approver:'Edward Kita'})};
+    const adapter=(action,extra=[])=>workflow.runCandidateLifecycleCli([action,'--candidate-id',first.candidateId,...extra],adapterDeps);
+    if(mode==='lifecycle')await adapter('upload-approved');
+    else await workflow.uploadWorkflow({runDir:first.runDir,authorizationPath:await approval('UPLOAD')},mockDeps);
     const smokePath=await writeMockSmoke(releaseDir);
-    await workflow.previewWorkflow({runDir:first.runDir,evidencePath:smokePath});
+    if(mode==='lifecycle')await adapter('preview-candidate',['--evidence',smokePath]);
+    else await workflow.previewWorkflow({runDir:first.runDir,evidencePath:smokePath});
     const live=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId,'--live','true'],{
-      deploymentRoot,fixtureRoots:[f.root],
+      deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],
       runUnifiedPreflight:async options=>runUnifiedPreflight(options,f.dependencies),
       inspectUploadedVersion:async()=>verifyUploadedVersion(view().version,candidateVersion,await readFile(join(releaseDir,'upload-source','wrangler.toml'),'utf8'),JSON.parse(await readFile(plan.baselinePath)).expected_settings)
     });
     assert.equal(live.report.stage,'BEFORE_PROMOTION');
     assert.equal(live.report.technicalEligibility,'READY_FOR_SEPARATE_PROMOTION_REVIEW',JSON.stringify(live.report));
-    await workflow.promoteWorkflow({runDir:first.runDir,authorizationPath:await approval('PROMOTE')},mockDeps);
+    if(mode==='lifecycle')await adapter('promote-approved');
+    else await workflow.promoteWorkflow({runDir:first.runDir,authorizationPath:await approval('PROMOTE')},mockDeps);
     if(mode==='rollback'){
       const {rollbackRelease}=await import('./guarded-deployment-runner.mjs');
       const rollbackVerify=async({versionId,evidencePath})=>{
@@ -262,20 +307,21 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
       const result=await rollbackRelease({releaseDir,authorizationPath:await approval('ROLLBACK')},{...mockDeps,verifyProduction:rollbackVerify,
         deployVersion:async()=>({exitCode:0,stdout:`Deployed newpurely version ${plan.productionVersion} at 100%`})});
       assert.equal(result.stage,'ROLLED_BACK_VERIFIED');
-      const inspected=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,fixtureRoots:[f.root],
+      const inspected=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],
         collectLive:()=>{throw Error('Historical inspection must stay offline');}});
       assert.equal(inspected.report.historicalValidity,'VALID',JSON.stringify(inspected.report.mandatoryChecks.filter(c=>c.outcome!=='PASS')));
       assert.equal(inspected.report.technicalEligibility,'NOT_ELIGIBLE');
       return;
     }
     const productionSmoke=await writeMockSmoke(releaseDir,'production');
-    const confirmed=await workflow.confirmWorkflow({runDir:first.runDir,evidencePath:productionSmoke},{verifyProduction,
-      fetchProduction:async url=>{const path=new URL(url).pathname,relative=path==='/'?'index.html':path.endsWith('/')?path.slice(1)+'index.html':path.slice(1);
+    adapterDeps.fetchProduction=async url=>{const path=new URL(url).pathname,relative=path==='/'?'index.html':path.endsWith('/')?path.slice(1)+'index.html':path.slice(1);
         const bytes=await readFile(join(first.runDir,'package','site-copy',relative)).catch(error=>{
           if(error.code==='ENOENT')return Buffer.from('Synthetic route without a package record');
           throw error;
         });
-        return new Response(bytes,{status:200});}});
+        return new Response(bytes,{status:200});};
+    const confirmed=mode==='lifecycle'?await adapter('confirm-candidate',['--evidence',productionSmoke]):
+      await workflow.confirmWorkflow({runDir:first.runDir,evidencePath:productionSmoke},adapterDeps);
     const draft=confirmed.baselineDraft,draftAcceptance=JSON.parse(await readFile(draft.acceptance.path));
     const accept={draftDir:join(first.runDir,'new-baseline-draft'),selectionPath:join(deploymentRoot,'current-selection.json'),
       expectedCurrentVersion:plan.productionVersion,outputDir:join(deploymentRoot,'accepted','fixture-release'),
@@ -296,7 +342,7 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
     validateRetainedProductionForCheck({evidence:JSON.parse(await readFile(join(releaseDir,'post-promotion-verification.json'))),
       plan,versionId:candidateVersion,rollbackVersion:plan.productionVersion,settings:JSON.parse(await readFile(plan.baselinePath)).expected_settings,
       scriptEtag:'b'.repeat(64),deploymentId:post.productionDeploymentIdAfterPromotion});
-    const check=()=>workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,fixtureRoots:[f.root],
+    const check=()=>workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],
       collectLive:()=>{throw Error('Historical inspection must stay offline');}});
     let historical=await check();
     assert.equal(historical.report.historicalValidity,'VALID',JSON.stringify(historical.report.mandatoryChecks.filter(c=>c.outcome!=='PASS')));
@@ -327,7 +373,7 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
         for(const options of [[],['--live','true']]){
           let calls=0;
           const r=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId,...options],{
-            deploymentRoot,fixtureRoots:[f.root],collectLive:async()=>{calls++;throw Error('unexpected live');}});
+            deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],collectLive:async()=>{calls++;throw Error('unexpected live');}});
           assert.equal(r.report.result,'BLOCKED',name);assert.equal(calls,0);
         }
       }finally{await unlink(path);}
@@ -335,12 +381,12 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
     const draft=join(first.runDir,'new-baseline-draft');await mkdir(draft);
     try{
       assert.equal((await workflow.listManagedCandidates(dependencies))[0].status,'BLOCKED_OPERATION_INCOMPLETE');
-      assert.equal((await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,fixtureRoots:[f.root]})).report.result,'BLOCKED');
+      assert.equal((await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root]})).report.result,'BLOCKED');
     }finally{await rmdir(draft);}
     const orphan=join(releaseDir,'wrangler-upload-output.json');
     try{
       const r=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{
-        deploymentRoot,fixtureRoots:[f.root],afterSnapshot:async()=>writeFile(orphan,'{}')});
+        deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],afterSnapshot:async()=>writeFile(orphan,'{}')});
       assert.equal(r.report.result,'BLOCKED');
     }finally{await unlink(orphan).catch(()=>{});}
     for(const path of [join(repo,'tools','deployment-preflight','unified-candidate-verification.mjs'),
@@ -348,7 +394,7 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
       const bytes=await readFile(path);
       try{
         const r=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{
-          deploymentRoot,fixtureRoots:[f.root],beforeFinalValidation:async()=>writeFile(path,Buffer.concat([bytes,Buffer.from(' ')]))});
+          deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root],beforeFinalValidation:async()=>writeFile(path,Buffer.concat([bytes,Buffer.from(' ')]))});
         assert.equal(r.report.result,'BLOCKED');
       }finally{await writeFile(path,bytes);}
     }
@@ -360,7 +406,7 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
       const b=join(control,'next-baseline.json'),a=join(control,'next-acceptance.json');
       await save(b,nextBaseline);nextAcceptance.baseline_sha256=sha(await readFile(b));await save(a,nextAcceptance);
       await save(selectionPath,{schema:'pcm-baseline-selection/v1',baseline:{path:b,sha256:sha(await readFile(b))},acceptance:{path:a,sha256:sha(await readFile(a))}});
-      const historical=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,fixtureRoots:[f.root]});
+      const historical=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,inspectOperationControl:async()=>{throw Error('historical inspection must remain available');},fixtureRoots:[f.root]});
       assert.equal(historical.report.historicalValidity,'VALID',JSON.stringify(historical.report));
       assert.equal(historical.report.technicalEligibility,'NOT_ELIGIBLE');
     }finally{await writeFile(selectionPath,originalSelection);}
@@ -369,7 +415,7 @@ for (const mode of ['static', 'route', 'no-change', 'lifecycle', 'rollback']) te
     await writeFile(tool,Buffer.concat([await readFile(tool),Buffer.from('\n// fixture tooling successor\n')]));
     git(repo,'add','tools/deployment-preflight/unified-candidate-verification.mjs');
     git(repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture successor');
-    const stale=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,fixtureRoots:[f.root]});
+    const stale=await workflow.runUnifiedCandidateCheck(['--candidate-id',first.candidateId],{deploymentRoot,inspectOperationControl:async()=>({lockPresent:false,lock:null,unresolved:[],recoveryLocked:false}),fixtureRoots:[f.root]});
     assert.equal(stale.report.result,'STALE',JSON.stringify(stale.report));
     assert.equal(stale.report.technicalEligibility,'NOT_ELIGIBLE');
   }

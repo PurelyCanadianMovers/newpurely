@@ -618,3 +618,102 @@ bootstrap accepts built-in Node modules only. An incompatible bundle fails
 closed. Windows, Node, Git and the reviewed checkout remain trust anchors.
 No owner key is needed for inspection. Protected filesystem access and review
 of changes to the guard and verifier remain necessary.
+
+
+## Phase 8 shared operation control
+
+The guarded operations use the canonical permanent deployment root and the
+account/Worker scope under `operation-control`. The local lock covers final
+validation, authorization consumption, execution, verification and authoritative
+publication. Existing narrower locks are acquired only inside the shared boundary.
+The coordinator never treats a Phase 7 check as authorization.
+
+Operation records are create-only. The reservation binds the owner nonce,
+process identity and release. Intent precedes the effect marker, and the
+authorization ledger prevents reuse. Result and event hashes are checked when
+looking for unresolved operations. A missing lock does not clear a journal.
+A failed or uncertain operation can leave the environment blocked.
+
+Use `-Action operation-status` to inspect the local control state. For a
+confirmed abandoned operation, `-Action recover-operation -RunnerArguments
+@('--operation-id', 'EXACT_UUID')` requests an interactive owner decision.
+An upload recovery also requires the exact version ID and original authorization
+path. Recovery uses existing guarded local recovery and authenticated read-only
+verification. It never retries a remote mutation. Missing receipts, an ambiguous
+remote result, changed evidence, a different host or an unverifiable process
+identity require owner investigation. Preserve the journal and lock.
+
+If recovery itself was interrupted, inspect the recovery owner record and its
+SHA-256. `-Action retire-recovery-gate -RunnerArguments @('--owner-sha256',
+'EXACT_SHA256')` can archive a verified abandoned recovery gate after an
+interactive owner decision. It leaves the original operation blocked. An
+incomplete owner record, a reboot before pre-intent recovery, an unsupported
+filesystem, or an unresolved outcome requires a separately reviewed manual
+investigation. Never delete a lock or edit a journal to force progress.
+
+#### Investigating an uncertain operation
+
+Run the permanent entrypoint with -Action operation-status and retain the
+operation ID, release identity, journal and original authorization references.
+Check the recorded host and process identity before considering recovery.
+For a remote operation, use the approved authenticated read-only verifier and
+retained evidence to establish the exact account, Worker, version, deployment,
+traffic and rollback identity as applicable. For an upload, also establish the
+exact uploaded version and its binding to the original candidate and approval.
+A missing response alone cannot establish that no effect occurred.
+
+If the evidence conclusively establishes the outcome, use the documented
+recover-operation action with the original operation ID. Upload recovery also
+requires --version-id and --authorization pointing to the original approval.
+Review the interactive recovery challenge. If evidence is ambiguous, preserve
+all records and leave the environment blocked for owner investigation. Never
+repeat an upload, promotion or rollback to resolve uncertainty. If recovery was
+interrupted, review the recovery owner record and its SHA-256 before using
+retire-recovery-gate for a confirmed abandoned owner. This does not clear the
+original operation. Never delete locks or rewrite journals to force progress.
+
+### Candidate commands
+
+Use the permanent PowerShell entrypoint and a full candidate ID. These commands
+delegate to the existing guarded workflow. The evidence paths must be explicit
+and under the permanent deployment root.
+
+```powershell
+$pcm = 'C:\Users\HP\PCM-website\tools\deployment-preflight\Invoke-PCMDeployment.ps1'
+$id = 'cand-FULL_SHA256'
+& $pcm -Action check -RunnerArguments @('--candidate-id', $id)
+& $pcm -Action upload-approved -RunnerArguments @('--candidate-id', $id)
+& $pcm -Action preview-candidate -RunnerArguments @('--candidate-id', $id, '--evidence', 'C:\Users\HP\PCM-deployment\evidence\PREVIEW.json')
+& $pcm -Action promote-approved -RunnerArguments @('--candidate-id', $id)
+& $pcm -Action confirm-candidate -RunnerArguments @('--candidate-id', $id, '--evidence', 'C:\Users\HP\PCM-deployment\evidence\PRODUCTION-SMOKE.json')
+& $pcm -Action accept-candidate-baseline -RunnerArguments @('--candidate-id', $id, '--review-by', 'YYYY-MM-DD')
+# If acceptance succeeded and closeout was interrupted:
+& $pcm -Action close-candidate -RunnerArguments @('--candidate-id', $id)
+```
+
+Upload and promotion require separate interactive owner decisions. Protected
+preview evidence remains mandatory. Baseline acceptance is a third decision.
+Successful acceptance coordinates administrative closeout after fresh checks.
+A failed smoke check keeps the release open. Rollback remains separately
+authorized through the existing guarded command.
+
+### Coordination limits
+
+This is local coordination for compliant processes using the canonical root.
+Independent computers, direct dashboard or Wrangler activity, privileged writers,
+and filesystem or power-loss races remain outside its guarantees. Use the guarded
+entrypoint and reconcile remote identity immediately before consequential work.
+Use supported local Windows storage with atomic directory creation and hard-link
+publication. File contents are flushed before publication, but directory metadata
+and hardware durability cannot be guaranteed across power loss.
+
+### Isolated test execution
+
+The test-only loader redirects operation control into disposable temporary
+fixtures. It must never be used for a real release. Native process tests use
+independent Node processes. Set `PCM_PHASE8_FIXTURE_ROOT`, `TEMP` and `TMP` to
+a fresh disposable directory and preload
+`tools/deployment-preflight/operation-coordinator.fixture.mjs` with Node's
+`--import` for the isolated regression run. Child CLI fixtures that need the
+loader must explicitly preload it as well. The production entrypoint never
+loads the fixture module.

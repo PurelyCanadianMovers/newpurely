@@ -80,7 +80,7 @@ test('active tooling account configuration must exist and satisfy the controlled
 });
 test('secure handoff pins account in child environment and credential payload',()=>{
   let observed;
-  const r=runAuthenticatedWrangler('C:/synthetic/wrangler.cjs',['versions','upload'],'C:/synthetic',{accountId:account.id,baseEnv:{},spawnWrapperSync:(_cmd,_args,options)=>{
+  const r=runAuthenticatedWrangler('C:/synthetic/wrangler.cjs',['versions','view','11111111-1111-4111-8111-111111111111','--name','newpurely','--json'],'C:/synthetic',{versionView:true,accountId:account.id,baseEnv:{},spawnWrapperSync:(_cmd,_args,options)=>{
     observed={account:options.env.CLOUDFLARE_ACCOUNT_ID,payload:JSON.parse(Buffer.from(options.env.PCM_WRANGLER_PAYLOAD,'base64'))};
     return {status:0,stdout:JSON.stringify({exitCode:0,stdout:'SYNTHETIC',stderr:''})};
   }});

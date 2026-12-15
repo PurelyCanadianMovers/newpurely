@@ -8,7 +8,8 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateRecoveryProductionEvidence, validateRecoverySmoke, validateTrackingEvidence, verifyManifestPackage, verifyReconciledGitPayload, prepareProductionBaselineRecovery, acceptRecoveredProductionBaseline, recoveryApprovalPhrase, runRecoveryCli, classifyRecoveryEvidence, limitedRecoveryApprovalPhrase, verifyLimitedPredecessorLinkage, verifyLimitedUploadLinkage, validateLimitedReleasePlan, runVerifierSubprocess, verifierFailureDetail, acceptanceVerifierEvidence } from './production-baseline-recovery.mjs';
 import { validateLimitedOriginalReleasePlan } from './owner-attested-baseline.mjs';
-import { replaceAcceptedSelection, recoverInterruptedSelection } from './baseline-selection.mjs';
+import { replaceAcceptedSelection as rawReplace, recoverInterruptedSelection as rawRecover } from './baseline-selection.mjs';
+import { protectOperation } from './operation-coordinator.mjs';
 import { inspectOwnerBaseline, readAcceptedSelection } from './owner-attested-baseline.mjs';
 import { runUnifiedPreflight } from './unified-preflight.mjs';
 import { prepareWorkflow, uploadWorkflow, previewWorkflow, promoteWorkflow, confirmWorkflow, closeoutWorkflow } from './deployment-workflow.mjs';
@@ -16,6 +17,9 @@ import { acceptProductionBaseline, baselineApprovalPhrase } from './accept-produ
 import { writeMockSmoke } from './smoke-fixture.mjs';
 import { fixture } from './test-fixture.mjs';
 
+// Exercise selection through its required guarded parent in isolated fixtures.
+const replaceAcceptedSelection=(options,deps)=>protectOperation({kind:'BASELINE_RECOVER',selectionPath:options.selectionPath},()=>rawReplace(options,deps));
+const recoverInterruptedSelection=(options,deps)=>protectOperation({kind:'BASELINE_RECOVER',selectionPath:options.selectionPath},()=>rawRecover(options,deps));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const version = '2b8d4fce-be35-4ac0-9953-4bc96c9bb311';
 const rollback = '545b03e8-470e-412f-96ce-25b94ace089c';

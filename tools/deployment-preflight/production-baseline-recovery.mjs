@@ -1,3 +1,4 @@
+import { protectOperation, markOperationEffect } from './operation-coordinator.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -697,7 +698,7 @@ function powershellVerifier({ versionId, rollbackVersion, expectedSettings, evid
   return runVerifierSubprocess('powershell.exe', args);
 }
 
-export async function acceptRecoveredProductionBaseline(options, dependencies = {}) {
+async function acceptRecoveredProductionBaselineUnprotected(options, dependencies = {}) {
   const draftDir = resolve(options.draftDir); const statePath = join(draftDir, 'recovery-state.json');
   const stateFile = await readJson(statePath); const state = stateFile.value;
   if (state.schema !== 'pcm-production-baseline-recovery-state/v1' || state.status !== 'READY_FOR_OWNER_REVIEW'
@@ -798,6 +799,7 @@ export async function acceptRecoveredProductionBaseline(options, dependencies = 
     workerVersion: state.versionId, now: acceptedAt });
   if (valid.status !== 'ACCEPTED') { await writeFile(join(acceptanceDir, 'acceptance-validation-failure.json'), jsonBytes({ status: valid.status, detail: valid.detail }), { flag: 'wx' }); fail(`recovery acceptance record failed validation: ${valid.detail}`); }
   try {
+    await markOperationEffect();
     const baselinePath = join(acceptanceDir, 'baseline.json'); const acceptancePath = join(acceptanceDir, 'acceptance.json');
     await writeFile(baselinePath, finalBaselineBytes, { flag: 'wx' }); await writeFile(acceptancePath, acceptanceBytes, { flag: 'wx' });
     await writeFile(join(acceptanceDir, 'final-acceptance-production-verification.json'), finalVerification.bytes, { flag: 'wx' });
@@ -835,7 +837,7 @@ export async function acceptRecoveredProductionBaseline(options, dependencies = 
   }
 }
 
-export async function acceptLimitedRecoveredProductionBaseline(options, dependencies = {}) {
+async function acceptLimitedRecoveredProductionBaselineUnprotected(options, dependencies = {}) {
   for(const key of ['draftDir','selectionPath','outputDir'])if(!isAbsolute(options[key]??''))fail(`${key} must be an explicit absolute path`);
   const draftDir=resolve(options.draftDir),selectionPath=resolve(options.selectionPath),outputDir=resolve(options.outputDir);
   const stateFile=await readJson(join(draftDir,'recovery-state.json')),state=stateFile.value;
@@ -908,6 +910,7 @@ export async function acceptLimitedRecoveredProductionBaseline(options, dependen
       acceptedAtUtc:acceptedAt.toISOString(),approvalPhraseSha256:sha(Buffer.from(phrase)),behavioralVerification:'INCOMPLETE',deploymentAuthorization:'NOT GRANTED',uploadPerformed:false,promotionPerformed:false}};
   const acceptanceBytes=jsonBytes(acceptance),valid=validateBaselineAcceptance({bytes:acceptanceBytes,baselineBytes:finalBaselineBytes,baselineHash:baselineSha256,workerName:WORKER,workerVersion:state.versionId,now:acceptedAt});
   if(valid.status!=='ACCEPTED')fail(`limited baseline acceptance record failed validation: ${valid.detail}`);
+  await markOperationEffect();
   const baselinePath=join(outputDir,'baseline.json'),acceptancePath=join(outputDir,'acceptance.json');
   await writeFile(baselinePath,finalBaselineBytes,{flag:'wx'});await writeFile(acceptancePath,acceptanceBytes,{flag:'wx'});
   await inspectOwnerBaseline({baselinePath,workerVersion:state.versionId});
@@ -935,7 +938,7 @@ export async function acceptLimitedRecoveredProductionBaseline(options, dependen
     baselineSha256,acceptanceSha256:sha(acceptanceBytes),selectionPath,metadataVerification:'PASS',payloadIntegrity:'PASS',behavioralVerification:'INCOMPLETE',deploymentAuthorization:'NOT GRANTED'};
 }
 
-export async function recoverProductionBaselineSelection(options, dependencies = {}) {
+async function recoverProductionBaselineSelectionUnprotected(options, dependencies = {}) {
   return recoverInterruptedSelection(options, dependencies);
 }
 
@@ -995,4 +998,21 @@ export async function runRecoveryCli(argv, dependencies = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   runRecoveryCli(process.argv.slice(2)).then((result) => console.log(JSON.stringify(result, null, 2))).catch((error) => { console.error(`BLOCKED: ${error.message}`); process.exitCode = 1; });
+}
+
+function recoveryOperationIdentity(options) {
+  return {draftDir:options.draftDir??null,recoveryDir:options.recoveryDir??null,outputDir:options.outputDir??null,
+    approver:options.approver??null,approvedAt:options.approvedAt??null,reviewBy:options.reviewBy??null,
+    approvalSha256:typeof options.approvalPhrase==='string'?sha(Buffer.from(options.approvalPhrase)):null};
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function acceptRecoveredProductionBaseline(options, dependencies = {}) {
+  return protectOperation({ kind: 'BASELINE_RECOVER', selectionPath: options.selectionPath, identityEvidencePath:options.draftDir?join(options.draftDir,'recovery-state.json'):null, identity: recoveryOperationIdentity(options) }, () => acceptRecoveredProductionBaselineUnprotected(options, dependencies));
+}
+export async function acceptLimitedRecoveredProductionBaseline(options, dependencies = {}) {
+  return protectOperation({ kind: 'BASELINE_RECOVER', selectionPath: options.selectionPath, identityEvidencePath:options.draftDir?join(options.draftDir,'recovery-state.json'):null, identity: recoveryOperationIdentity(options) }, () => acceptLimitedRecoveredProductionBaselineUnprotected(options, dependencies));
+}
+export async function recoverProductionBaselineSelection(options, dependencies = {}) {
+  return protectOperation({ kind: 'BASELINE_RECOVER', selectionPath: options.selectionPath, identityEvidencePath:options.recoveryDir?join(options.recoveryDir,'selection-operation.json'):null, identity: {...recoveryOperationIdentity(options),recoveryDir:options.recoveryDir??null} }, () => recoverProductionBaselineSelectionUnprotected(options, dependencies));
 }

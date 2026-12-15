@@ -5,6 +5,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile, readdir } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { readAccountBinding } from './account-binding.mjs';
 import { createIndependentSourceRootBinding, validateIndependentSourceRootBinding, prepareToolingRootSuccessor, validateToolingRootSuccessorChain, toolingSuccessorChallenge, createToolingRootSuccessor } from './independent-source-root.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -19,6 +20,7 @@ async function fixture(t) {
   const sourceRoot = join(root, 'authoritative-source'), toolingRoot = join(root, 'deployment-tooling'), runDir = join(root, 'release-run');
   const releaseDir = join(runDir, 'release');
   for (const path of [join(sourceRoot, 'tools'), join(toolingRoot, 'tools'), releaseDir]) await mkdir(path, { recursive: true });
+  await writeFile(join(releaseDir,'release-plan.json'),JSON.stringify({worker:'newpurely',account:{id:(await readAccountBinding()).id},candidateManifestSha256:'c'.repeat(64),releasePlanSha256:'a'.repeat(64)}));
   const sourceFile = join(sourceRoot, 'tools', 'route-builder.mjs'), testFile = join(sourceRoot, 'tools', 'route-builder.test.mjs');
   await writeFile(sourceFile, 'export const route = "approved";\n');
   await writeFile(testFile, 'import "./route-builder.mjs";\n');

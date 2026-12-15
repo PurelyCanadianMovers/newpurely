@@ -1,3 +1,4 @@
+import { protectOperation, markOperationEffect, operationRecoveryApprovalTime } from './operation-coordinator.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { copyFile, lstat, mkdir, open, readFile, readdir, realpath, rename, unlink, writeFile } from 'node:fs/promises';
@@ -469,7 +470,7 @@ $response = @{ exitCode = $exitCode; stdout = $stdout; stderr = $stderr; errorTy
 [Console]::Out.Write((ConvertTo-Json -InputObject $response -Compress -Depth 4))
 exit 0
 `;
-export function runAuthenticatedWrangler(executable, args, cwd, dependencies = {}) {
+function invokeAuthenticatedWrangler(executable, args, cwd, dependencies = {}) {
   if (!isAbsolute(executable)) fail('Wrangler executable must be an explicit absolute path');
   if (!args.every((arg) => typeof arg === 'string' && !/[\0\r\n]/.test(arg))) fail('invalid Wrangler argument');
   const wrapperEnv = { ...(dependencies.baseEnv ?? process.env) };
@@ -496,6 +497,18 @@ export function runAuthenticatedWrangler(executable, args, cwd, dependencies = {
     delete wrapperEnv.PCM_WRANGLER_PAYLOAD;
     delete wrapperEnv.CLOUDFLARE_API_TOKEN;
   }
+}
+
+// Compatibility seam for isolated read-only tests. Real callers use the
+// fingerprinted inspection functions below; arbitrary authenticated commands
+// never cross this exported boundary.
+export function runAuthenticatedWrangler(executable,args,cwd,dependencies={}) {
+  if(dependencies.versionView!==true || args?.length!==6 || args[0]!=='versions'||args[1]!=='view'||
+    !UUID_RE.test(args[2]??'')||args[3]!=='--name'||args[4]!==WORKER||args[5]!=='--json')
+    fail('Only a fixed read-only version view is available through this helper');
+  if(typeof dependencies.spawnWrapperSync!=='function')
+    fail('Use the verified version inspection entry point for authenticated execution');
+  return invokeAuthenticatedWrangler(executable,args,cwd,dependencies);
 }
 
 export async function installedWranglerIntegrity() {
@@ -551,12 +564,12 @@ async function productionUpload({ stagingPath, worker = WORKER, releaseDir, plan
   const guardPath=join(releaseDir,'asset-upload-guard.json');
   const inventory=Object.fromEntries(files.filter(f=>f.path.startsWith('site-copy/')&&f.path!=='site-copy/_redirects').map(f=>['/'+f.path.slice(10),{bytes:f.bytes,sha256:f.sha256}]));
   await writeNew(guardPath,jsonBytes({wranglerDist:info.dist,wranglerSha256:info.sha256,assetRoot:join(stagingPath,'site-copy'),inventory,allowedPaths:plan.approvedChanges.filter(c=>c.path.startsWith('site-copy/')).map(c=>'/'+c.path.slice(10)),candidateManifestSha256:plan.candidateManifestSha256,reportPath,cacheDir,logPath:join(cacheDir,'wrangler.log')}));
-  const result=runAuthenticatedWrangler(info.wrapper, [guardPath,'versions', 'upload', '--name', worker, '--config', join(stagingPath, 'wrangler.toml'), '--cwd', stagingPath, '--no-bundle','--outdir',join(cacheDir,'build')], cacheDir,{accountId:plan.account.id});
+  const result=invokeAuthenticatedWrangler(info.wrapper, [guardPath,'versions', 'upload', '--name', worker, '--config', join(stagingPath, 'wrangler.toml'), '--cwd', stagingPath, '--no-bundle','--outdir',join(cacheDir,'build')], cacheDir,{accountId:plan.account.id});
   let assetGuard;try{assetGuard=await readJson(reportPath,'asset request verification');}catch{}
   return {...result,assetGuard};
 }
 function productionViewVersion({ versionId, worker = WORKER, wranglerEntry = WRANGLER_ENTRY,accountId,checkExecutableTrust=false }) {
-  const result = runAuthenticatedWrangler(wranglerEntry, ['versions', 'view', versionId, '--name', worker, '--json'], HERE,{accountId,versionView:true,checkExecutableTrust});
+  const result = invokeAuthenticatedWrangler(wranglerEntry, ['versions', 'view', versionId, '--name', worker, '--json'], HERE,{accountId,versionView:true,checkExecutableTrust});
   if (result.exitCode !== 0) return { ...result, version: null };
   if(!result.versionEvidence)return { ...result, version: null, errorType: 'MissingStructuredVersionEvidence' };
   return { ...result, version: result.versionEvidence };
@@ -665,7 +678,7 @@ export async function inspectRetainedUploadedForCheck({plan,baseState,releaseDir
 }
 function productionDeploy({ versionId, percentage, worker = WORKER, configPath, wranglerEntry = WRANGLER_ENTRY,accountId }) {
   // --yes only suppresses Wrangler's CLI prompt after an exact, separate human authorization has passed validation.
-  return runAuthenticatedWrangler(wranglerEntry, ['versions', 'deploy', `${versionId}@${percentage}%`, '--name', worker, '--config', configPath, '--yes'], dirname(configPath),{accountId});
+  return invokeAuthenticatedWrangler(wranglerEntry, ['versions', 'deploy', `${versionId}@${percentage}%`, '--name', worker, '--config', configPath, '--yes'], dirname(configPath),{accountId});
 }
 export function productionVerifyActive({ versionId, evidencePath, worker = WORKER, expectedSettings, rollbackVersion,accountId, timeoutMs = 120_000, powershellExecutable='powershell.exe' }) {
   const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', PRODUCTION_VERIFIER,
@@ -923,12 +936,13 @@ export async function validatePromotionReadiness({ releaseDir }, dependencies = 
   };
 }
 
-export async function uploadRelease(options, dependencies = {}) {
+async function uploadReleaseUnprotected(options, dependencies = {}) {
   const releaseDir = await requireDirectory(options.releaseDir, 'release directory'); const { plan, releasePlanSha256 } = await readPlan(releaseDir);
   const authPath = await requireFile(options.authorizationPath, 'upload authorization'); verifyArtifactPath(authPath, plan.candidatePackage);
   const auth = await loadApproval(authPath, 'UPLOAD', { candidatePackage: plan.candidatePackage });
   const expected = { ...authorizationContext(plan, releasePlanSha256), expectedActiveVersion: null, targetVersion: null, releaseStateSha256: null, acceptedLimitations: plan.acceptedLimitations, compatibilityFlagsAcknowledgedForVersion: null };
   const approver = validateApprovalRecord(auth.record, 'UPLOAD', expected);
+  await markOperationEffect();
   await saveTextArtifact(join(releaseDir, 'upload-authorization.json'), auth.record);
   const candidate = await checkCandidate(plan); await checkAllowlist(plan); await validateAcceptanceAndBaseline(plan, plan.acceptancePath,releaseDir);
   const fresh = await savePreflight(plan, releaseDir, 'before-upload', dependencies); assertUploadReportMatch(plan, fresh);
@@ -939,7 +953,9 @@ export async function uploadRelease(options, dependencies = {}) {
   const finalPreflight = await savePreflight(plan, releaseDir, 'immediately-before-upload', dependencies); assertUploadReportMatch(plan, finalPreflight);
   const stagedCheck = await scanCandidate(stage);
   if (sha(canonicalManifest(stagedCheck.files)) !== plan.candidateManifestSha256) fail('isolated upload snapshot changed before upload');
+  if(sha(await readFile(authPath))!==sha(auth.bytes))fail('upload authorization changed before execution');
   validateApprovalRecord(auth.record, 'UPLOAD', expected);
+  await markOperationEffect();
   const uploadResult = await uploadFn({ stagingPath: stage, worker: WORKER, releaseDir, plan, files:candidate.files });
   await saveTextArtifact(join(releaseDir, 'wrangler-upload-output.json'), { exitCode: uploadResult.exitCode ?? null, stdout: safeText(uploadResult.stdout), stderr: safeText(uploadResult.stderr), errorType: uploadResult.errorType ?? null });
   if (uploadResult.exitCode !== 0 || uploadResult.errorType) {
@@ -981,7 +997,7 @@ export async function uploadRelease(options, dependencies = {}) {
 
 // Recover only the local state for a version that already exists. This path
 // has no upload or deploy dependency and refuses to overwrite prior evidence.
-export async function recoverUploadedRelease(options, dependencies = {}) {
+async function recoverUploadedReleaseUnprotected(options, dependencies = {}) {
   const releaseDir = await requireDirectory(options.releaseDir, 'release directory');
   const { plan, releasePlanSha256 } = await readPlan(releaseDir);
   if (!UUID_RE.test(options.expectedVersionId ?? '') || options.expectedVersionId === plan.productionVersion) fail('recovery requires the exact new uploaded version ID');
@@ -995,7 +1011,7 @@ export async function recoverUploadedRelease(options, dependencies = {}) {
   const candidate = await checkCandidate(plan); await checkAllowlist(plan); await validateAcceptanceAndBaseline(plan, plan.acceptancePath,releaseDir);
   const auth = await loadApproval(options.authorizationPath, 'UPLOAD', { candidatePackage: plan.candidatePackage });
   const expected = { ...authorizationContext(plan, releasePlanSha256), expectedActiveVersion: null, targetVersion: null, releaseStateSha256: null, acceptedLimitations: plan.acceptedLimitations, compatibilityFlagsAcknowledgedForVersion: null };
-  validateApprovalRecord(auth.record, 'UPLOAD', expected);
+  validateApprovalRecord(auth.record, 'UPLOAD', expected, operationRecoveryApprovalTime() ?? Date.now());
   const storedAuthorization = await readJson(join(releaseDir, 'upload-authorization.json'), 'retained upload authorization');
   if (!compareJson(storedAuthorization, auth.record)) fail('retained upload authorization differs from the exact authorized record');
 
@@ -1052,7 +1068,7 @@ export async function recoverUploadedRelease(options, dependencies = {}) {
 
 // Reverify an already uploaded version without replaying upload authorization or
 // changing Cloudflare. The original release state and verification are retained.
-export async function revalidateUploadedRelease(options,dependencies={}){
+async function revalidateUploadedReleaseUnprotected(options,dependencies={}){
   const releaseDir=await requireDirectory(options.releaseDir,'release directory'),{plan,releasePlanSha256}=await readPlan(releaseDir);
   if(!UUID_RE.test(options.expectedVersionId??'')||options.expectedVersionId===plan.productionVersion)fail('revalidation requires the exact inactive uploaded version ID');
   const lockPath=join(releaseDir,'release-state-revalidation.lock'),revalidatedPath=join(releaseDir,'release-state-revalidated.json');let locked=false;
@@ -1346,16 +1362,20 @@ export async function verifyPromotionTraffic({ releaseDir, versionId, verifyFn, 
   await saveTextArtifact(join(releaseDir, 'post-promotion-verification-attempts.json'), summary);
   return { evidence: lastEvidence, evidencePath: lastEvidence ? finalEvidencePath : null, attempts, classification: resultClass, passed: resultClass === 'VERIFIED', exitCode: attempts.at(-1)?.verifier_exit_code ?? null };
 }
-export async function promoteRelease(options, dependencies = {}) {
+async function promoteReleaseUnprotected(options, dependencies = {}) {
   const releaseDir = await requireDirectory(options.releaseDir, 'release directory');
   const ready = await validatePromotionPrerequisites({ releaseDir, authorizationPath: options.authorizationPath }, dependencies);
   const { loaded, plan, state, releasePlanSha256, immediateRollbackVersion, rollbackIdentities, incompleteFlags, auth, expected } = ready;
   // Recheck immediately before consuming the immutable authorization slot. All
   // checks above are repeated after the owner's approval to catch intervening changes.
   validateApprovalRecord(auth.record, 'PROMOTE', expected);
+  await markOperationEffect();
   await saveTextArtifact(join(releaseDir, 'promotion-authorization.json'), auth.record);
   const deployFn = dependencies.deployVersion ?? productionDeploy;
   await validatePlanAccount(plan, await readFile(join(releaseDir, 'upload-source', 'wrangler.toml'), 'utf8'));
+  if(sha(await readFile(options.authorizationPath))!==sha(auth.bytes))fail('promotion authorization changed before execution');
+  validateApprovalRecord(auth.record,'PROMOTE',expected);
+  await markOperationEffect();
   const deployResult = await deployFn({ versionId: state.versionId, percentage: 100, worker: WORKER, configPath: join(releaseDir, 'upload-source', 'wrangler.toml'),accountId:plan.account.id });
   await saveTextArtifact(join(releaseDir, 'wrangler-promotion-output.json'), { exitCode: deployResult.exitCode ?? null, stdout: safeText(deployResult.stdout), stderr: safeText(deployResult.stderr), errorType: deployResult.errorType ?? null });
   if (deployResult.exitCode !== 0 || deployResult.errorType) fail('Wrangler promotion failed; no automatic rollback was attempted');
@@ -1372,7 +1392,7 @@ export async function promoteRelease(options, dependencies = {}) {
   return promoted;
 }
 
-export async function rollbackRelease(options, dependencies = {}) {
+async function rollbackReleaseUnprotected(options, dependencies = {}) {
   const releaseDir = await requireDirectory(options.releaseDir, 'release directory'); const loaded = await readRelease(releaseDir); const { plan, state, releasePlanSha256 } = loaded;
   const rollbackIdentities = await resolveRollbackIdentities(plan);
   const immediateRollbackVersion = state.productionVersionBeforeUpload;
@@ -1385,9 +1405,13 @@ export async function rollbackRelease(options, dependencies = {}) {
   const beforePath = join(releaseDir, 'pre-rollback-verification.json'); const before = await verifyFn({ versionId: state.versionId, worker: WORKER, evidencePath: beforePath,accountId:plan.account.id });
   let beforeEvidence = null; try { beforeEvidence = before.evidence ?? await readJson(beforePath, 'pre-rollback verification evidence'); } catch { }
   if (before?.exitCode!==0 || !activeTrafficIdentityEvidence(beforeEvidence, state.versionId)) fail('active production version is not the uploaded version; rollback was not attempted');
+  await markOperationEffect();
   await saveTextArtifact(join(releaseDir, 'rollback-authorization.json'), auth.record);
   const deployFn = dependencies.deployVersion ?? productionDeploy;
   await validatePlanAccount(plan,await readFile(join(releaseDir,'upload-source','wrangler.toml'),'utf8'));
+  if(sha(await readFile(authPath))!==sha(auth.bytes))fail('rollback authorization changed before execution');
+  validateApprovalRecord(auth.record,'ROLLBACK',expected);
+  await markOperationEffect();
   const result = await deployFn({ versionId: immediateRollbackVersion, percentage: 100, worker: WORKER, configPath: join(releaseDir, 'upload-source', 'wrangler.toml'),accountId:plan.account.id });
   await saveTextArtifact(join(releaseDir, 'wrangler-rollback-output.json'), { exitCode: result.exitCode ?? null, stdout: safeText(result.stdout), stderr: safeText(result.stderr), errorType: result.errorType ?? null });
   if (result.exitCode !== 0 || result.errorType) fail('explicitly approved rollback command failed');
@@ -1426,7 +1450,19 @@ async function main() {
   if (process.argv.includes('--help')) console.log(renderHelp());
   else {
     try {
-      if(process.argv[2]==='candidate-lifecycle' && process.argv[3]==='check'){
+      if(process.argv[2]==='operation-control') {
+        const {inspectOperationControl,recoverOperation,retireOperationRecoveryGate}=await import('./operation-coordinator.mjs');
+        const [action,...tail]=process.argv.slice(3),args={};
+        for(let i=0;i<tail.length;i+=2){const k=tail[i],v=tail[i+1];if(!k?.startsWith('--')||!v||v.startsWith('--')||Object.hasOwn(args,k))fail('invalid operation-control arguments');args[k]=v;}
+        let result;
+        if(action==='status' && !Object.keys(args).length)result=await inspectOperationControl();
+        else if(action==='recover' && args['--operation-id'] && Object.keys(args).every(k=>['--operation-id','--version-id','--authorization'].includes(k)))
+          result=await recoverOperation(args['--operation-id'],args['--version-id'],args['--authorization']);
+        else if(action==='retire-gate' && args['--owner-sha256'] && Object.keys(args).length===1)
+          result=await retireOperationRecoveryGate(args['--owner-sha256']);
+        else fail('unsupported operation-control action or arguments');
+        console.log(JSON.stringify(result,null,2));
+      }else if(process.argv[2]==='candidate-lifecycle' && process.argv[3]==='check'){
         const {runUnifiedCandidateCheck}=await import('./deployment-workflow.mjs');
         const {renderVerificationReport}=await import('./unified-candidate-verification.mjs');
         const {report,format}=await runUnifiedCandidateCheck(process.argv.slice(4));
@@ -1465,3 +1501,20 @@ async function main() {
   }
 }
 if (invoked) void main();
+
+// All authoritative entry points enter the same environment-wide boundary.
+export async function uploadRelease(options, dependencies = {}) {
+  return protectOperation({ kind: 'UPLOAD', releaseDir: options.releaseDir, authorizationPath: options.authorizationPath, identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => uploadReleaseUnprotected(options, dependencies));
+}
+export async function promoteRelease(options, dependencies = {}) {
+  return protectOperation({ kind: 'PROMOTE', releaseDir: options.releaseDir, authorizationPath: options.authorizationPath, identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => promoteReleaseUnprotected(options, dependencies));
+}
+export async function rollbackRelease(options, dependencies = {}) {
+  return protectOperation({ kind: 'ROLLBACK', releaseDir: options.releaseDir, authorizationPath: options.authorizationPath, identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => rollbackReleaseUnprotected(options, dependencies));
+}
+export async function recoverUploadedRelease(options, dependencies = {}) {
+  return protectOperation({ kind: 'UPLOAD_RECOVER', releaseDir: options.releaseDir, authorizationPath: options.authorizationPath, identity: {expectedVersionId: options.expectedVersionId ?? null} , expectedCandidateId: options.expectedCandidateId ?? null }, async () => { await markOperationEffect(); return recoverUploadedReleaseUnprotected(options, dependencies); });
+}
+export async function revalidateUploadedRelease(options, dependencies = {}) {
+  return protectOperation({ kind: 'UPLOAD_REVALIDATE', releaseDir: options.releaseDir, identity: {expectedVersionId: options.expectedVersionId ?? null} , expectedCandidateId: options.expectedCandidateId ?? null }, async () => { await markOperationEffect(); return revalidateUploadedReleaseUnprotected(options, dependencies); });
+}

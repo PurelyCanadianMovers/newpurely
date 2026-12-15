@@ -1,3 +1,4 @@
+import { protectOperation, markOperationEffect } from './operation-coordinator.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, rename,lstat } from 'node:fs/promises';
 import { dirname, isAbsolute, resolve, relative, sep, join } from 'node:path';
@@ -954,7 +955,7 @@ export async function probeProductionBytes(plan,fetcher=fetch) {
   }
   return {status:'PASS',verifiedAtUtc:new Date().toISOString(),probes};
 }
-export async function recordPreviewSmoke({ releaseDir, evidencePath, baseStatePath, baseStateSha256, policyOverride, sourceOwners, expectedHomepageTitle, sourceRootBindingSha256 }) {
+async function recordPreviewSmokeUnprotected({ releaseDir, evidencePath, baseStatePath, baseStateSha256, policyOverride, sourceOwners, expectedHomepageTitle, sourceRootBindingSha256 }) {
   const plan=JSON.parse(await readFile(resolve(releaseDir,'release-plan.json'),'utf8'));
   const {releasePlanSha256,...unsigned}=plan;
   if(hash(Buffer.from(JSON.stringify(unsigned,null,2)+'\n'))!==releasePlanSha256)fail('Release plan changed before smoke review');
@@ -979,10 +980,16 @@ export async function recordPreviewSmoke({ releaseDir, evidencePath, baseStatePa
   const out=resolve(releaseDir,'release-state-preview.json');
   const previous=await readFile(out).catch(e=>{if(e.code!=='ENOENT')throw e;return null;});
   if(previous&&JSON.parse(previous).previewSmokeSha256===checked.sha256&&JSON.parse(previous).previewBaseReleaseStateSha256===currentStateSha256)return {...checked,promotionApprovalRequired:true,releaseStatePath:out,reused:true};
+  await markOperationEffect();
   if(previous){
     const archive=resolve(releaseDir,'release-state-preview-history-'+hash(previous)+'.json');
     await writeFile(archive,previous,{flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e;});
     const pending=out+'.pending';await writeFile(pending,JSON.stringify(revised,null,2)+'\n',{flag:'wx'});await rename(pending,out);
   }else await writeFile(out,JSON.stringify(revised,null,2)+'\n',{flag:'wx'});
   return {...checked,evidencePath:acceptedEvidencePath,promotionApprovalRequired:true,releaseStatePath:out};
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function recordPreviewSmoke(options, dependencies = {}) {
+  return protectOperation({ kind: 'PREVIEW', releaseDir: options.releaseDir, identityEvidencePath:options.evidencePath, identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => recordPreviewSmokeUnprotected(options, dependencies));
 }
