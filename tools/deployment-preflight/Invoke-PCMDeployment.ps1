@@ -38,7 +38,7 @@ function Resolve-GitReportedPath([string]$Base, [string]$ReportedPath) {
 
 function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
     $candidateRequirements = @{
-        'prepare' = @('--changes'); 'list' = @(); 'report' = @('--candidate-id'); 'resume' = @('--candidate-id')
+        'prepare' = @('--changes'); 'list' = @(); 'report' = @('--candidate-id'); 'resume' = @('--candidate-id'); 'check' = @('--candidate-id')
     }
     $workflowRequirements = @{
         'prepare' = @('--selection','--changes','--run-dir')
@@ -96,7 +96,7 @@ function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
         $contractAction = $RequestedAction
     }
     else {
-        throw 'action must be doctor, help, workflow, prepare, list, report, resume, upload, promote, rollback, or accept-baseline'
+        throw 'action must be doctor, help, workflow, prepare, list, report, resume, check, upload, promote, rollback, or accept-baseline'
     }
 
     if (($tail.Count % 2) -ne 0) { throw 'runner arguments must be complete --option value pairs' }
@@ -207,7 +207,7 @@ const oid=b=>c.createHash('sha1').update('blob '+b.length+'\0').update(b).digest
         if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw 'guarded deployment runner is missing' }
         $toolRoot = Split-Path -Parent $runner
         # Discovery and inspection must never install dependencies or run a write probe.
-        if ($Action -ne 'help' -and $Action -notin @('list','report','resume')) {
+        if ($Action -ne 'help' -and $Action -notin @('list','report','resume','check')) {
             $npmCommand = Get-Command npm.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $npmCommand) { throw 'npm.cmd is required to initialize locked deployment-tool dependencies' }
             $oldLocation = Get-Location

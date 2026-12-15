@@ -397,7 +397,14 @@ namespace PCM.WranglerCredential {
 
   $processInfo = New-Object System.Diagnostics.ProcessStartInfo
   $processInfo.FileName = [string]$payload.nodeExecutable
-  $childArgs = @([string]$payload.wranglerEntry) + @($payload.arguments | ForEach-Object { [string]$_ })
+  if ($payload.checkedVersionView -eq $true) {
+    # Fixed bootstrap: execute the fingerprinted bundle with built-in modules
+    # only. Unpinned npm modules cannot be loaded by the authenticated view.
+    $guard = [string]$payload.fixedViewGuard
+    $childArgs = @('-e', $guard, '--', [string]$payload.wranglerEntry) + @($payload.arguments | ForEach-Object { [string]$_ })
+  } else {
+    $childArgs = @([string]$payload.wranglerEntry) + @($payload.arguments | ForEach-Object { [string]$_ })
+  }
   $processInfo.Arguments = (($childArgs | ForEach-Object { Quote-WindowsArgument $_ }) -join ' ')
   $processInfo.WorkingDirectory = [string]$payload.cwd
   $processInfo.UseShellExecute = $false
@@ -469,10 +476,13 @@ export function runAuthenticatedWrangler(executable, args, cwd, dependencies = {
   if(dependencies.accountId){validateAccountEnvironment(dependencies.accountId,wrapperEnv,args);wrapperEnv.CLOUDFLARE_ACCOUNT_ID=dependencies.accountId;}
   delete wrapperEnv.CLOUDFLARE_API_TOKEN;
   const versionView = dependencies.versionView === true && args.length === 6 && args[0] === 'versions' && args[1] === 'view' && UUID_RE.test(args[2]) && args[3] === '--name' && args[4] === WORKER && args[5] === '--json';
-  wrapperEnv.PCM_WRANGLER_PAYLOAD = Buffer.from(JSON.stringify({ nodeExecutable: process.execPath, wranglerEntry: executable, arguments: args, cwd,accountId:dependencies.accountId, versionView }), 'utf8').toString('base64');
+  if(dependencies.checkExecutableTrust&&!versionView)fail('Check permits only the fixed version-view command');
+  if(dependencies.checkExecutableTrust)restrictPowerShellModules(wrapperEnv);
+  wrapperEnv.PCM_WRANGLER_PAYLOAD = Buffer.from(JSON.stringify({ nodeExecutable: process.execPath, wranglerEntry: executable, arguments: args, cwd,accountId:dependencies.accountId, versionView,
+    checkedVersionView:Boolean(dependencies.checkExecutableTrust),fixedViewGuard:dependencies.checkExecutableTrust?FIXED_VIEW_GUARD:undefined }), 'utf8').toString('base64');
   try {
     const invoke = dependencies.spawnWrapperSync ?? spawnSync;
-    const result = invoke('powershell.exe', ['-NoProfile', '-NoLogo', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(CREDENTIAL_HANDOFF_SCRIPT, 'utf16le').toString('base64')], {
+    const result = invoke(dependencies.checkExecutableTrust?CHECK_POWERSHELL:'powershell.exe', ['-NoProfile', '-NoLogo', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(CREDENTIAL_HANDOFF_SCRIPT, 'utf16le').toString('base64')], {
       cwd, encoding: 'utf8', windowsHide: true, timeout: 180_000, env: wrapperEnv,
     });
     if (result?.error || result?.status !== 0 || typeof result?.stdout !== 'string') return { exitCode: null, stdout: '', stderr: '', errorType: 'PowerShellWrapperFailure' };
@@ -493,6 +503,45 @@ export async function installedWranglerIntegrity() {
   const wrapper = resolve(HERE,'guarded-wrangler-assets.cjs');
   return {dist,sha256:sha(await readFile(dist)),wrapper,wrapperSha256:sha(await readFile(wrapper))};
 }
+// The system runtime is trusted at its fixed Windows installation path. The
+// repository verifier and its imported module are pinned to the validated
+// checkout's actual bytes; the bundled Wrangler CLI is pinned by the plan.
+export const CHECK_POWERSHELL = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+const FIXED_VIEW_GUARD = `const M=require('node:module'),fs=require('node:fs');
+const entry=process.argv[1],load=M._load;
+M._load=function(id,...args){if(!M.isBuiltin(id))throw Error('Unpinned module');return load.call(this,id,...args)};
+const m=new M(entry);m.filename=entry;m.paths=[];process.mainModule=m;M._cache[entry]=m;
+m._compile(fs.readFileSync(entry,'utf8'),entry);m.loaded=true;`;
+function restrictPowerShellModules(env){
+  for(const key of Object.keys(env))if(key.toLowerCase()==='psmodulepath')delete env[key];
+  env.PSModulePath='C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules';
+}
+async function ordinaryExecutable(path, expectedHash=null) {
+  if(!isAbsolute(path??''))fail('Executable path is not absolute');
+  const st=await lstat(path);
+  if(!st.isFile()||st.isSymbolicLink()||st.isReparsePoint?.()||
+    resolve(await realpath(path)).toLowerCase()!==resolve(path).toLowerCase())fail('Unsafe executable path');
+  if(expectedHash&&sha(await readFile(path))!==expectedHash)fail('Executable dependency fingerprint changed');
+}
+export async function validateCheckExecutableChain(trust) {
+  if(!trust||!Array.isArray(trust.verifierFiles)||trust.verifierFiles.length!==2||
+    process.env.NODE_OPTIONS||process.env.NODE_PATH)fail('Verified executable dependencies are required');
+  await ordinaryExecutable(CHECK_POWERSHELL);
+  await ordinaryExecutable(process.execPath);
+  const expected=[PRODUCTION_VERIFIER,resolve(dirname(PRODUCTION_VERIFIER),'CloudflareProductionVerifier.psm1')];
+  for(const path of expected){
+    const entry=trust.verifierFiles.find(f=>resolve(f.path).toLowerCase()===path.toLowerCase());
+    if(!entry||!/^[a-f0-9]{64}$/.test(entry.sha256??''))fail('Verifier dependency is not pinned');
+    await ordinaryExecutable(path,entry.sha256);
+  }
+}
+export async function validateCheckWrangler(trust,info,{expectedDist=resolve(dirname(WRANGLER_ENTRY),'../wrangler-dist/cli.js')}={}) {
+  await validateCheckExecutableChain(trust);
+  if(!info||resolve(info.dist??'').toLowerCase()!==expectedDist.toLowerCase()||
+    !/^[a-f0-9]{64}$/.test(info.sha256??''))fail('Wrangler CLI is not pinned to the approved installation');
+  await ordinaryExecutable(expectedDist,info.sha256);
+  return expectedDist;
+}
 async function productionUpload({ stagingPath, worker = WORKER, releaseDir, plan, files }) {
   await validatePlanAccount(plan,await readFile(join(stagingPath,'wrangler.toml'),'utf8'));
   const info=plan.wranglerIntegrity;
@@ -506,25 +555,133 @@ async function productionUpload({ stagingPath, worker = WORKER, releaseDir, plan
   let assetGuard;try{assetGuard=await readJson(reportPath,'asset request verification');}catch{}
   return {...result,assetGuard};
 }
-function productionViewVersion({ versionId, worker = WORKER, wranglerEntry = WRANGLER_ENTRY,accountId }) {
-  const result = runAuthenticatedWrangler(wranglerEntry, ['versions', 'view', versionId, '--name', worker, '--json'], HERE,{accountId,versionView:true});
+function productionViewVersion({ versionId, worker = WORKER, wranglerEntry = WRANGLER_ENTRY,accountId,checkExecutableTrust=false }) {
+  const result = runAuthenticatedWrangler(wranglerEntry, ['versions', 'view', versionId, '--name', worker, '--json'], HERE,{accountId,versionView:true,checkExecutableTrust});
   if (result.exitCode !== 0) return { ...result, version: null };
   if(!result.versionEvidence)return { ...result, version: null, errorType: 'MissingStructuredVersionEvidence' };
   return { ...result, version: result.versionEvidence };
+}
+// Read-only adapters for the unified check. Neither adapter writes release state.
+export async function readVerifiedReleaseForCheck(releaseDir) {
+  const selected=await readGuardedUploadedState(releaseDir);
+  const verified=await readRelease(releaseDir,selected);
+  return {...verified,selected};
+}
+export async function inspectUploadedVersionForCheck({plan,versionId,releaseDir}, dependencies={}) {
+  if(!UUID_RE.test(versionId??'') || versionId===plan.productionVersion) fail('Invalid uploaded version identity');
+  const dist=await validateCheckWrangler(dependencies.executableTrust,plan.wranglerIntegrity);
+  const config=await readFile(join(releaseDir,'upload-source','wrangler.toml'),'utf8');
+  await validatePlanAccount(plan,config);
+  const baseline=await readJson(plan.baselinePath,'baseline');
+  const view=await (dependencies.viewVersion??productionViewVersion)({versionId,worker:WORKER,accountId:plan.account.id,wranglerEntry:dist,checkExecutableTrust:true});
+  if(view?.exitCode!==undefined && view.exitCode!==0) fail('Exact uploaded version lookup failed');
+  return verifyUploadedVersion(view.version??view,versionId,config,plan.workflow?baseline.expected_settings:null);
+}
+export async function verifyUploadedProvenanceForCheck({plan,baseState:s,releaseDir}) {
+  if(s.worker!==WORKER||s.productionVersionBeforeUpload!==plan.productionVersion||s.rollbackVersion!==plan.rollbackVersion||
+    s.candidateManifestSha256!==plan.candidateManifestSha256||s.releasePlanSha256!==plan.releasePlanSha256||
+    !s.uploadAuthorizationSha256||!s.uploadOutputSha256||!s.assetUploadVerificationSha256||
+    !Number.isFinite(Date.parse(s.uploadedAtUtc??'')))fail('Uploaded provenance is incomplete or inconsistent');
+  const authBytes=await readFile(join(releaseDir,'upload-authorization.json'));
+  const outputBytes=await readFile(join(releaseDir,'wrangler-upload-output.json'));
+  const assetPath=join(releaseDir,'asset-upload-verification.json'),assetBytes=await readFile(assetPath);
+  if(s.assetUploadVerificationPath!==assetPath||sha(authBytes)!==s.uploadAuthorizationSha256||
+    sha(outputBytes)!==s.uploadOutputSha256||sha(assetBytes)!==s.assetUploadVerificationSha256)
+    fail('Uploaded provenance hashes differ');
+  const auth=parseJson(authBytes.toString('utf8'),'retained upload authorization');
+  validateApprovalRecord(auth,'UPLOAD',{...authorizationContext(plan,plan.releasePlanSha256),expectedActiveVersion:null,
+    targetVersion:null,releaseStateSha256:null,acceptedLimitations:plan.acceptedLimitations,
+    compatibilityFlagsAcknowledgedForVersion:null},Date.parse(s.uploadedAtUtc));
+  const output=parseJson(outputBytes.toString('utf8'),'retained upload output'),asset=parseJson(assetBytes.toString('utf8'),'retained asset verification');
+  const allowed=plan.approvedChanges.filter(c=>c.path.startsWith('site-copy/')).map(c=>'/'+c.path.slice(10));
+  if(output.errorType||asset.status!=='PASS'||asset.candidateManifestSha256!==plan.candidateManifestSha256||
+    !Array.isArray(asset.requestedPaths)||asset.requestedPaths.some(p=>!allowed.includes(p))||
+    parseWranglerUploadResult(output.stdout,output.exitCode,{verifiedEmptyAssetRequest:asset.requestedPaths.length===0})!==s.versionId)
+    fail('Retained upload output or asset verification does not bind the candidate');
+  const staged=await scanCandidate(join(releaseDir,'upload-source'));
+  if(sha(canonicalManifest(staged.files))!==plan.candidateManifestSha256)fail('Uploaded staging bytes changed');
+  return true;
+}
+export async function verifyPromotionProvenanceForCheck({plan,postState,uploaded,releaseDir}) {
+  if(postState.schema!=='pcm-guarded-release-state/v1'||postState.stage!=='PROMOTED_VERIFIED'||
+    postState.versionId!==uploaded.baseState.versionId||postState.productionVersionAfterPromotion!==postState.versionId||
+    postState.productionVersionBeforeUpload!==plan.productionVersion||postState.rollbackVersion!==plan.productionVersion||
+    postState.releasePlanSha256!==plan.releasePlanSha256||postState.candidateManifestSha256!==plan.candidateManifestSha256||
+    postState.postPromotionTrafficVerified!==true||!postState.promotionAuthorizationSha256)
+    fail('Promotion provenance does not bind the candidate and immediate rollback');
+  const authBytes=await readFile(join(releaseDir,'promotion-authorization.json'));
+  const output=parseJson((await readFile(join(releaseDir,'wrangler-promotion-output.json'))).toString('utf8'),'retained promotion output');
+  if(sha(authBytes)!==postState.promotionAuthorizationSha256||output.exitCode!==0||output.errorType||
+    typeof output.stdout!=='string'||!output.stdout.includes(WORKER)||!output.stdout.includes(postState.versionId)||!output.stdout.includes('100%'))
+    fail('Retained promotion authorization or output is inconsistent');
+  const auth=parseJson(authBytes.toString('utf8'),'retained promotion authorization');
+  const approvedAt=parseApprovalTime(auth.approved_at,auth.approved_at_precision??'CALENDAR_DATE','approved_at');
+  validateApprovalRecord(auth,'PROMOTE',{...authorizationContext(plan,plan.releasePlanSha256),
+    rollbackVersion:plan.productionVersion,expectedActiveVersion:plan.productionVersion,targetVersion:postState.versionId,
+    releaseStateSha256:uploaded.stateSha256,acceptedLimitations:promotionLimitations(plan,uploaded.baseState.compatibilityFlagsStatus==='INCOMPLETE'),
+    compatibilityFlagsAcknowledgedForVersion:uploaded.baseState.compatibilityFlagsStatus==='INCOMPLETE'?postState.versionId:null},approvedAt);
+  return true;
+}
+export async function inspectRetainedUploadedForCheck({plan,baseState,releaseDir,historical=false}) {
+  const path=baseState.uploadedVersionVerificationPath;
+  if(!isAbsolute(path??'')) return null;
+  if(!within(path,releaseDir) || (baseState.revalidationRecordPath && !within(baseState.revalidationRecordPath,releaseDir)))
+    fail('Uploaded version evidence is outside the guarded release');
+  let expected=baseState.uploadedVersionVerificationSha256??null;
+  if(baseState.revalidationRecordPath && baseState.revalidationRecordSha256) {
+    const bytes=await readFile(baseState.revalidationRecordPath);
+    if(sha(bytes)!==baseState.revalidationRecordSha256) fail('Revalidation record changed');
+    const record=parseJson(bytes.toString('utf8'),'revalidation record');
+    const ref=record.evidence?.exactVersionVerification;
+    if(ref?.path!==path || !ref.sha256) fail('Exact version evidence binding is missing');
+    expected=ref.sha256;
+  }
+  if(!expected&&historical){
+    // Original uploads did not bind this file's hash. It is corroborative
+    // evidence only; the caller must also verify the exact version against
+    // retained authenticated production evidence.
+    const record=parseJson((await readFile(path)).toString('utf8'),'historical uploaded version');
+    const e=record.evidence,config=parseExpectedConfig(await readFile(join(releaseDir,'upload-source','wrangler.toml'),'utf8'));
+    if(record.status!=='PASS'||e?.status!=='PASS'||e.versionId!==baseState.versionId||
+      e.compatibilityDate!==config.compatibilityDate||JSON.stringify(e.compatibilityFlags)!==JSON.stringify(config.compatibilityFlags)||
+      !Array.isArray(e.bindings)||JSON.stringify(e.bindings.map(b=>b.name+':'+b.type).sort())!==JSON.stringify(config.bindings.map(b=>b.name+':'+b.type).sort())||
+      !e.scriptEtag)fail('Historical uploaded version evidence is incomplete');
+    return e;
+  }
+  if(!expected) return null; // Older upload records did not bind this file by hash.
+  const bytes=await readFile(path);
+  if(sha(bytes)!==expected) fail('Uploaded version evidence changed');
+  const record=parseJson(bytes.toString('utf8'),'uploaded version evidence');
+  const evidence=record.evidence;
+  if(!['pcm-uploaded-version-verification-revalidated/v1','pcm-uploaded-version-verification-recovery/v1'].includes(record.schema) ||
+      record.releasePlanSha256!==plan.releasePlanSha256 || record.candidateManifestSha256!==plan.candidateManifestSha256 ||
+      (record.versionId??evidence?.versionId)!==baseState.versionId ||
+      evidence?.versionId!==baseState.versionId || record.status!==evidence.status ||
+      !['PASS','INCOMPLETE','MISMATCH'].includes(evidence.status) ||
+      typeof evidence.scriptEtag!=='string' || !evidence.scriptEtag ||
+      !Array.isArray(evidence.bindings) || !evidence.compatibilityDate)
+    fail('Uploaded version evidence is invalid');
+  return evidence;
 }
 function productionDeploy({ versionId, percentage, worker = WORKER, configPath, wranglerEntry = WRANGLER_ENTRY,accountId }) {
   // --yes only suppresses Wrangler's CLI prompt after an exact, separate human authorization has passed validation.
   return runAuthenticatedWrangler(wranglerEntry, ['versions', 'deploy', `${versionId}@${percentage}%`, '--name', worker, '--config', configPath, '--yes'], dirname(configPath),{accountId});
 }
-export function productionVerifyActive({ versionId, evidencePath, worker = WORKER, expectedSettings, rollbackVersion,accountId, timeoutMs = 120_000 }) {
+export function productionVerifyActive({ versionId, evidencePath, worker = WORKER, expectedSettings, rollbackVersion,accountId, timeoutMs = 120_000, powershellExecutable='powershell.exe' }) {
   const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', PRODUCTION_VERIFIER,
     '-ExpectedVersionId', versionId, '-WorkerName', worker, '-ExpectedTrafficPercentage', '100', '-EvidencePath', evidencePath];
   if(expectedSettings) args.push('-ExpectedConfigurationBase64',Buffer.from(JSON.stringify(expectedSettings)).toString('base64'));
   if(rollbackVersion) args.push('-ExpectedRollbackVersionId',rollbackVersion);
   if(accountId)args.push('-AccountId',accountId);
-  const r = spawnSync('powershell.exe', args, { encoding: 'utf8', windowsHide: true, timeout: Math.min(120_000, Math.max(1_000, timeoutMs)) });
+  const env={...process.env};
+  if(powershellExecutable===CHECK_POWERSHELL)restrictPowerShellModules(env);
+  const r = spawnSync(powershellExecutable, args, { encoding: 'utf8', windowsHide: true, env, timeout: Math.min(120_000, Math.max(1_000, timeoutMs)) });
   if (r.error) return { exitCode: null, errorType: r.error.name };
   return { exitCode: r.status, errorType: null };
+}
+export async function productionVerifyForCheck(options,trust) {
+  await validateCheckExecutableChain(trust);
+  return productionVerifyActive({...options,powershellExecutable:CHECK_POWERSHELL});
 }
 
 export function parseWranglerUploadResult(stdout, exitCode, {verifiedEmptyAssetRequest=false}={}) {
@@ -1011,8 +1168,8 @@ export async function readGuardedUploadedState(releaseDir) {
   return {state,path,stateSha256:sha(stateBytes),baseState:baseState,baseStatePath:basePath,baseStateSha256:baseSha,plan};
 }
 
-async function readRelease(releaseDir) {
-  const planState = await readPlan(releaseDir); const selected=await readGuardedUploadedState(releaseDir);
+async function readRelease(releaseDir,selected=null) {
+  const planState = await readPlan(releaseDir); selected??=await readGuardedUploadedState(releaseDir);
   const path=selected.path,state=selected.state;
   if (state.schema !== 'pcm-guarded-release-state/v1' || !['UPLOADED_VERIFIED_NOT_PROMOTED', 'UPLOADED_INCOMPLETE_NOT_PROMOTED'].includes(state.stage) || !UUID_RE.test(state.versionId ?? '') || state.candidateManifestSha256 !== planState.plan.candidateManifestSha256) fail('release state is not ready for promotion');
   if ((state.stage === 'UPLOADED_INCOMPLETE_NOT_PROMOTED' && state.compatibilityFlagsStatus !== 'INCOMPLETE') || (state.stage === 'UPLOADED_VERIFIED_NOT_PROMOTED' && state.compatibilityFlagsStatus !== 'PASS')) fail('uploaded release flags status and release state are inconsistent');
@@ -1036,7 +1193,7 @@ async function readRelease(releaseDir) {
   return { ...planState, state, statePath: path, releaseStateSha256: sha(await readFile(path)) };
 }
 function deploymentVerifierEvidence(evidence, versionId, expectedCompatibilityFlags, rollbackVersion, allowIncompleteFlags = false) {
-  const required = ['active version and traffic','version identity','compatibility date','compatibility flags','binding names and types','version source fingerprint','versioned configuration scope','rollback version identity'];
+  const required = ['active version and traffic','version identity','compatibility date','compatibility flags','binding names and types','version source fingerprint','versioned configuration scope',...(rollbackVersion?['rollback version identity']:[])];
   const checks = Array.isArray(evidence?.checks) ? evidence.checks : [];
   const check = (name) => checks.filter((item) => item?.name === name && item.status === 'PASS').length === 1;
   const flagChecks = checks.filter((item) => item?.name === 'compatibility flags');
@@ -1062,8 +1219,54 @@ function deploymentVerifierEvidence(evidence, versionId, expectedCompatibilityFl
   return (evidence?.result === 'PASS' || (allowIncompleteFlags && evidence?.result === 'BLOCKED'))
     && evidence?.worker === WORKER && evidence?.observed_version_id === versionId && correctTraffic
     && checksValid && flagsValid
-    && deploymentIdentity && versionApi?.result?.id?.value === versionId && rollbackApi?.result?.id?.value === rollbackVersion
+    && deploymentIdentity && versionApi?.result?.id?.value === versionId && (!rollbackVersion||rollbackApi?.result?.id?.value === rollbackVersion)
     && Array.isArray(evidence.api_evidence) && evidence.api_evidence.every((item) => item.http_status === 200 && item.success === true);
+}
+// Historical evidence is evaluated at its recorded collection time. It can
+// establish a past observation only; callers must separately require fresh
+// authenticated evidence for every new consequential operation.
+export function validateRetainedProductionForCheck({evidence,plan,versionId,rollbackVersion=null,settings,scriptEtag=null,deploymentId=null}) {
+  const at=Date.parse(evidence?.verified_at_utc??''),prefix='https://api.cloudflare.com/client/v4/accounts/'+plan.account.id+'/workers/scripts/newpurely/';
+  if(evidence?.schema!=='pcm-cloudflare-production-verification/v1'||!Number.isFinite(at)||at>Date.now()+60000||
+    evidence.expected_version_id!==versionId||evidence.expected_traffic_percentage!==100||
+    !Array.isArray(evidence.api_evidence)||evidence.api_evidence.some(e=>!e.endpoint?.startsWith(prefix))||
+    !deploymentVerifierEvidence(evidence,versionId,settings.compatibility_flags,rollbackVersion))
+    fail('Retained production verification is incomplete or inconsistent');
+  const version=evidence.api_evidence.find(e=>e.endpoint===prefix+'versions/'+versionId)?.result;
+  const deployment=evidence.api_evidence.find(e=>e.endpoint.startsWith(prefix+'deployments'))?.result?.deployments?.value?.[0];
+  if(!version||!UUID_RE.test(deployment?.id?.value??'')||(deploymentId&&deployment.id.value!==deploymentId)||
+    (scriptEtag&&version.script_etag?.value!==scriptEtag)||
+    version.redirects_sha256?.value!==settings.redirects_sha256||
+    Object.entries(settings.assets_config??{}).some(([k,v])=>version.asset_settings?.[k]?.value!==v))
+    fail('Retained production configuration or deployment identity differs');
+  return true;
+}
+export async function verifyRollbackProvenanceForCheck({plan,uploaded,releaseDir,settings,uploadedVersion}) {
+  const state=await readJson(join(releaseDir,'release-state-post-rollback.json'),'rollback state');
+  const authBytes=await readFile(join(releaseDir,'rollback-authorization.json'));
+  const auth=parseJson(authBytes.toString('utf8'),'rollback authorization');
+  const before=await readJson(join(releaseDir,'pre-rollback-verification.json'),'pre-rollback verification');
+  const after=await readJson(join(releaseDir,'post-rollback-verification.json'),'post-rollback verification');
+  const output=await readJson(join(releaseDir,'wrangler-rollback-output.json'),'rollback output');
+  const beforeAt=Date.parse(before.verified_at_utc??''),afterAt=Date.parse(after.verified_at_utc??'');
+  if(state.schema!=='pcm-guarded-release-state/v1'||state.stage!=='ROLLED_BACK_VERIFIED'||state.postRollbackTrafficVerified!==true||
+    state.candidateManifestSha256!==plan.candidateManifestSha256||state.releasePlanSha256!==plan.releasePlanSha256||
+    state.versionId!==uploaded.baseState.versionId||state.rollbackVersion!==plan.productionVersion||
+    state.rollbackAuthorizationSha256!==sha(authBytes))
+    fail('Rollback evidence does not bind the release and operation window');
+  if(!Number.isFinite(beforeAt)||!Number.isFinite(afterAt)||afterAt<beforeAt||afterAt>Date.now()+60000)
+    fail('Rollback verification time window is invalid');
+  if(!uploadedVersion?.scriptEtag)fail('Rollback candidate fingerprint is unavailable');
+  const expected={...authorizationContext(plan,plan.releasePlanSha256),rollbackVersion:plan.productionVersion,
+    expectedActiveVersion:uploaded.baseState.versionId,targetVersion:plan.productionVersion,
+    releaseStateSha256:uploaded.stateSha256,acceptedLimitations:[],compatibilityFlagsAcknowledgedForVersion:null};
+  validateApprovalRecord(auth,'ROLLBACK',expected,beforeAt);
+  validateApprovalRecord(auth,'ROLLBACK',expected,afterAt);
+  validateRetainedProductionForCheck({evidence:before,plan,versionId:uploaded.baseState.versionId,settings,scriptEtag:uploadedVersion.scriptEtag});
+  validateRetainedProductionForCheck({evidence:after,plan,versionId:state.rollbackVersion,settings,scriptEtag:settings.script_etag??null});
+  if(output.exitCode!==0||output.errorType||typeof output.stdout!=='string'||!output.stdout.includes(state.rollbackVersion)||!output.stdout.includes('100%'))
+    fail('Rollback output does not identify the verified operation');
+  return true;
 }
 function activeTrafficIdentityEvidence(evidence, versionId) {
   const allocations=evidence?.observed_production_allocations;
@@ -1197,7 +1400,7 @@ export async function rollbackRelease(options, dependencies = {}) {
 }
 
 function renderHelp() {
-  const candidates = 'Managed candidates: node guarded-deployment-runner.mjs candidate-lifecycle prepare --changes ABS_JSON; list; report --candidate-id ID; resume --candidate-id ID [--refresh-verification true]\nUse Invoke-PCMDeployment.ps1 for the permanent Windows entry point.\n\n';
+  const candidates = 'Managed candidates: node guarded-deployment-runner.mjs candidate-lifecycle prepare --changes ABS_JSON; list; report --candidate-id ID; check --candidate-id FULL_ID [--live true] [--format text|json] [--stage STAGE]; resume --candidate-id ID [--refresh-verification true]\nUse Invoke-PCMDeployment.ps1 for the permanent Windows entry point.\n\n';
   const workflow = 'Workflow: node guarded-deployment-runner.mjs workflow prepare --selection ABS_JSON --changes ABS_JSON --run-dir NEW_DIR\nWorkflow stages: verify/report --run-dir DIR; upload/promote --run-dir DIR --authorization ABS_JSON (manual) or upload-approved/promote-approved --run-dir DIR (interactive); recover --run-dir DIR --authorization ABS_JSON --version-id UUID; reconcile-approved-test --run-dir (exact immutable test correction only); bind-source-root --run-dir DIR --source-root ABS_DIR --approved-source-commit SHA40 --approved-source-branch BRANCH; tooling-successor-challenge --run-dir DIR; bind-tooling-successor --run-dir DIR --approval-text EXACT_CHALLENGE --approver OWNER; revalidate-upload --run-dir DIR --version-id UUID; recover-post-promotion --run-dir DIR (fresh read-only metadata verification only); preview/confirm --run-dir DIR --evidence ABS_JSON\nInteractive owner authorization is opt-in and still requires a protected preview before promotion. Run upload-approved/promote-approved directly in the visible Codex-attached PowerShell terminal; do not launch them in a detached exec session or type approval into a different window. See WORKFLOW.md for evidence and restart rules.\n\n';
   return candidates + workflow + `Prepare/review: node guarded-deployment-runner.mjs prepare --package ABS_DIR --baseline ABS_JSON --acceptance ABS_JSON --allowlist ABS_JSON --worker-version UUID --release-dir NEW_DIR\nAccept/select production baseline: node guarded-deployment-runner.mjs accept-baseline --draft-dir DIR --selection ABS_JSON --expected-current-version UUID --output-dir NEW_DIR --baseline-sha256 SHA256 --manifest-sha256 SHA256 --release-plan ABS_JSON --release-plan-sha256 SHA256 --release-state ABS_JSON --confirmation-evidence ABS_JSON --confirmation-sha256 SHA256 --verification-sha256 SHA256 --approver "Edward Kita" --approved-at YYYY-MM-DD --review-by YYYY-MM-DD\nUpload: node guarded-deployment-runner.mjs upload --release-dir DIR --authorization ABS_JSON\nPromote: node guarded-deployment-runner.mjs promote --release-dir DIR --authorization ABS_JSON\nRollback: node guarded-deployment-runner.mjs rollback --release-dir DIR --authorization ABS_JSON\nNo command accepts --yes. Promotion internally passes Wrangler's prompt flag only after matching a separate PROMOTE authorization.`;
 }
@@ -1223,7 +1426,13 @@ async function main() {
   if (process.argv.includes('--help')) console.log(renderHelp());
   else {
     try {
-      if(process.argv[2]==='candidate-lifecycle'){
+      if(process.argv[2]==='candidate-lifecycle' && process.argv[3]==='check'){
+        const {runUnifiedCandidateCheck}=await import('./deployment-workflow.mjs');
+        const {renderVerificationReport}=await import('./unified-candidate-verification.mjs');
+        const {report,format}=await runUnifiedCandidateCheck(process.argv.slice(4));
+        console.log(format==='json'?JSON.stringify(report,null,2):renderVerificationReport(report));
+        process.exitCode=report.exitCode;
+      }else if(process.argv[2]==='candidate-lifecycle'){
         const {runCandidateLifecycleCli}=await import('./deployment-workflow.mjs');
         const result=await runCandidateLifecycleCli(process.argv.slice(3));
         console.log(JSON.stringify(result,null,2));
