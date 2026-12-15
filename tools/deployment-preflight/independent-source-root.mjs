@@ -1,3 +1,4 @@
+import { protectOperation, markOperationEffect } from './operation-coordinator.mjs';
 import { createHash } from 'node:crypto';
 import { lstat, readFile, realpath, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -217,7 +218,7 @@ function insidePath(path, root) {
   return rel === '' || (!rel.startsWith('..' + sep) && rel !== '..' && !isAbsolute(rel));
 }
 
-export async function createToolingRootSuccessor({ prepared, planSha256, workflowSha256, releaseDir, ownerAuthorizationPath }) {
+async function createToolingRootSuccessorUnprotected({ prepared, planSha256, workflowSha256, releaseDir, ownerAuthorizationPath }) {
   if (!prepared.diff || !prepared.sequence || !ownerAuthorizationPath) fail('Tooling successor proposal is incomplete');
   const { proposal, proposalSha256, challenge } = toolingSuccessorChallenge({ planSha256, workflowSha256, previousBindingSha256: prepared.previousBindingSha256, sequence: prepared.sequence, sourceRoot: prepared.original.sourceRoot, previousCommit: (prepared.successor?.successorToolingRoot ?? prepared.original.toolingRoot).commit, successor: prepared.current, diff: prepared.diff });
   if (!insidePath(ownerAuthorizationPath, releaseDir) || !new RegExp(`^owner-authorization-tooling-successor-${String(prepared.sequence).padStart(4,'0')}-[a-f0-9]{12}\\.json$`).test(resolve(ownerAuthorizationPath).split(/[\\/]/).at(-1))) fail('Tooling successor authorization path is outside its guarded release directory or not canonical');
@@ -234,6 +235,7 @@ export async function createToolingRootSuccessor({ prepared, planSha256, workflo
     createdAtUtc: auth.approvedAtUtc,
   };
   const directory = toolingSuccessorDirectory(releaseDir);
+  await markOperationEffect();
   await mkdir(directory, { recursive: false }).catch(error => { if (error.code !== 'EEXIST') throw error; });
   const bytes = Buffer.from(JSON.stringify(record, null, 2) + '\n');
   const name = `tooling-root-successor-${String(prepared.sequence).padStart(4, '0')}-${sha(bytes).slice(0, 12)}.json`;
@@ -243,4 +245,12 @@ export async function createToolingRootSuccessor({ prepared, planSha256, workflo
   await writeFile(path, bytes, { flag: 'wx' });
   if (sha(await readFile(path)) !== sha(bytes)) fail('Tooling successor record read-back hash mismatch');
   return { path, sha256: sha(bytes), sequence: prepared.sequence, previousToolingRoot: record.previousToolingRoot, successorToolingRoot: record.successorToolingRoot, sourceFileCount: record.sourceFiles.length };
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function createToolingRootSuccessor(options, dependencies = {}) {
+  const authPath=options.ownerAuthorizationPath, sequence=options.prepared?.sequence;
+  if(!authPath||!sequence||!new RegExp('^owner-authorization-tooling-successor-'+String(sequence).padStart(4,'0')+'-[a-f0-9]{12}\\.json$').test(resolve(authPath).split(/[\\/]/).at(-1))||!samePath(dirname(resolve(authPath)),resolve(options.releaseDir)))
+    fail('Tooling successor authorization filename is not canonical');
+  return protectOperation({ kind: 'TOOLING_SUCCESSOR', releaseDir: options.releaseDir, identityEvidencePath:options.ownerAuthorizationPath, identity: {} }, () => createToolingRootSuccessorUnprotected(options, dependencies));
 }

@@ -1,3 +1,4 @@
+import { protectOperation, markOperationEffect } from './operation-coordinator.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -149,7 +150,7 @@ function freshProductionTraffic(evidence, version, expectedSettings, rollbackVer
     && evidence.provenance?.includes('Cloudflare v4 API GET responses');
 }
 
-export async function acceptProductionBaseline(options, dependencies = {}) {
+async function acceptProductionBaselineUnprotected(options, dependencies = {}) {
   const io = { mkdir, readFile, rename, rm, writeFile, ...(dependencies.fs ?? {}) };
   const draftDir = resolve(options.draftDir);
   const selectionPath = resolve(options.selectionPath);
@@ -249,6 +250,7 @@ export async function acceptProductionBaseline(options, dependencies = {}) {
   }, acceptance: { path: join(outputDir, 'acceptance.json'), sha256: acceptanceHash } };
   const selectionBytes = Buffer.from(`${JSON.stringify(selection, null, 2)}\n`);
 
+  await markOperationEffect();
   let stageDir;
   try {
     await io.mkdir(dirname(outputDir), { recursive: true });
@@ -260,7 +262,7 @@ export async function acceptProductionBaseline(options, dependencies = {}) {
     stageDir = null;
     await replaceAcceptedSelection({ selectionPath, previousSelectionBytes: selectionBefore, nextSelectionBytes: selectionBytes,
       expectedPreviousSelectionSha256: sha(selectionBefore), expectedPreviousVersion: current.workerVersion, nextVersion: version,
-      nextBaselinePath: join(outputDir, 'baseline.json'), nextAcceptancePath: join(outputDir, 'acceptance.json') },
+      nextBaselinePath: join(outputDir, 'baseline.json'), nextAcceptancePath: join(outputDir, 'acceptance.json'), recoveryDir:outputDir },
     { fs: io, readSelection: dependencies.readSelection ?? readAcceptedSelection });
     return { status: 'ACCEPTED_AND_SELECTED', workerVersion: version, baselineSha256: options.baselineSha256,
       acceptanceSha256: acceptanceHash, selectionPath, predecessorVersion: current.workerVersion,
@@ -269,4 +271,10 @@ export async function acceptProductionBaseline(options, dependencies = {}) {
   } finally {
     if (stageDir) await io.rm(stageDir, { recursive: true, force: true }).catch(() => {});
   }
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function acceptProductionBaseline(options, dependencies = {}) {
+  must(typeof options.releasePlanPath === 'string' && options.releasePlanPath.length > 0, 'integrity-verified release-policy inputs are required');
+  return protectOperation({ kind: 'BASELINE_ACCEPT', releaseDir: dirname(options.releasePlanPath), selectionPath: options.selectionPath, identityEvidencePath:options.draftDir?join(options.draftDir,'baseline.DRAFT.json'):null, identity: {outputDir:options.outputDir??null,baselineSha256: options.baselineSha256 ?? null, manifestSha256: options.manifestSha256 ?? null,approver:options.approver??null,reviewBy:options.reviewBy??null,approvalSha256:typeof options.approvalPhrase==='string'?sha(Buffer.from(options.approvalPhrase)):null} , expectedCandidateId: options.expectedCandidateId ?? null }, () => acceptProductionBaselineUnprotected(options, dependencies));
 }

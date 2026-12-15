@@ -1,5 +1,6 @@
+import { protectOperation, markOperationEffect, operationLockIdentity, operationRecoveryLockProof } from './operation-coordinator.mjs';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile, unlink, rmdir } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { readAcceptedSelection } from './owner-attested-baseline.mjs';
 
@@ -26,25 +27,18 @@ async function acquireLock(selectionPath, recoveryId, io) {
     throw error;
   }
   try {
-    await io.writeFile(join(lockPath, 'owner.json'), jsonBytes({ schema: 'pcm-baseline-selection-lock/v1', recoveryId, pid: process.pid, createdAtUtc: new Date().toISOString() }), { flag: 'wx' });
+    await io.writeFile(join(lockPath, 'owner.json'), jsonBytes({ schema: 'pcm-baseline-selection-lock/v1', recoveryId, pid: process.pid, operation:operationLockIdentity(), createdAtUtc: new Date().toISOString() }), { flag: 'wx' });
   } catch (error) {
-    await io.rm(lockPath, { recursive: true, force: true }).catch(() => {});
+    // Preserve an incomplete lock for explicit investigation.
     throw error;
   }
   return lockPath;
 }
 
-async function clearStaleLockForRecovery(lockPath, recoveryId, io) {
-  const ownerPath = join(lockPath, 'owner.json');
-  let owner;
-  try { owner = JSON.parse((await io.readFile(ownerPath)).toString('utf8')); }
-  catch { fail('selection lock is present but has no readable owner record; manual owner review is required'); }
-  let running = true;
-  try { process.kill(owner.pid, 0); } catch (error) { if (error.code === 'ESRCH') running = false; else fail('cannot establish whether the selection lock owner is still running'); }
-  if (running) fail('selection lock owner is still running; do not recover concurrently');
-  const preserved = `${lockPath}.interrupted-${recoveryId}`;
-  try { await io.rename(lockPath, preserved); }
-  catch (error) { if (error.code === 'ENOENT') return; fail('could not preserve the interrupted selection lock; manual owner review is required'); }
+async function releaseSelectionLock(lockPath,recoveryId,io) {
+  const owner=JSON.parse((await io.readFile(join(lockPath,'owner.json'))).toString('utf8'));
+  if(owner.recoveryId!==recoveryId||owner.pid!==process.pid)fail('selection lock ownership changed');
+  await unlink(join(lockPath,'owner.json'));await rmdir(lockPath);
 }
 
 async function acceptedSelection(readSelection, selectionPath) {
@@ -57,7 +51,7 @@ async function acceptedSelection(readSelection, selectionPath) {
  * still match. A same-directory temporary and rename prevent partial JSON.
  * Recovery commits retain a journal and the exact prior selection for restart.
  */
-export async function replaceAcceptedSelection(options, dependencies = {}) {
+async function replaceAcceptedSelectionUnprotected(options, dependencies = {}) {
   const io = { mkdir, readFile, rename, rm, writeFile, ...(dependencies.fs ?? {}) };
   const readSelection = dependencies.readSelection ?? readAcceptedSelection;
   const selectionPath = resolve(options.selectionPath);
@@ -68,6 +62,7 @@ export async function replaceAcceptedSelection(options, dependencies = {}) {
   const recoveryId = options.recoveryId ?? randomUUID();
   const journalPath = options.recoveryDir ? join(resolve(options.recoveryDir), 'selection-operation.json') : null;
   if (journalPath) {
+    await markOperationEffect();
     const previousPath = join(resolve(options.recoveryDir), 'previous-selection.json');
     await io.writeFile(previousPath, previousBytes, { flag: 'wx' });
     await io.writeFile(journalPath, jsonBytes({ schema: 'pcm-baseline-selection-operation/v1', status: 'PREPARED', operation: 'NO_DEPLOY_PRODUCTION_RECOVERY', recoveryId,
@@ -83,6 +78,7 @@ export async function replaceAcceptedSelection(options, dependencies = {}) {
     if (current.workerVersion !== options.expectedPreviousVersion) fail('selected predecessor version changed since preparation; selection was not updated');
     if (options.beforeReplace) await options.beforeReplace();
 
+    await markOperationEffect();
     await atomicReplace(selectionPath, nextBytes, io);
     replaced = true;
     try {
@@ -121,12 +117,12 @@ export async function replaceAcceptedSelection(options, dependencies = {}) {
     }
     throw error;
   } finally {
-    await io.rm(lockPath, { recursive: true, force: true }).catch(() => {});
+    await releaseSelectionLock(lockPath,recoveryId,io);
   }
 }
 
 /** Resolve a crash between atomic selection rename and operation journal update. */
-export async function recoverInterruptedSelection({ selectionPath, recoveryDir }, dependencies = {}) {
+async function recoverInterruptedSelectionUnprotected({ selectionPath, recoveryDir }, dependencies = {}) {
   const io = { mkdir, readFile, rename, rm, writeFile, ...(dependencies.fs ?? {}) };
   const readSelection = dependencies.readSelection ?? readAcceptedSelection;
   const selectedPath = resolve(selectionPath);
@@ -135,23 +131,34 @@ export async function recoverInterruptedSelection({ selectionPath, recoveryDir }
   if (journal.schema !== 'pcm-baseline-selection-operation/v1' || !['PREPARED', 'POST_SELECTION_VERIFIED'].includes(journal.status)
     || journal.operation !== 'NO_DEPLOY_PRODUCTION_RECOVERY' || resolve(journal.selectionPath) !== selectedPath) fail('recovery journal is not a pending no-deploy selection operation');
   const pendingLock = `${selectedPath}.pcm-baseline.lock`;
-  try { await io.readFile(join(pendingLock, 'owner.json')); await clearStaleLockForRecovery(pendingLock, journal.recoveryId, io); }
-  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  try {
+    const lockOwner=JSON.parse((await io.readFile(join(pendingLock,'owner.json'))).toString('utf8'));
+    const proof=operationRecoveryLockProof();
+    if(!proof||lockOwner.recoveryId!==journal.recoveryId||lockOwner.operation?.operationId!==proof.operationId||
+      lockOwner.operation?.nonceSha256!==proof.nonceSha256||JSON.stringify(lockOwner.operation?.process)!==JSON.stringify(proof.process))
+      fail('selection lock remains present without matching abandoned operation evidence');
+    const archived=pendingLock+'.recovered-'+proof.operationId;
+    await io.rename(pendingLock,archived);
+    if(JSON.stringify(JSON.parse((await io.readFile(join(archived,'owner.json'))).toString('utf8')))!==JSON.stringify(lockOwner))
+      fail('archived selection lock changed; preserve for investigation');
+  } catch(error) {if(error.code!=='ENOENT')throw error;}
   const lockPath = await acquireLock(selectedPath, journal.recoveryId, io);
   try {
     const previousBytes = await io.readFile(join(resolve(recoveryDir), 'previous-selection.json'));
-    if (sha(previousBytes) !== journal.previousSelection?.sha256) fail('preserved predecessor selection hash does not match recovery journal');
+    if (sha(previousBytes) !== (journal.previousSelection?.sha256??journal.previousSelectionSha256)) fail('preserved predecessor selection hash does not match recovery journal');
     const currentBytes = await io.readFile(selectedPath);
     const currentHash = sha(currentBytes);
     if (currentHash === sha(previousBytes)) {
       const previous = await acceptedSelection(readSelection, selectedPath);
       const completed = { schema: 'pcm-baseline-selection-operation/v1', status: 'ABORTED_BEFORE_SELECTION', operation: journal.operation,
         recoveryId: journal.recoveryId, selectionPath: selectedPath, previousSelectionSha256: currentHash, completedAtUtc: new Date().toISOString() };
+      await markOperationEffect();
       await atomicReplace(journalPath, jsonBytes(completed), io);
       return completed;
     }
     if (currentHash !== journal.nextSelection?.sha256) fail('selection differs from both the preserved predecessor and intended recovery selection; manual owner review is required');
     const rollbackSelection = async (reason) => {
+      await markOperationEffect();
       await atomicReplace(selectedPath, previousBytes, io);
       const restored = await acceptedSelection(readSelection, selectedPath);
       if (journal.previousVersion && restored.workerVersion !== journal.previousVersion) fail('interrupted selection recovery could not verify the restored predecessor baseline');
@@ -161,8 +168,19 @@ export async function recoverInterruptedSelection({ selectionPath, recoveryDir }
       await atomicReplace(journalPath, jsonBytes(rolledBack), io);
       return rolledBack;
     };
-    if (journal.status === 'PREPARED') {
+    if (journal.status === 'PREPARED' && !operationRecoveryLockProof()?.selectionCompletion) {
       return rollbackSelection('post-selection verification was not durably recorded before interruption');
+    }
+    const completion=operationRecoveryLockProof()?.selectionCompletion===true;
+    if(completion) {
+      const selected=await acceptedSelection(readSelection,selectedPath);
+      if(selected.workerVersion!==journal.nextVersion||resolve(selected.baselinePath)!==resolve(journal.nextBaselinePath)||
+        resolve(selected.acceptancePath)!==resolve(journal.nextAcceptancePath))fail('approved selection does not match journal');
+      await markOperationEffect();
+      const completed={schema:'pcm-baseline-selection-operation/v1',status:'COMPLETED_AFTER_RESTART',operation:journal.operation,
+        recoveryId:journal.recoveryId,selectionPath:selectedPath,previousSelectionSha256:journal.previousSelection?.sha256??journal.previousSelectionSha256,
+        selectedSelectionSha256:currentHash,selectedVersion:selected.workerVersion,completedAtUtc:new Date().toISOString()};
+      await atomicReplace(journalPath,jsonBytes(completed),io);return completed;
     }
     const proofPath = resolve(journal.postSelectionVerification?.path ?? '');
     const proofRelative = relative(resolve(recoveryDir), proofPath);
@@ -174,12 +192,21 @@ export async function recoverInterruptedSelection({ selectionPath, recoveryDir }
       || (journal.nextBaselinePath && resolve(selected.baselinePath) !== resolve(journal.nextBaselinePath))
       || (journal.nextAcceptancePath && resolve(selected.acceptancePath) !== resolve(journal.nextAcceptancePath)))
       return rollbackSelection('interrupted selection does not read back as the intended accepted baseline');
+    await markOperationEffect();
     const completed = { schema: 'pcm-baseline-selection-operation/v1', status: 'COMPLETED_AFTER_RESTART', operation: journal.operation,
       recoveryId: journal.recoveryId, selectionPath: selectedPath, previousSelectionSha256: journal.previousSelection.sha256,
       selectedSelectionSha256: currentHash, selectedVersion: selected.workerVersion, completedAtUtc: new Date().toISOString() };
     await atomicReplace(journalPath, jsonBytes(completed), io);
     return completed;
   } finally {
-    await io.rm(lockPath, { recursive: true, force: true }).catch(() => {});
+    await releaseSelectionLock(lockPath,journal.recoveryId,io);
   }
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function replaceAcceptedSelection(options, dependencies = {}) {
+  return protectOperation({ kind: 'SELECTION_REPLACE', selectionPath: options.selectionPath, identity: {} }, () => replaceAcceptedSelectionUnprotected(options, dependencies));
+}
+export async function recoverInterruptedSelection(options, dependencies = {}) {
+  return protectOperation({ kind: 'SELECTION_RECOVER', selectionPath: options.selectionPath, identity: {} }, () => recoverInterruptedSelectionUnprotected(options, dependencies));
 }

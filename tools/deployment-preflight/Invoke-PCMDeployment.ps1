@@ -39,6 +39,9 @@ function Resolve-GitReportedPath([string]$Base, [string]$ReportedPath) {
 function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
     $candidateRequirements = @{
         'prepare' = @('--changes'); 'list' = @(); 'report' = @('--candidate-id'); 'resume' = @('--candidate-id'); 'check' = @('--candidate-id')
+        'upload-approved' = @('--candidate-id'); 'preview-candidate' = @('--candidate-id','--evidence')
+        'promote-approved' = @('--candidate-id'); 'confirm-candidate' = @('--candidate-id','--evidence')
+        'accept-candidate-baseline' = @('--candidate-id','--review-by'); 'close-candidate' = @('--candidate-id')
     }
     $workflowRequirements = @{
         'prepare' = @('--selection','--changes','--run-dir')
@@ -69,6 +72,29 @@ function Get-ActionContract([string]$RequestedAction, [string[]]$Arguments) {
         if ($Arguments.Count -ne 0) { throw 'doctor accepts no additional arguments' }
         return @{ NodeArguments = @(); WorkflowAction = 'doctor'; Options = @{}; Required = @() }
     }
+    if ($RequestedAction -in @('operation-status','recover-operation','retire-recovery-gate')) {
+        $map = @{ 'operation-status' = 'status'; 'recover-operation' = 'recover'; 'retire-recovery-gate' = 'retire-gate' }
+        $required = switch ($RequestedAction) {
+            'recover-operation' { @('--operation-id') }
+            'retire-recovery-gate' { @('--owner-sha256') }
+            default { @() }
+        }
+        $allowed = switch ($RequestedAction) {
+            'recover-operation' { @('--operation-id','--version-id','--authorization') }
+            'retire-recovery-gate' { @('--owner-sha256') }
+            default { @() }
+        }
+        if (($Arguments.Count % 2) -ne 0) { throw 'operation-control arguments must be pairs' }
+        $options = @{}
+        for ($i=0; $i -lt $Arguments.Count; $i+=2) {
+            $key=[string]$Arguments[$i]; $value=[string]$Arguments[$i+1]
+            if ($key -notin $allowed -or -not $value -or $value.StartsWith('--') -or $options.ContainsKey($key)) { throw 'invalid operation-control argument' }
+            $options[$key]=$value
+        }
+        foreach ($key in $required) { if (-not $options.ContainsKey($key)) { throw "missing required input: $key" } }
+        return @{ NodeArguments = @('operation-control',$map[$RequestedAction]) + @($Arguments); WorkflowAction = $RequestedAction; Options = $options; Required = $required }
+    }
+
     if ($RequestedAction -eq 'help') {
         if ($Arguments.Count -ne 0) { throw 'help accepts no additional arguments' }
         return @{ NodeArguments = @('--help'); WorkflowAction = $null; Options = @{}; Required = @() }
@@ -311,7 +337,7 @@ const oid=b=>c.createHash('sha1').update('blob '+b.length+'\0').update(b).digest
                 if ($selectionExit -ne 0) { throw 'central accepted baseline selection did not validate; stop and review it without selecting a newer draft' }
             }
 
-            if ($contract.WorkflowAction -in @('upload-approved','promote-approved') -and ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected)) {
+            if ($contract.WorkflowAction -in @('upload-approved','promote-approved','candidate-upload-approved','candidate-promote-approved','candidate-accept-candidate-baseline','recover-operation','retire-recovery-gate') -and ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected)) {
                 throw 'owner-confirmed upload and promotion require the visible interactive Windows PowerShell terminal'
             }
         }

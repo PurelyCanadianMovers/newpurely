@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { acceptProductionBaseline, baselineApprovalPhrase, baselineApprovalPhraseForDraft } from './accept-production-baseline.mjs';
 import { HISTORICAL_ASSET_INVENTORY_LIMITATION } from './owner-attested-baseline.mjs';
 import { parseCli } from './guarded-deployment-runner.mjs';
+import { readAccountBinding } from './account-binding.mjs';
 
 const version = '2632c10f-f800-4449-91ba-e5122f988757';
 const predecessor = '86d23937-87d7-4035-b70d-d61dd894a91f';
@@ -55,7 +56,7 @@ async function fixture(t, { requiredChecks=['http','browser'], evidenceChecks=['
   const verificationBytes=jsonBytes(verifierEvidence()); const confirmationBytes=jsonBytes(confirmation);
   baseline.production_evidence.verification.sha256=sha(verificationBytes); baseline.production_evidence.retained_release.manifest.sha256=sha(manifestBytes);
   const baselineBytes = Buffer.from(JSON.stringify(baseline));
-  const planUnsigned={schema:'pcm-guarded-release-plan/v1',status:'READY_FOR_OWNER_REVIEW',worker:'newpurely',
+  const planUnsigned={schema:'pcm-guarded-release-plan/v1',status:'READY_FOR_OWNER_REVIEW',worker:'newpurely',account:{id:(await readAccountBinding()).id},
     productionVersion:predecessor,rollbackVersion:baselineRollback,historicalFallbackVersion:historicalFallback,baselinePath:oldBaselinePath,baselineSha256:sha(oldBaselineBytes),candidateManifestSha256:sha(manifestBytes),
     approvedChanges:[{path:'site-copy/assets/example.css',category:'asset'}],
     smokeRequirements:{classification:'HIGH-RISK FUNCTIONAL',checks:requiredChecks,browserChecks:highRiskBrowserChecks}};

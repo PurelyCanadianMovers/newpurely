@@ -1,5 +1,7 @@
 // Small orchestration layer for the existing guarded runner. No approval is
 // generated here. Prepare/verify/report are local work plus authenticated GETs.
+import { protectOperation, markOperationEffect, inspectOperationControl } from './operation-coordinator.mjs';
+import { acceptProductionBaseline, baselineApprovalPhraseForDraft } from './accept-production-baseline.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
@@ -139,7 +141,7 @@ function gitValue(root,args) {
   if(result.error||result.status!==0)fail('Could not verify the deployment tooling Git identity');
   return result.stdout.trim();
 }
-export async function bindIndependentSourceRoot({runDir,sourceRoot,approvedSourceCommit,approvedSourceBranch}) {
+async function bindIndependentSourceRootUnprotected({runDir,sourceRoot,approvedSourceCommit,approvedSourceBranch}) {
   if(!isAbsolute(runDir??'')||!isAbsolute(sourceRoot??''))fail('Run and source roots must be explicit absolute paths');
   const releaseDir=join(runDir,'release'),workflowBytes=await readFile(join(runDir,'workflow.json')),workflow=JSON.parse(workflowBytes.toString('utf8'));
   const planBytes=await readFile(join(releaseDir,'release-plan.json')),plan=JSON.parse(planBytes.toString('utf8'));
@@ -149,6 +151,7 @@ export async function bindIndependentSourceRoot({runDir,sourceRoot,approvedSourc
   if(JSON.stringify(plan.workflow)!==JSON.stringify(boundWorkflow))fail('Workflow metadata does not match its immutable release plan');
   const record=await createIndependentSourceRootBinding({workflow,planSha256:releasePlanSha256,workflowSha256:sha(workflowBytes),runDir,sourceRoot,sourceCommit:approvedSourceCommit,sourceBranch:approvedSourceBranch,toolingRoot:REPO,toolingCommit:gitValue(REPO,['rev-parse','HEAD']),toolingBranch:gitValue(REPO,['branch','--show-current'])});
   const path=sourceRootBindingPath(releaseDir),bytes=json(record);
+  await markOperationEffect();
   await writeFile(path,bytes,{flag:'wx'});
   return {path,sha256:sha(bytes),sourceRoot:record.sourceRoot,toolingRoot:record.toolingRoot,sourceFileCount:record.sourceFiles.length};
 }
@@ -539,13 +542,13 @@ export async function verifyWorkflow({runDir},dependencies={}) {
   const report=await runUnifiedPreflight({baselineMode:'owner-attested',selectionPath:workflow.selection.path,packagePath:workflow.packagePath,workerName:'newpurely',allowlistPath:join(runDir,'approved-changes.json'),reportPath:join(runDir,'verify-'+randomUUID()+'.json')},dependencies.preflightDependencies??{});
   validatePreflightReport(report,workflow.productionVersion);return report;
 }
-export async function uploadWorkflow({runDir,authorizationPath},dependencies={}) {
+export async function uploadWorkflow({runDir,authorizationPath,expectedCandidateId},dependencies={}) {
   const early=await load(join(runDir,'workflow.json'));if(early.schema!=='pcm-guarded-workflow/v1')fail('Unknown workflow record');if(early.noChanges)fail('No-change workflow cannot upload');
   const {workflow}=await context(runDir);
   const releaseDir=join(runDir,'release');
   const existing=await readGuardedUploadedState(releaseDir).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
   if(existing){if(existing.state.candidateManifestSha256!==workflow.candidateManifestSha256)fail('Existing upload belongs to another candidate');return {...existing.state,resumedWithoutUpload:true};}
-  return uploadRelease({releaseDir,authorizationPath},dependencies);
+  return uploadRelease({releaseDir,authorizationPath,expectedCandidateId},dependencies);
 }
 export async function recoverWorkflow({runDir,authorizationPath,expectedVersionId},dependencies={}) {
   const early=await load(join(runDir,'workflow.json'));if(early.schema!=='pcm-guarded-workflow/v1')fail('Unknown workflow record');if(early.noChanges)fail('No-change workflow has no upload to recover');
@@ -558,9 +561,9 @@ export async function revalidateWorkflow({runDir,expectedVersionId},dependencies
   return revalidateUploadedRelease({releaseDir:join(runDir,'release'),expectedVersionId},dependencies);
 }
 export async function reconcileApprovedTestWorkflow({runDir}) { return reconcileApprovedRedirectTest({runDir}); }
-export async function previewWorkflow({runDir,evidencePath,expectedHomepageTitle}) {
+export async function previewWorkflow({runDir,evidencePath,expectedHomepageTitle,expectedCandidateId}) {
   const {workflow,sourceRootBindingSha256}=await context(runDir),releaseDir=join(runDir,'release'),plan=await load(join(releaseDir,'release-plan.json'));
-  const current=await readGuardedUploadedState(releaseDir),policy=await effectiveSmokePolicy(workflow,plan),result=await recordPreviewSmoke({releaseDir,evidencePath,baseStatePath:current.baseStatePath,baseStateSha256:current.baseStateSha256,policyOverride:policy,sourceOwners:workflow.owners,expectedHomepageTitle,sourceRootBindingSha256});
+  const current=await readGuardedUploadedState(releaseDir),policy=await effectiveSmokePolicy(workflow,plan),result=await recordPreviewSmoke({releaseDir,evidencePath,expectedCandidateId,baseStatePath:current.baseStatePath,baseStateSha256:current.baseStateSha256,policyOverride:policy,sourceOwners:workflow.owners,expectedHomepageTitle,sourceRootBindingSha256});
   const state=await load(result.releaseStatePath),releaseStateSha256=(await ref(result.releaseStatePath)).sha256;
   return {...result,releaseStateSha256,summaryText:[`Risk classification: ${result.classification}`,`Candidate version: ${state.versionId}`,`Candidate manifest SHA-256: ${result.candidateManifestSha256}`,`Protected preview: ${result.origin}`,`Preview checks: PASS (${result.checks.join(', ')})`,`Preview evidence SHA-256: ${result.sha256}`,`Release state SHA-256: ${releaseStateSha256}`,`Current production and immediate rollback: ${state.productionVersionBeforeUpload}`,`Exact-version compatibility flags: ${state.compatibilityFlagsStatus}`,'Approval scope: separate PROMOTE approval for this candidate at 100% traffic. No promotion has run.',...(state.compatibilityFlagsStatus==='INCOMPLETE'?['Approval must separately acknowledge uploaded-version-compatibility-flags-unavailable for this exact candidate version.']:[])].join('\n')};
 }
@@ -571,7 +574,7 @@ async function writeAtomicNew(path, bytes) {
 }
 
 // Recover metadata verification only. This operation never deploys or uploads.
-export async function recoverPostPromotionWorkflow({runDir},dependencies={}) {
+async function recoverPostPromotionWorkflowUnprotected({runDir},dependencies={}) {
   const {workflow}=await context(runDir),releaseDir=join(runDir,'release');
   const selected=await readPostPromotionState(releaseDir);
   if(selected.recovered)return {status:'POST_PROMOTION_VERIFIED',statePath:selected.path,stateSha256:sha(selected.stateBytes),recoveryRecordPath:selected.record.freshVerification.path,recoveryRecordSha256:selected.state.postPromotionRecoveryRecordSha256,recoveredWithoutCloudflareRead:true,uploadPerformed:false,promotionPerformed:false};
@@ -659,6 +662,7 @@ export async function recoverPostPromotionWorkflow({runDir},dependencies={}) {
       productionDeploymentIdAfterPromotion:record.deploymentId,postPromotionTrafficVerified:true,postPromotionRecoveryRecordPath:recordPath,
       postPromotionRecoveryRecordSha256:sha(recordBytes),postPromotionRecoveryVerificationPath:verifierPath,
       postPromotionRecoveryVerificationSha256:sha(evidenceBytes),postPromotionRecoveryAtUtc:record.createdAtUtc};
+    await markOperationEffect();
     await writeAtomicNew(recoveredPath,json(recoveredState));
     const committed=await readFile(recoveredPath);if(!committed.equals(json(recoveredState)))fail('atomic post-promotion recovery state read-back did not match committed bytes');
     const checked=await readPostPromotionState(releaseDir);if(!checked.recovered||checked.state.versionId!==state.versionId)fail('recovered promotion state failed its guarded read-back validation');
@@ -667,14 +671,14 @@ export async function recoverPostPromotionWorkflow({runDir},dependencies={}) {
       deploymentId:record.deploymentId,trafficPercentage:100,rollbackVersion:record.rollbackVersion,uploadPerformed:false,promotionPerformed:false,rollbackPerformed:false};
   }finally{if(locked)await unlink(lockPath).catch(()=>{});}
 }
-export async function promoteWorkflow({runDir,authorizationPath},dependencies={}) {
+export async function promoteWorkflow({runDir,authorizationPath,expectedCandidateId},dependencies={}) {
   await context(runDir);const releaseDir=join(runDir,'release');
   const existing=await readPostPromotionState(releaseDir).catch(e=>{if(e.code!=='ENOENT')throw e;return null;});
   if(existing)return {...existing.state,status:existing.state.postPromotionTrafficVerified?'PROMOTED_AWAITING_PRODUCTION_SMOKE':'PRODUCTION_VERIFICATION_FAILED',behavioralVerification:existing.state.postPromotionTrafficVerified?'AWAITING_PRODUCTION_SMOKE':'BLOCKED_METADATA_VERIFICATION_FAILED',resumedWithoutPromotion:true};
-  const result=await promoteRelease({releaseDir,authorizationPath},dependencies);
+  const result=await promoteRelease({releaseDir,authorizationPath,expectedCandidateId},dependencies);
   return {...result,status:result.postPromotionTrafficVerified?'PROMOTED_AWAITING_PRODUCTION_SMOKE':'PRODUCTION_VERIFICATION_FAILED',behavioralVerification:result.postPromotionTrafficVerified?'AWAITING_PRODUCTION_SMOKE':'BLOCKED_METADATA_VERIFICATION_FAILED',next:'Stop on failed metadata; otherwise confirm with candidate-bound production smoke evidence. No automatic rollback.'};
 }
-export async function archiveExpiredPromotionAuthorization({runDir,expectedSha256},dependencies={}){
+async function archiveExpiredPromotionAuthorizationUnprotected({runDir,expectedSha256},dependencies={}){
   if(!isAbsolute(runDir??''))fail('run directory must be an explicit absolute path');
   if(!/^[a-f0-9]{64}$/.test(expectedSha256??''))fail('expected expired promotion authorization SHA-256 is required');
   const {workflow}=await context(runDir);if(workflow.noChanges)fail('No-change workflow has no promotion authorization');
@@ -716,11 +720,13 @@ export async function archiveExpiredPromotionAuthorization({runDir,expectedSha25
         const expected={accountId:plan.account.id,candidatePackage:plan.candidatePackage,candidateManifestSha256:plan.candidateManifestSha256,releasePlanSha256:plan.releasePlanSha256,baselineSha256:plan.baselineSha256,allowlistSha256:plan.allowlistSha256,productionVersion:plan.productionVersion,rollbackVersion:immediateRollback,expectedActiveVersion:plan.productionVersion,targetVersion:state.versionId,releaseStateSha256:selected.stateSha256,acceptedLimitations:[...new Set([...(plan.acceptedLimitations??[]),...(incompleteFlags?[`uploaded-version-compatibility-flags-unavailable:${state.versionId}`]:[])])],compatibilityFlagsAcknowledgedForVersion:incompleteFlags?state.versionId:null};
         validateApprovalRecord(auth,'PROMOTE',expected,expiresAt-1);
         const suffix=`${new Date(now).toISOString().replace(/[:.]/g,'-')}-${randomUUID()}`;archivePath=join(archiveRoot,`promotion-authorization-${suffix}.json`);recordPath=join(archiveRoot,`promotion-authorization-${suffix}.record.json`);
+        await markOperationEffect();
         await writeFile(archivePath,originalBytes,{flag:'wx'});const archived=await readFile(archivePath);if(!archived.equals(originalBytes)||sha(archived)!==originalHash)fail('historical authorization archive read-back verification failed');
         record={schema:'pcm-expired-promotion-authorization-archive/v1',status:'ARCHIVED',originalPath:authPath,historicalPath:archivePath,recordPath,originalSha256:originalHash,reason:'Expired promotion authorization blocked retry because the guarded canonical authorization slot is exclusive; preserved before enabling a new interactive approval.',expiredAtUtc:new Date(expiresAt).toISOString(),archivedAtUtc:new Date(now).toISOString(),promotionOccurred:false,production:{worker:'newpurely',versionId:evidence.observed_version_id,trafficPercentage:100,deploymentId:deployment.id.value,verifiedAtUtc:evidence.verified_at_utc,evidencePath,evidenceSha256:sha(await readFile(evidencePath))}};
         await writeFile(recordPath,json(record),{flag:'wx'});const recordBytes=await readFile(recordPath);if(!recordBytes.equals(json(record)))fail('authorization archive record read-back verification failed');
       }
       if(sha(await readFile(authPath))!==record.originalSha256)fail('canonical promotion authorization changed during archival');
+      await markOperationEffect();
       await unlink(authPath);if(await lstat(authPath).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}))fail('expired promotion authorization canonical slot remains occupied');
     }else{
       const existing=matches.find(item=>item.record.originalSha256===expectedSha256);if(!existing)fail('expired promotion authorization and matching historical archive are both missing');
@@ -733,16 +739,18 @@ async function ownerAuthorizedFile(runDir, phase, promptOwner = async ({scope, c
   if (!process.stdin.isTTY || !process.stdout.isTTY) fail('Owner authorization requires a visible foreground terminal with connected stdin/stdout. Launch upload-approved or promote-approved directly from the Codex-attached PowerShell terminal; detached exec sessions cannot receive approval typed into another terminal.');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    console.log(`\nExact approved paths: ${scope.assets.join(', ')}`);
-    console.log(`Candidate manifest SHA-256: ${scope.candidateManifestSha256}`);
-    console.log(`Production baseline: ${scope.productionVersion} (expected at 100% before upload)`);
-    if (scope.candidateVersion) console.log(`Candidate Worker version: ${scope.candidateVersion}`);
-    if (scope.trafficPercentage !== undefined) console.log(`Intended traffic allocation: ${scope.trafficPercentage}%`);
-    if(scope.baselineRollbackVersion)console.log(`Existing baseline rollback version: ${scope.baselineRollbackVersion}`);
-    console.log(`Immediate rollback version after promotion: ${scope.rollbackVersion}`);
-    if(scope.historicalFallbackVersion)console.log(`Historical fallback retained in baseline: ${scope.historicalFallbackVersion}`);
-    console.log(`Production action: ${scope.action}`);
-    if (scope.limitation) console.log(`Known limitation requiring acknowledgment: ${scope.limitation}`);
+    console.log('\nDecision requested: '+scope.action);
+    console.log('Candidate: '+scope.candidateId);
+    console.log('Changes: '+scope.changes.map(c=>c.path+' — '+c.reason).join('; '));
+    console.log('Pages/routes: '+scope.routes.join(', '));
+    console.log('Risk: '+scope.risk+'; verification: '+scope.verification);
+    console.log('Expected impact: '+scope.customerImpact);
+    console.log('Production: '+scope.productionVersion+'; proposed: '+(scope.candidateVersion??'inactive version only'));
+    console.log('Rollback: '+scope.rollbackVersion+'; limitations: '+(scope.limitations.join(', ')||'none'));
+    console.log('Manifest: '+scope.candidateManifestSha256+'; baseline: '+scope.baselineSha256+'; plan: '+scope.releasePlanSha256);
+    console.log('Evidence: '+scope.evidenceSha256);
+    if(scope.baselineRollbackVersion)console.log('Baseline rollback: '+scope.baselineRollbackVersion);
+    if(scope.historicalFallbackVersion)console.log('Historical fallback: '+scope.historicalFallbackVersion);
     const phrase = await rl.question(`Type exactly: ${confirmation}\n> `);
     const approver = await rl.question('Business owner name for the audit record: ');
     return { confirmation: phrase, approver };
@@ -755,6 +763,15 @@ async function ownerAuthorizedFile(runDir, phase, promptOwner = async ({scope, c
   const limitations=phase==='UPLOAD'?plan.acceptedLimitations:[...new Set([...(plan.acceptedLimitations??[]),...(state?.compatibilityFlagsStatus==='INCOMPLETE'?[`uploaded-version-compatibility-flags-unavailable:${state.versionId}`]:[])])];
   const rollbackIdentities=await resolveRollbackIdentities(plan);
   const scope={assets,candidateManifestSha256:plan.candidateManifestSha256,productionVersion:plan.productionVersion,baselineRollbackVersion:rollbackIdentities.baselineRollbackVersion,rollbackVersion:phase==='PROMOTE'?state.productionVersionBeforeUpload:rollbackIdentities.immediateRollbackAfterPromotion,historicalFallbackVersion:rollbackIdentities.historicalFallbackVersion,candidateVersion:phase==='PROMOTE'?state.versionId:null,trafficPercentage:phase==='PROMOTE'?100:undefined,action:phase==='UPLOAD'?'Upload this reviewed candidate to an inactive Worker version. Production traffic will not change.':'Promote the reviewed candidate to 100% production traffic.',limitations};
+  const previewRef=phase==='PROMOTE'?await ref(join(releaseDir,'release-state-preview.json')):null;
+  Object.assign(scope,{candidateId:workflow.candidateLifecycle?.candidateId??('manifest:'+plan.candidateManifestSha256),
+    changes:workflow.changes.filter(c=>assets.includes(c.path)).map(c=>({path:c.path,reason:c.reason??'Reviewed change'})),
+    routes:[...new Set(assets.map(p=>p.startsWith('site-copy/')?('/'+p.slice(10)).replace(/index[.]html$/,''):p))],
+    risk:plan.smokeRequirements?.classification??'UNCLASSIFIED',
+    verification:phase==='PROMOTE'?'protected preview and promotion prerequisites validated':'preparation verification passed',
+    customerImpact:phase==='UPLOAD'?'No production traffic changes. Reviewed changes may reach customers after separate promotion.':'Reviewed changes will reach 100% of production traffic.',
+    baselineSha256:plan.baselineSha256,releasePlanSha256:plan.releasePlanSha256,
+    evidenceSha256:previewRef?.sha256??plan.initialPreflightReportSha256,limitations});
   const limitationPhrase=limitations.length?` ACK LIMITATIONS ${limitations.join(',')}`:'';
   const confirmation=phase==='UPLOAD'?`APPROVE UPLOAD ${plan.candidateManifestSha256}${limitationPhrase}`:`APPROVE PROMOTE ${state?.versionId??'MISSING_VERSION'} 100% ${plan.candidateManifestSha256}${limitationPhrase}`;
   const response=await promptOwner({scope,confirmation});
@@ -766,15 +783,15 @@ async function ownerAuthorizedFile(runDir, phase, promptOwner = async ({scope, c
   await save(authorizationPath,record);
   return {authorizationPath,scope,record};
 }
-export async function uploadWithOwnerConfirmation({runDir},dependencies={}) {
+export async function uploadWithOwnerConfirmation({runDir,expectedCandidateId},dependencies={}) {
   await verifyWorkflow({runDir},dependencies);
   const {authorizationPath,scope,record}=await ownerAuthorizedFile(runDir,'UPLOAD',dependencies.promptOwner);
-  return {...await uploadWorkflow({runDir,authorizationPath},dependencies),ownerAuthorization:{phase:'UPLOAD',approver:record.approver,approvedAt:record.approved_at,scope}};
+  return {...await uploadWorkflow({runDir,authorizationPath,expectedCandidateId},dependencies),ownerAuthorization:{phase:'UPLOAD',approver:record.approver,approvedAt:record.approved_at,scope}};
 }
-export async function promoteWithOwnerConfirmation({runDir},dependencies={}) {
+export async function promoteWithOwnerConfirmation({runDir,expectedCandidateId},dependencies={}) {
   const readiness=await validatePromotionReadiness({releaseDir:join(runDir,'release')},dependencies);
   const {authorizationPath,scope,record}=await ownerAuthorizedFile(runDir,'PROMOTE',dependencies.promptOwner);
-  return {...await promoteWorkflow({runDir,authorizationPath},dependencies),promotionReadiness:readiness,ownerAuthorization:{phase:'PROMOTE',approver:record.approver,approvedAt:record.approved_at,scope}};
+  return {...await promoteWorkflow({runDir,authorizationPath,expectedCandidateId},dependencies),promotionReadiness:readiness,ownerAuthorization:{phase:'PROMOTE',approver:record.approver,approvedAt:record.approved_at,scope}};
 }
 async function inspectToolingSuccessorProposal(runDir) {
   if (!isAbsolute(runDir ?? '')) fail('Tooling successor binding requires an absolute run directory');
@@ -810,7 +827,7 @@ export async function toolingRootSuccessorChallengeWorkflow({ runDir }) {
     successorToolingRoot:prepared.current, sourceFileCount:prepared.original.sourceFiles.length,
     diff:prepared.diff, proposalSha256, challenge };
 }
-export async function bindToolingRootSuccessor({ runDir, approvalText, approver }) {
+async function bindToolingRootSuccessorUnprotected({ runDir, approvalText, approver }) {
   if (typeof approvalText !== 'string' || typeof approver !== 'string' || approver.trim().length < 3 || approver !== approver.trim()) fail('Tooling successor binding requires the exact owner challenge and owner name');
   const { releaseDir, releasePlanSha256, workflowSha256, prepared, proposalSha256, challenge } = await inspectToolingSuccessorProposal(runDir);
   if (approvalText !== challenge) fail(`Tooling successor authorization requires the exact owner challenge: ${challenge}`);
@@ -818,11 +835,12 @@ export async function bindToolingRootSuccessor({ runDir, approvalText, approver 
   const auth = { schema:'pcm-tooling-root-successor-authorization/v1', releasePlanSha256, workflowSha256, proposalSha256, challenge, approver, approvedAtUtc };
   const authBytes = json(auth), authSha256 = sha(authBytes);
   const ownerAuthorizationPath = join(releaseDir, `owner-authorization-tooling-successor-${String(prepared.sequence).padStart(4,'0')}-${authSha256.slice(0,12)}.json`);
+  await markOperationEffect();
   await writeFile(ownerAuthorizationPath, authBytes, { flag:'wx' });
   if (sha(await readFile(ownerAuthorizationPath)) !== authSha256) fail('Tooling successor owner authorization read-back hash mismatch');
   return await createToolingRootSuccessor({ prepared, planSha256:releasePlanSha256, workflowSha256, releaseDir, ownerAuthorizationPath });
 }
-export async function confirmWorkflow({runDir,evidencePath},dependencies={}) {
+async function confirmWorkflowUnprotected({runDir,evidencePath},dependencies={}) {
   // Production has changed after promotion, so the selected predecessor is
   // checked for custody/hashes here, not asserted to still receive traffic.
   const {workflow}=await context(runDir);const releaseDir=join(runDir,'release'),plan=await load(join(releaseDir,'release-plan.json')),post=await readPostPromotionState(releaseDir),state=post.state;
@@ -847,11 +865,12 @@ export async function confirmWorkflow({runDir,evidencePath},dependencies={}) {
     // The existing draft recorder validates the retained release bindings and
     // never creates acceptance or current selection.
     if(verified.evidence)await save(verificationPath,evidence);
+    await markOperationEffect();
     const draft=await (dependencies.recordBaseline??recordRetainedBaseline)({releaseDir,verificationPath,outputDir:join(runDir,'new-baseline-draft'),behavioralSmokeEvidencePath:evidencePath});
-    const result={status:'PRODUCTION_CONFIRMED_BASELINE_PENDING',smoke,publicBytes,baselineDraft:draft,baselineAdopted:false,fullyVerifiedAndClosed:false,closeoutRequired:true,automaticRollback:false};await save(reportPath,result);await save(join(runDir,'production-confirmed.json'),result);return result;
+    const result={status:'PRODUCTION_CONFIRMED_BASELINE_PENDING',productionSmokeEvidence:await ref(evidencePath),workerVerificationEvidence:await ref(verificationPath),smoke,publicBytes,baselineDraft:draft,baselineAdopted:false,fullyVerifiedAndClosed:false,closeoutRequired:true,automaticRollback:false};await save(reportPath,result);await save(join(runDir,'production-confirmed.json'),result);return result;
   }catch(e){await save(reportPath,{status:'PRODUCTION_VERIFICATION_FAILED',detail:e.message,behavioralVerification:'INCOMPLETE_OR_FAILED',automaticRollback:false,next:'Stop; any rollback requires the existing separate explicit ROLLBACK authorization.'});throw e;}
 }
-export async function closeoutWorkflow({runDir, exceptionEvidencePath}, dependencies = {}) {
+async function closeoutWorkflowUnprotected({runDir, exceptionEvidencePath}, dependencies = {}) {
   const releaseDir = join(runDir, 'release');
   const plan = await load(join(releaseDir, 'release-plan.json'));
   const post = await readPostPromotionState(releaseDir),state=post.state;
@@ -900,6 +919,7 @@ export async function closeoutWorkflow({runDir, exceptionEvidencePath}, dependen
       worker:'newpurely', versionId:state.versionId, deploymentId:production.deploymentId, trafficPercentage:100,
       baselineSelectionSha256:sha(selectionBytes), baselineSha256:sha(baselineBytes), candidateManifestSha256:plan.candidateManifestSha256,
       closeoutRequired:true, fullyVerifiedAndClosed:true, deploymentAuthorization:'NOT GRANTED', closedAtUtc:new Date().toISOString() };
+    await markOperationEffect();
     await save(outputPath, record); return record;
   }
   if (!exceptionEvidencePath) return { status:'BASELINE_RECONCILIATION_PENDING', fullyVerifiedAndClosed:false,
@@ -923,6 +943,7 @@ export async function closeoutWorkflow({runDir, exceptionEvidencePath}, dependen
     evidenceClass:'OWNER_APPROVED_EXCEPTION', exception:await ref(exceptionEvidencePath), productionIdentity:{versionId:production.versionId,deploymentId:production.deploymentId,trafficPercentage:100},
     acceptedBaselineSelectionSha256:sha(selectionBytes), closeoutRequired:true, fullyVerifiedAndClosed:false,
     ownerApproval:{approver:approval.approver,approvedAtUtc:new Date().toISOString(),challenge}, deploymentAuthorization:'NOT GRANTED', closedAtUtc:new Date().toISOString() };
+  await markOperationEffect();
   await save(outputPath, record); return record;
 }
 async function promptCloseoutException(challenge) {
@@ -1124,12 +1145,17 @@ export async function reportManagedCandidate({candidateId,deploymentRoot=default
 export async function runCandidateLifecycleCli(argv,dependencies={}) {
   const [action,...rest]=argv,args={};
   for(let i=0;i<rest.length;i+=2){const k=rest[i],v=rest[i+1];if(!k?.startsWith('--')||!v||v.startsWith('--')||Object.hasOwn(args,k))fail('Invalid candidate lifecycle argument');args[k]=v;}
-  const allowed={prepare:['--changes','--source-commit','--source-branch'],list:[],report:['--candidate-id'],resume:['--candidate-id','--refresh-verification']};
+  const allowed={prepare:['--changes','--source-commit','--source-branch'],list:[],report:['--candidate-id'],resume:['--candidate-id','--refresh-verification'],
+    'upload-approved':['--candidate-id'],'preview-candidate':['--candidate-id','--evidence','--expected-homepage-title'],
+    'promote-approved':['--candidate-id'],'confirm-candidate':['--candidate-id','--evidence'],
+    'accept-candidate-baseline':['--candidate-id','--review-by'],'close-candidate':['--candidate-id']};
   if(!Object.hasOwn(allowed,action)||Object.keys(args).some(k=>!allowed[action].includes(k))
       || (action==='prepare'&&!args['--changes']) || (['report','resume'].includes(action)&&!args['--candidate-id']))fail('Unsupported or incomplete candidate lifecycle action');
   if(args['--refresh-verification']&&!['true','false'].includes(args['--refresh-verification']))fail('Refresh verification must be true or false');
   if(action==='prepare')return prepareManagedCandidate({changesPath:args['--changes'],sourceCommit:args['--source-commit'],sourceBranch:args['--source-branch']},dependencies);
   if(action==='list')return listManagedCandidates(dependencies);
+  if(['upload-approved','preview-candidate','promote-approved','confirm-candidate','accept-candidate-baseline','close-candidate'].includes(action))
+    return runManagedCandidateAction(action,args,dependencies);
   return reportManagedCandidate({candidateId:args['--candidate-id'],deploymentRoot:dependencies.deploymentRoot,refreshVerification:action==='resume'&&args['--refresh-verification']==='true'},dependencies);
 }
 export async function runWorkflowCli(argv) {
@@ -1323,6 +1349,17 @@ export async function runUnifiedCandidateCheck(argv,dependencies={}) {
         !(['PRODUCTION_PENDING','PRODUCTION_CONFIRMED'].includes(stage)&&selected.workerVersion===(await postVersionForSelection(releaseDir))));
     if(historical&&['BEFORE_UPLOAD','BEFORE_PROMOTION'].includes(stage))fail('Historical candidates cannot be advanced');
     if(historical)live=false; // Historical inspection never collects current operational evidence.
+    const controlReady=async()=>{
+      if(historical)return true;
+      try {
+        const state=await (dependencies.inspectOperationControl??inspectOperationControl)();
+        return state.lockPresent!==true&&!state.lock&&!state.recoveryLocked&&Array.isArray(state.unresolved)&&state.unresolved.length===0;
+      } catch {return false;}
+    };
+    const controlBlocked=()=>({format,report:buildReport({candidateId,preparationId,stage,blocked:true,live,
+      checks:[makeCheck('environment-operation-control','FAIL',{mandatory:false,justification:'An operation or recovery is active, unresolved or inconsistent. Inspect operation-control status.'})]})});
+    if(!await controlReady())return controlBlocked();
+
     for(const [key,label] of [['selection','baseline-selection'],['baseline','accepted-baseline'],['acceptance','baseline-acceptance'],['request','change-request']]){
       if(key==='selection'&&historical)continue;
       await record(paths[key],label);
@@ -1617,6 +1654,7 @@ export async function runUnifiedCandidateCheck(argv,dependencies={}) {
         fail('Source or dependency identity changed during verification');
     }
     await session.stable();
+    if(!await controlReady())return controlBlocked();
     const report=buildReport({candidateId,preparationId,stage,checks,limitations,evidence:session.references(),live,
       currentEligibilityAllowed:!historical,identityContext:{boundBaselineVersion:prep.inputs.selection.workerVersion,
         currentBaselineVersion:selected?.workerVersion??null,currentToolingMatches:toolingCurrent}});
@@ -1625,4 +1663,82 @@ export async function runUnifiedCandidateCheck(argv,dependencies={}) {
   }catch(error){
     return blockedReport();
   }
+}
+
+// Authoritative entry points share the environment-wide operation boundary.
+export async function recoverPostPromotionWorkflow(options, dependencies = {}) {
+  return protectOperation({ kind: 'PROMOTION_RECOVER', releaseDir: join(options.runDir, 'release'), identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => recoverPostPromotionWorkflowUnprotected(options, dependencies));
+}
+export async function archiveExpiredPromotionAuthorization(options, dependencies = {}) {
+  return protectOperation({ kind: 'AUTH_ARCHIVE', releaseDir: join(options.runDir, 'release'), identity: {expectedSha256: options.expectedSha256 ?? null} , expectedCandidateId: options.expectedCandidateId ?? null }, () => archiveExpiredPromotionAuthorizationUnprotected(options, dependencies));
+}
+export async function bindIndependentSourceRoot(options, dependencies = {}) {
+  return protectOperation({ kind: 'SOURCE_BIND', releaseDir: join(options.runDir, 'release'), identity: {sourceRoot:options.sourceRoot??null,sourceCommit:options.approvedSourceCommit??null,sourceBranch:options.approvedSourceBranch??null} , expectedCandidateId: options.expectedCandidateId ?? null }, () => bindIndependentSourceRootUnprotected(options, dependencies));
+}
+export async function bindToolingRootSuccessor(options, dependencies = {}) {
+  return protectOperation({ kind: 'TOOLING_SUCCESSOR', releaseDir: join(options.runDir, 'release'), identity: {approver:options.approver??null,approvalSha256:typeof options.approvalText==='string'?sha(Buffer.from(options.approvalText)):null} , expectedCandidateId: options.expectedCandidateId ?? null }, () => bindToolingRootSuccessorUnprotected(options, dependencies));
+}
+export async function confirmWorkflow(options, dependencies = {}) {
+  return protectOperation({ kind: 'CONFIRM', releaseDir: join(options.runDir, 'release'), identityEvidencePath:options.evidencePath, identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => confirmWorkflowUnprotected(options, dependencies));
+}
+export async function closeoutWorkflow(options, dependencies = {}) {
+  return protectOperation({ kind: 'CLOSEOUT', releaseDir: join(options.runDir, 'release'), identityEvidencePath:options.exceptionEvidencePath, identity: {} , expectedCandidateId: options.expectedCandidateId ?? null }, () => closeoutWorkflowUnprotected(options, dependencies));
+}
+
+async function runManagedCandidateAction(action,args,dependencies={}) {
+  const candidateId=args['--candidate-id'],deploymentRoot=dependencies.deploymentRoot??defaultDeploymentRoot();
+  if(!/^cand-[a-f0-9]{64}$/.test(candidateId??''))fail('Consequential actions require a full candidate identity');
+  if(['preview-candidate','confirm-candidate'].includes(action)&&!isAbsolute(args['--evidence']??''))fail('An explicit absolute evidence path is required');
+  if(action==='accept-candidate-baseline'&&!/^\d{4}-\d{2}-\d{2}$/.test(args['--review-by']??''))fail('An explicit review-by date is required');
+  const root=await phase6Root(deploymentRoot),row=resolveUniqueIdentity(candidateId,await listPreparationRoots(root));
+  const checked=await inspectManagedRow(row);
+  const eligible={
+    'upload-approved':['PREPARED_FOR_REVIEW'],
+    'preview-candidate':['UPLOADED_VERIFIED_NOT_PROMOTED','UPLOADED_INCOMPLETE_NOT_PROMOTED','PREVIEW_VERIFIED_NOT_PROMOTED'],
+    'promote-approved':['PREVIEW_VERIFIED_NOT_PROMOTED'],
+    'confirm-candidate':['PROMOTED_VERIFIED'],
+    'accept-candidate-baseline':['PRODUCTION_CONFIRMED_BASELINE_PENDING'],
+    'close-candidate':['PRODUCTION_CONFIRMED_BASELINE_PENDING']
+  };
+  if(!eligible[action]?.includes(checked.status))fail('Candidate is not eligible for '+action+': '+checked.status);
+  const runDir=row.runDir,releaseDir=join(runDir,'release'),expectedCandidateId=candidateId;
+  if(action==='upload-approved')return uploadWithOwnerConfirmation({runDir,expectedCandidateId},dependencies);
+  if(action==='preview-candidate')return previewWorkflow({runDir,expectedCandidateId,evidencePath:args['--evidence'],expectedHomepageTitle:args['--expected-homepage-title']});
+  if(action==='promote-approved')return promoteWithOwnerConfirmation({runDir,expectedCandidateId},dependencies);
+  if(action==='confirm-candidate')return confirmWorkflow({runDir,expectedCandidateId,evidencePath:args['--evidence']},dependencies);
+  if(action==='close-candidate')return closeoutWorkflow({runDir,expectedCandidateId},dependencies);
+  const confirmed=await load(join(runDir,'production-confirmed.json')),plan=checked.plan;
+  if(!confirmed.productionSmokeEvidence?.path||!confirmed.workerVerificationEvidence?.path||!confirmed.baselineDraft?.baseline?.path)
+    fail('Retained confirmation references are required; use the reviewed legacy procedure for older records');
+  const draftDir=join(runDir,'new-baseline-draft'),baselinePath=join(draftDir,'baseline.DRAFT.json');
+  const baselineBytes=await readFile(baselinePath),baseline=JSON.parse(baselineBytes),baselineSha256=sha(baselineBytes);
+  if(baselineSha256!==confirmed.baselineDraft.baseline.sha256)fail('Baseline draft changed');
+  const selectionPath=join(deploymentRoot,'current-selection.json'),selected=await readAcceptedSelection(selectionPath);
+  if(selected.workerVersion!==plan.productionVersion)fail('Predecessor selection changed; use close-candidate if this exact baseline was already accepted');
+  const post=await readPostPromotionState(releaseDir),smokeRef=await ref(confirmed.productionSmokeEvidence.path);
+  if(smokeRef.sha256!==confirmed.productionSmokeEvidence.sha256)fail('Production smoke evidence changed');
+  if(!process.stdin.isTTY||!process.stdout.isTTY)fail('Baseline acceptance requires an interactive owner terminal');
+  const phrase=baselineApprovalPhraseForDraft({version:baseline.worker.active_version,baselineSha256,baseline});
+  console.log('Decision requested: accept verified production baseline for '+candidateId);
+  console.log('Version: '+baseline.worker.active_version+'; deployment: '+post.state.productionDeploymentIdAfterPromotion);
+  console.log('Baseline SHA-256: '+baselineSha256+'; predecessor: '+plan.productionVersion);
+  console.log('Risk: '+checked.summary.riskClassification+'; changed paths: '+plan.approvedChanges.map(c=>c.path).join(', '));
+  console.log('Limitations: '+(baselineAcceptedLimitations(baseline).join(', ')||'none'));
+  console.log('Review by: '+args['--review-by']+'; this also permits administrative closeout after readback.');
+  const rl=createInterface({input:process.stdin,output:process.stdout});let approvalPhrase,approver;
+  try{console.log('Type exactly: '+phrase);approvalPhrase=await rl.question('Approval: ');approver=await rl.question('Business owner name: ');}finally{rl.close();}
+  if(approvalPhrase!==phrase||approver!=='Edward Kita')fail('Exact business-owner approval was not supplied');
+  const options={draftDir,selectionPath,expectedCurrentVersion:plan.productionVersion,
+    outputDir:join(deploymentRoot,'accepted','phase8-'+candidateId),baselineSha256,manifestSha256:plan.candidateManifestSha256,
+    releasePlanPath:join(releaseDir,'release-plan.json'),releasePlanSha256:plan.releasePlanSha256,releaseStatePath:post.path,
+    confirmationEvidencePath:smokeRef.path,confirmationSha256:smokeRef.sha256,
+    verificationEvidenceSha256:baseline.production_evidence.verification.sha256,
+    approver,approverRole:'business-owner',approvedAt:new Date().toISOString().slice(0,10),
+    reviewBy:args['--review-by'],approvalPhrase,expectedCandidateId};
+  return protectOperation({kind:'BASELINE_FINALIZE',releaseDir,selectionPath,expectedCandidateId,
+    identity:{baselineSha256,outputDir:options.outputDir,manifestSha256:plan.candidateManifestSha256,confirmationSha256:smokeRef.sha256,approver,reviewBy:args['--review-by'],approvalSha256:sha(Buffer.from(approvalPhrase))}},async()=>{
+      const acceptance=await acceptProductionBaseline(options);
+      const closeout=await closeoutWorkflow({runDir,expectedCandidateId});
+      return {status:closeout.status,acceptance,closeout};
+    });
 }

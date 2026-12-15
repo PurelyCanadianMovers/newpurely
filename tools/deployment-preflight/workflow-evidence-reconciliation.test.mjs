@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { APPROVED_REDIRECT_TEST_RECONCILIATION, reconcileApprovedRedirectTest, validatePreparedWorkflowEvidence } from './workflow-evidence-reconciliation.mjs';
 import { fixture } from './test-fixture.mjs';
+import { readAccountBinding } from './account-binding.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const bytes=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
@@ -27,7 +28,7 @@ async function retainedTorontoFixture(t){
   const selection={path:selectionPath,sha256:sha(selectionBytes)},testRef={path:APPROVED_REDIRECT_TEST_RECONCILIATION.path,sha256:APPROVED_REDIRECT_TEST_RECONCILIATION.originalSha256};
   const limitedBaselineImpact={status:'PASS',classification:'LIMITED_BASELINE_STATIC_CONTENT_ONLY'};
   const workflow={schema:'pcm-guarded-workflow/v1',selection,verificationFiles:[testRef],owners:[],redirectChecks:[{sourcePath:'/long-distance-movers-toronto',destinationPath:'/toronto-long-distance-movers/'},{sourcePath:'/long-distance-movers-toronto/',destinationPath:'/toronto-long-distance-movers/'}],limitedBaselineImpact};
-  const plan={schema:'pcm-guarded-release-plan/v1',productionVersion:'11111111-1111-4111-8111-111111111111',rollbackVersion:'22222222-2222-4222-8222-222222222222',candidatePackage:candidate,candidateManifestPath:manifestPath,candidateManifestSha256:manifestSha256,approvedChanges:[{path:'site-copy/sitemap.xml'},{path:'site-copy/vancouver-to-edmonton-movers/index.html'},{path:'worker/index.mjs'}],workflow:{selection,verificationFiles:workflow.verificationFiles,owners:[],redirectChecks:workflow.redirectChecks,limitedBaselineImpact}};
+  const plan={schema:'pcm-guarded-release-plan/v1',worker:'newpurely',account:{id:(await readAccountBinding()).id},productionVersion:'11111111-1111-4111-8111-111111111111',rollbackVersion:'22222222-2222-4222-8222-222222222222',candidatePackage:candidate,candidateManifestPath:manifestPath,candidateManifestSha256:manifestSha256,approvedChanges:[{path:'site-copy/sitemap.xml'},{path:'site-copy/vancouver-to-edmonton-movers/index.html'},{path:'worker/index.mjs'}],workflow:{selection,verificationFiles:workflow.verificationFiles,owners:[],redirectChecks:workflow.redirectChecks,limitedBaselineImpact}};
   const unsigned=structuredClone(plan);plan.releasePlanSha256=sha(bytes(unsigned));await save(join(releaseDir,'release-plan.json'),plan);await save(join(runDir,'workflow.json'),workflow);
   const auth=bytes({schema:'pcm-worker-deployment-authorization/v2',phase:'UPLOAD'}),output=bytes({exitCode:0,stdout:`Worker Version ID: ${randomUUID()}`}),verification=bytes({schema:'pcm-uploaded-version-verification/v1',status:'INCOMPLETE'});
   await writeFile(join(releaseDir,'upload-authorization.json'),auth);await writeFile(join(releaseDir,'wrangler-upload-output.json'),output);const verificationPath=join(releaseDir,'uploaded-version-verification.json');await writeFile(verificationPath,verification);
