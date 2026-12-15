@@ -6,9 +6,9 @@ import { createInterface } from 'node:readline/promises';
 import { copyFile, lstat, mkdir, open, readFile, readdir, realpath, rename, writeFile, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readAcceptedSelection, inspectOwnerBaseline, compatibilityFlagsMatchEvidence, GCVL_CTA_BEHAVIORAL_LIMITATION } from './owner-attested-baseline.mjs';
+import { readAcceptedSelection, readBaselineIdentity, validateBaselineAcceptance, inspectOwnerBaseline, baselineAcceptedLimitations, compatibilityFlagsMatchEvidence, GCVL_CTA_BEHAVIORAL_LIMITATION } from './owner-attested-baseline.mjs';
 import { runUnifiedPreflight } from './unified-preflight.mjs';
-import { createReleasePlan, validatePreflightReport, scanCandidate, uploadRelease, recoverUploadedRelease, revalidateUploadedRelease, readGuardedUploadedState, promoteRelease, validatePromotionReadiness, productionVerifyActive, createInteractiveApprovalRecord, validateApprovalRecord, resolveRollbackIdentities } from './guarded-deployment-runner.mjs';
+import { readVerifiedReleaseForCheck, verifyUploadedProvenanceForCheck, verifyPromotionProvenanceForCheck, verifyRollbackProvenanceForCheck, inspectUploadedVersionForCheck, inspectRetainedUploadedForCheck, createReleasePlan, validatePreflightReport, scanCandidate, uploadRelease, recoverUploadedRelease, revalidateUploadedRelease, readGuardedUploadedState, promoteRelease, validatePromotionReadiness, productionVerifyActive, productionVerifyForCheck, createInteractiveApprovalRecord, validateApprovalRecord, resolveRollbackIdentities, validateRetainedProductionForCheck, PRODUCTION_VERIFIER } from './guarded-deployment-runner.mjs';
 import { BROWSER_CHECKS, smokePolicy, classifyChangeRisk, deriveSmokePolicy, inferChangeFeatures, addedWorkerRedirects, recordPreviewSmoke, validateSmoke, probeProductionBytes } from './smoke-evidence.mjs';
 import { recordRetainedBaseline } from './record-retained-baseline.mjs';
 import { routeOwnershipByUrl, routeOwnershipModulePath, routeOwnershipSnapshotPath } from './route-ownership.mjs';
@@ -18,8 +18,10 @@ import { readPostPromotionState, validatePostPromotionRecoveryEvidence, validate
 import { MANUS_RETIREMENT_EVIDENCE_PATHS, assertManusRetirementSmokeScope, isManusRetirementReleaseType, resolveManusRetirementOwners, validateManusRetirementEvidence } from './manus-retirement-workflow.mjs';
 import { HERO_IMAGE_REPAIR_POLICY_PATH, HERO_IMAGE_REPAIR_RELEASE_TYPE, assessHeroImageReferenceRepair, isExactHeroImageBundleChange } from './image-reference-repair-eligibility.mjs';
 import { createIndependentSourceRootBinding, validateIndependentSourceRootBinding, sourceRootBindingPath, prepareToolingRootSuccessor, validateToolingRootSuccessorChain, toolingSuccessorChallenge, createToolingRootSuccessor } from './independent-source-root.mjs';
-import { PHASE6_ROOT, atomicWriteNew, createCandidateIdentity, createManagedSourceWorktree, createPreparationIdentity, listPreparationRoots, nextAction, resolveUniqueIdentity, validateLifecycleArtifacts, validateManagedSourceWorktree, validatePreparationIdentity, validatePreparationInputs } from './candidate-lifecycle.mjs';
+import { identityHash, verifyTrackedCheckout, PHASE6_ROOT, atomicWriteNew, createCandidateIdentity, createManagedSourceWorktree, createPreparationIdentity, listPreparationRoots, nextAction, resolveUniqueIdentity, validateLifecycleArtifacts, validateManagedSourceWorktree, validatePreparationIdentity, validatePreparationInputs } from './candidate-lifecycle.mjs';
 
+import { verifyProductionRouteOwnership } from './route-ownership-authority.mjs';
+import { EvidenceSession, selectStage, evaluateChecks, makeCheck, buildReport, errorOutcome } from './unified-candidate-verification.mjs';
 const HERE=dirname(fileURLToPath(import.meta.url)),REPO=resolve(HERE,'../..');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const fail=s=>{throw Error(s);};
@@ -237,7 +239,7 @@ async function validateManusTestExecutionContext(local,workflow,baseline) {
   for(const file of execution.sourceEvidence)if((await ref(file.path)).sha256!==file.sha256)fail('Manus source evidence changed after required tests: '+file.path);
   if(local.status!=='PASS'||!Array.isArray(local.tests)||local.tests.some(file=>!isAbsolute(file.path)||!inside(file.path,join(REPO,'tools'))))fail('Manus repository-source test result is incomplete');
 }
-async function context(runDir,{allowSelectedVersion=null}={}) {
+async function context(runDir,{allowSelectedVersion=null,historical=false}={}) {
   const workflow=await load(join(runDir,'workflow.json'));
   if(workflow.schema!=='pcm-guarded-workflow/v1')fail('Unknown workflow record');
   const plan=await load(join(runDir,'release','release-plan.json'));
@@ -258,12 +260,31 @@ async function context(runDir,{allowSelectedVersion=null}={}) {
     const candidate=JSON.parse(await readFile(join(runDir,'candidate-identity.json'),'utf8'));
     if(resolve(plan.candidatePackage)!==resolve(workflow.packagePath)||plan.candidateManifestSha256!==workflow.candidateManifestSha256
       ||plan.allowlistSha256!==candidate.inputs.approvedChangesSha256)fail('Release plan does not bind the managed candidate');
-    if(workflow.candidateLifecycle.sourceWorktree){
+    if(workflow.candidateLifecycle.sourceWorktree&&!historical){
       const source=preparation.inputs.sourceRevision;
       if(!source)fail('Managed source revision is missing from preparation identity');
       const checked=await validateManagedSourceWorktree({repoRoot:REPO,deploymentRoot:dirname(dirname(dirname(dirname(runDir)))),preparationId:preparation.preparationId,sourceCommit:source.commit,sourceRef:source.ref});
       if(JSON.stringify(checked)!==JSON.stringify(workflow.candidateLifecycle.sourceWorktree))fail('Managed source worktree differs from the approved binding');
-    }else if(preparation.inputs.sourceRevision!==null)fail('Managed source worktree binding is missing');
+    }else if(!workflow.candidateLifecycle.sourceWorktree&&preparation.inputs.sourceRevision!==null)fail('Managed source worktree binding is missing');
+  }
+  if(historical){
+    const {paths,observedHashes}=lifecyclePreparation?.provenance??{};
+    if(!paths||!observedHashes||paths.baseline!==plan.baselinePath||paths.acceptance!==plan.acceptancePath||
+      observedHashes.acceptance!==plan.acceptanceSha256||
+      workflow.selection.sha256!==observedHashes.selection)fail('Historical baseline references do not bind the preparation');
+    await validatePreparationInputs(lifecyclePreparation,REPO,{historical:true});
+    const baselineBytes=await readFile(paths.baseline),acceptanceBytes=await readFile(paths.acceptance);
+    if(sha(baselineBytes)!==plan.baselineSha256)fail('Historical predecessor baseline changed');
+    const identity=await readBaselineIdentity(paths.baseline);
+    const acceptance=validateBaselineAcceptance({bytes:acceptanceBytes,baselineBytes,baselineHash:identity.hash,workerName:'newpurely',workerVersion:identity.version});
+    if(acceptance.status!=='ACCEPTED'||identity.version!==workflow.productionVersion)fail('Historical predecessor acceptance is invalid');
+    const candidate=await scanCandidate(workflow.packagePath);
+    if(sha(json({schema:'pcm-release-candidate-manifest/v1',files:candidate.files}))!==workflow.candidateManifestSha256)
+      fail('Historical candidate package changed');
+    const local=await readFile(join(runDir,'local-verification.json'));
+    if(!workflow.verificationFiles?.some(f=>resolve(f.path)===resolve(join(runDir,'local-verification.json'))&&f.sha256===sha(local)))
+      fail('Historical local verification is not bound');
+    return {workflow,plan,selected:null,sourceRootBindingSha256:null};
   }
   const selected=await readAcceptedSelection(workflow.selection.path);
   const sourceRootBindingSha256=await validateIndependentRouteEvidence(workflow,runDir,plan,await readFile(join(runDir,'workflow.json')));
@@ -1118,4 +1139,490 @@ export async function runWorkflowCli(argv) {
   const options={selectionPath:args['--selection'],changesPath:args['--changes'],approvedChangesPath:args['--approved-changes'],candidatePackagePath:args['--candidate-package'],candidateManifestSha256:args['--candidate-manifest-sha256'],runDir:args['--run-dir'],sourceRoot:args['--source-root'],approvedSourceCommit:args['--approved-source-commit'],approvedSourceBranch:args['--approved-source-branch'],authorizationPath:args['--authorization'],expectedVersionId:args['--version-id'],expectedSha256:args['--expected-sha256'],evidencePath:args['--evidence'],expectedHomepageTitle:args['--expected-homepage-title'],exceptionEvidencePath:args['--exception-evidence'],approvalText:args['--approval-text'],approver:args['--approver']};
   const operations={prepare:prepareWorkflow,'import-candidate':importCandidateWorkflow,verify:verifyWorkflow,upload:uploadWorkflow,'upload-approved':uploadWithOwnerConfirmation,recover:recoverWorkflow,'reconcile-approved-test':reconcileApprovedTestWorkflow,'bind-source-root':bindIndependentSourceRoot,'tooling-successor-challenge':toolingRootSuccessorChallengeWorkflow,'bind-tooling-successor':bindToolingRootSuccessor,'revalidate-upload':revalidateWorkflow,'recover-post-promotion':recoverPostPromotionWorkflow,'archive-expired-promotion-authorization':archiveExpiredPromotionAuthorization,preview:previewWorkflow,promote:promoteWorkflow,'promote-approved':promoteWithOwnerConfirmation,confirm:confirmWorkflow,closeout:closeoutWorkflow,report:async()=>{await context(options.runDir);return load(join(options.runDir,'summary.json'));}};
   return operations[action](options);
+}
+
+// Unified verification is deliberately separate from the consequential workflow
+// dispatch. Only the explicitly requested live adapter can perform GETs.
+async function collectCheckLive({stage,plan,workflow,runDir,releaseDir,uploaded,deploymentRoot},dependencies) {
+  if(!plan)fail('A release plan is required for live verification');
+  if(['NO_CHANGES','ROLLED_BACK'].includes(stage))return null;
+  const parent=join(deploymentRoot,'evidence','phase7-checks');
+  await ordinaryDirectoryForCheck(join(deploymentRoot,'evidence'));
+  await mkdir(parent).catch(error=>{if(error.code!=='EEXIST')throw error;});
+  await ordinaryDirectoryForCheck(parent);
+  const output=join(parent,randomUUID());await mkdir(output);
+  const result={output,preflight:null,uploaded:null,production:null,publicBytes:null};
+  if(['PREPARED','BEFORE_UPLOAD','UPLOADED','UPLOADED_INCOMPLETE','PREVIEW_VERIFIED','BEFORE_PROMOTION'].includes(stage)) {
+    const reportPath=join(output,'preflight.json');
+    const report=await (dependencies.runUnifiedPreflight??runUnifiedPreflight)({
+      baselineMode:'owner-attested',baselinePath:plan.baselinePath,acceptancePath:plan.acceptancePath,
+      packagePath:plan.candidatePackage,workerName:'newpurely',workerVersion:plan.productionVersion,
+      allowlistPath:join(runDir,'approved-changes.json'),reportPath
+    },{print:false,runVerifier:async paths=>{
+      const r=await productionVerifyForCheck({versionId:paths.workerVersion,evidencePath:paths.workerEvidencePath,
+        expectedSettings:paths.expectedSettings,rollbackVersion:paths.rollbackVersion,accountId:plan.account.id},dependencies.executableTrust);
+      return {...r,stdout:'',stderr:'',launchErrorType:r.errorType};
+    }});
+    result.preflight={reportPath,report,workerPath:report.workerVerificationEvidencePath??reportPath+'.worker-verification.json'};
+    if(uploaded) {
+      const version=await (dependencies.inspectUploadedVersion??inspectUploadedVersionForCheck)({
+        plan,versionId:uploaded.baseState.versionId,releaseDir
+      },{executableTrust:dependencies.executableTrust});
+      const path=join(output,'uploaded-version.json');
+      await save(path,{schema:'pcm-candidate-check-uploaded/v1',versionId:uploaded.baseState.versionId,
+        candidateManifestSha256:plan.candidateManifestSha256,releasePlanSha256:plan.releasePlanSha256,
+        verifiedAtUtc:new Date().toISOString(),evidence:version});
+      result.uploaded={path,record:version};
+    }
+  }else if(['PRODUCTION_PENDING','PRODUCTION_CONFIRMED','CLOSED'].includes(stage)) {
+    const post=await readPostPromotionState(releaseDir),baseline=await load(plan.baselinePath);
+    const path=join(output,'production.json');
+    const response=await (dependencies.verifyProduction??(options=>productionVerifyForCheck(options,dependencies.executableTrust)))({
+      versionId:post.state.versionId,worker:'newpurely',evidencePath:path,
+      expectedSettings:baseline.expected_settings,rollbackVersion:post.state.productionVersionBeforeUpload,
+      accountId:plan.account.id
+    });
+    result.production={path,exitCode:response.exitCode};
+    const version=await (dependencies.inspectUploadedVersion??inspectUploadedVersionForCheck)({
+      plan,versionId:uploaded.baseState.versionId,releaseDir
+    },{executableTrust:dependencies.executableTrust});
+    const versionPath=join(output,'uploaded-version.json');
+    await save(versionPath,{schema:'pcm-candidate-check-uploaded/v1',versionId:uploaded.baseState.versionId,
+      candidateManifestSha256:plan.candidateManifestSha256,releasePlanSha256:plan.releasePlanSha256,
+      verifiedAtUtc:new Date().toISOString(),evidence:version});
+    result.uploaded={path:versionPath,record:version};
+    if(['PRODUCTION_CONFIRMED','CLOSED'].includes(stage)) {
+      const record=await (dependencies.probeProduction??probeProductionBytes)(plan);
+      const path=join(output,'public-bytes.json');await save(path,record);result.publicBytes={path,record};
+    }
+  }
+  return result;
+}
+async function ordinaryDirectoryForCheck(path) {
+  const st=await lstat(path);
+  if(!st.isDirectory()||st.isSymbolicLink()||st.isReparsePoint?.()||resolve(await realpath(path)).toLowerCase()!==resolve(path).toLowerCase())
+    fail('Verification evidence directory must be an ordinary canonical directory');
+}
+function checkFreshTimestamp(value, maxAge=300000) {
+  const age=Date.now()-Date.parse(value??'');
+  if(!Number.isFinite(age)||age < -60000||age>maxAge)fail('Evidence is stale or has an invalid timestamp');
+}
+function validatePublicCheckRecord(record,plan,manifest) {
+  const paths=[...new Set([...(plan.smokeRequirements.routes??[]),
+    ...plan.approvedChanges.filter(c=>c.path.startsWith('site-copy/')).map(c=>'/'+c.path.slice(10))])].sort();
+  if(record?.status!=='PASS'||!Array.isArray(record.probes)||
+    JSON.stringify(record.probes.map(p=>p.path).sort())!==JSON.stringify(paths))fail('Production byte probe coverage differs');
+  checkFreshTimestamp(record.verifiedAtUtc,Number.MAX_SAFE_INTEGER);
+  for(const probe of record.probes) {
+    const assetPath='site-copy'+probe.path+(probe.path.endsWith('/')?'index.html':'');
+    const expected=manifest.files.find(f=>f.path===assetPath);
+    if(probe.status!==200||!/^[a-f0-9]{64}$/.test(probe.sha256??'')||
+      (expected && (probe.matchesRecordedBytes!==true||probe.comparisonSha256!==expected.sha256)))
+      fail('Production public bytes do not match the candidate manifest');
+  }
+}
+function validateLiveProduction(evidence,plan,state,baseline,uploadedVersion) {
+  if(evidence.schema!=='pcm-cloudflare-production-verification/v1')fail('Unsupported live production evidence schema');
+  validateAccountEvidence(evidence,plan.account.id,state.versionId);
+  checkFreshTimestamp(evidence.verified_at_utc);
+  const names=['active version and traffic','version identity','compatibility date','compatibility flags',
+    'binding names and types','version source fingerprint','versioned configuration scope','rollback version identity'];
+  const version=evidence.api_evidence?.find(e=>e.endpoint?.endsWith('/versions/'+state.versionId))?.result;
+  const deployment=evidence.api_evidence?.find(e=>/\/workers\/scripts\/[^/]+\/deployments(?:\?|$)/.test(e.endpoint??''))?.result?.deployments?.value?.[0];
+  if(evidence.expected_version_id!==state.versionId||evidence.expected_traffic_percentage!==100||
+    uploadedVersion?.status!=='PASS'||version?.script_etag?.value!==uploadedVersion.scriptEtag||
+    version?.redirects_sha256?.value!==baseline.expected_settings.redirects_sha256||
+    Object.entries(baseline.expected_settings.assets_config).some(([k,v])=>version?.asset_settings?.[k]?.value!==v)||
+    deployment?.id?.value!==state.productionDeploymentIdAfterPromotion||
+    deployment?.versions?.value?.length!==1||deployment.versions.value[0]?.version_id?.value!==state.versionId||
+    deployment.versions.value[0]?.percentage?.value!==100||
+    evidence.result!=='PASS'||evidence.checks?.length!==names.length||
+    names.some(name=>evidence.checks.filter(c=>c.name===name&&c.status==='PASS').length!==1)||
+    !compatibilityFlagsMatchEvidence(evidence,baseline.expected_settings.compatibility_flags)||
+    !evidence.api_evidence?.some(e=>e.endpoint?.endsWith('/versions/'+state.productionVersionBeforeUpload)&&
+      e.http_status===200&&e.success===true&&e.result?.id?.value===state.productionVersionBeforeUpload))
+    fail('Fresh production identity or rollback evidence does not match');
+}
+function checkResult(outcome='PASS',source='retained',justification=null){return {outcome,source,justification};}
+function once(fn){let pending;return (...args)=>pending??=Promise.resolve().then(()=>fn(...args));}
+async function postVersionForSelection(releaseDir){
+  return (await readPostPromotionState(releaseDir).catch(()=>null))?.state?.versionId??null;
+}
+async function historicalAcceptedSelection(deploymentRoot,closeout,session,selectionPath){
+  try{
+    const bytes=await session.read(selectionPath);
+    if(sha(bytes)===closeout.baselineSelectionSha256){
+      const selected=await readAcceptedSelection(selectionPath);
+      if(sha(await session.read(selected.baselinePath))!==closeout.baselineSha256)fail('Historical closeout baseline differs');
+      return {...selected,baselineSelectionSha256:sha(bytes)};
+    }
+  }catch(error){if(error.code!=='ENOENT')throw error;}
+  const accepted=join(deploymentRoot,'accepted');
+  const names=await readdir(accepted).catch(error=>error.code==='ENOENT'?[]:Promise.reject(error));
+  for(const name of names){
+    const dir=join(accepted,name),st=await lstat(dir);
+    if(!st.isDirectory()||st.isSymbolicLink()||st.isReparsePoint?.())continue;
+    const baselinePath=join(dir,'baseline.json'),acceptancePath=join(dir,'acceptance.json');
+    let b,a;
+    try{b=await session.read(baselinePath);a=await session.read(acceptancePath);}catch(error){if(error.code==='ENOENT')continue;throw error;}
+    if(sha(b)!==closeout.baselineSha256)continue;
+    const selection={schema:'pcm-baseline-selection/v1',baseline:{path:baselinePath,sha256:sha(b)},acceptance:{path:acceptancePath,sha256:sha(a)}};
+    if(sha(json(selection))!==closeout.baselineSelectionSha256)continue;
+    const identity=await readBaselineIdentity(baselinePath);
+    const acceptance=validateBaselineAcceptance({bytes:a,baselineBytes:b,baselineHash:identity.hash,workerName:'newpurely',workerVersion:identity.version});
+    if(acceptance.status!=='ACCEPTED')fail('Historical closeout baseline acceptance is invalid');
+    return {workerVersion:identity.version,baselinePath,baselineSelectionSha256:sha(json(selection))};
+  }
+  fail('Historical accepted baseline or original selection cannot be reconstructed from retained records');
+}
+export async function runUnifiedCandidateCheck(argv,dependencies={}) {
+  let candidateId=null,preparationId=null,stage='UNRESOLVED',format='text',live=false,session=null;
+  const formatIndex=argv.indexOf('--format');
+  if(formatIndex>=0&&argv.lastIndexOf('--format')===formatIndex&&argv[formatIndex+1]==='json')format='json';
+  const blockedReport=async()=>({format,report:buildReport({candidateId,preparationId,stage,
+    checks:[makeCheck('candidate-or-evidence-resolution','FAIL',{mandatory:false,
+      justification:'Candidate selection, lifecycle state or evidence could not be safely resolved.'})],blocked:true,live})});
+  try {
+    const args={};
+    for(let i=0;i<argv.length;i+=2){
+      if(!['--candidate-id','--live','--format','--stage'].includes(argv[i])||!argv[i+1]||
+        argv[i+1].startsWith('--')||Object.hasOwn(args,argv[i]))fail('Invalid check arguments');
+      args[argv[i]]=argv[i+1];
+    }
+    format=args['--format']??'text';
+    if(!['text','json'].includes(format)||!['true','false'].includes(args['--live']??'false')||
+      !/^cand-[a-f0-9]{64}$/.test(args['--candidate-id']??''))fail('Full candidate identity and valid options required');
+    candidateId=args['--candidate-id'];live=args['--live']==='true';
+    const deploymentRoot=dependencies.deploymentRoot??defaultDeploymentRoot();
+    const root=await phase6Root(deploymentRoot);
+    const initial=resolveUniqueIdentity(candidateId,await listPreparationRoots(root));
+    session=new EvidenceSession([deploymentRoot,REPO,...(dependencies.fixtureRoots??[])]);
+    await session.tree(initial.root);
+    await dependencies.afterSnapshot?.('captured'); // isolated test injection
+    const row=resolveUniqueIdentity(candidateId,await listPreparationRoots(root));
+    if(row.root!==initial.root||row.candidateId!==candidateId||row.lock||row.status.startsWith('BLOCKED_'))fail('Candidate has an unresolved operation');
+    preparationId=row.preparationId;
+    stage=selectStage(row.status,args['--stage']??(live&&row.status==='PREPARED_FOR_REVIEW'?'BEFORE_UPLOAD':
+      live&&row.status==='PREVIEW_VERIFIED_NOT_PROMOTED'?'BEFORE_PROMOTION':null));
+    const record=async(path,label,timeKey=null)=>{
+      const bytes=await session.read(path);
+      const doc=JSON.parse(bytes.toString('utf8'));
+      await session.read(path,label,timeKey?doc[timeKey]:null);return doc;
+    };
+    const artifacts=await validateLifecycleArtifacts(row.root);
+    const prep=artifacts.preparation,workflow=artifacts.workflow,runDir=row.runDir,releaseDir=join(runDir,'release');
+    if(prep.preparationId!==preparationId||artifacts.candidate.candidateId!==candidateId)fail('Candidate identity mismatch');
+    await record(join(row.root,'preparation-identity.json'),'preparation-identity','createdAtUtc');
+    await record(join(runDir,'candidate-identity.json'),'candidate-identity','createdAtUtc');
+    await record(join(runDir,'candidate-manifest.json'),'candidate-manifest');
+    const paths=prep.provenance.paths;
+    await session.read(paths.selection,'current-baseline-selection').catch(error=>{if(error.code!=='ENOENT')throw error;});
+    const selected=await readAcceptedSelection(paths.selection).catch(()=>null);
+    const historical=['CLOSED','ROLLED_BACK'].includes(stage) ||
+      Boolean(selected&&selected.workerVersion!==prep.inputs.selection.workerVersion &&
+        !(['PRODUCTION_PENDING','PRODUCTION_CONFIRMED'].includes(stage)&&selected.workerVersion===(await postVersionForSelection(releaseDir))));
+    if(historical&&['BEFORE_UPLOAD','BEFORE_PROMOTION'].includes(stage))fail('Historical candidates cannot be advanced');
+    if(historical)live=false; // Historical inspection never collects current operational evidence.
+    for(const [key,label] of [['selection','baseline-selection'],['baseline','accepted-baseline'],['acceptance','baseline-acceptance'],['request','change-request']]){
+      if(key==='selection'&&historical)continue;
+      await record(paths[key],label);
+    }
+    const request=JSON.parse((await session.read(paths.request)).toString('utf8'));
+    for(const change of request.changes??[])if(change.replacement)await session.read(change.replacement);
+    const baseline=JSON.parse((await session.read(paths.baseline)).toString('utf8'));
+    await session.tree(baseline.package.root);
+    const currentTooling=await verifyTrackedCheckout(REPO,{requireDependencies:true}).catch(error=>{if(!historical)throw error;return null;});
+    if(currentTooling)for(const f of currentTooling.files)await session.read(join(REPO,...f.path.split('/')));
+    const toolingCurrent=Boolean(currentTooling&&identityHash(currentTooling)===identityHash(prep.inputs.tooling));
+    if(!toolingCurrent&&!historical) {
+      const checks=await evaluateChecks(stage,{'candidate-identity':async()=>checkResult(),
+        'tooling-integrity':async()=>checkResult('STALE','retained')});
+      await session.stable();
+      return {format,report:buildReport({candidateId,preparationId,stage,checks,evidence:session.references(),live})};
+    }
+    const source=workflow.candidateLifecycle?.sourceWorktree;
+    let sourceTree=null;
+    if(source?.path&&!historical){
+      sourceTree=await verifyTrackedCheckout(source.path,{requireDependencies:true});
+      for(const f of sourceTree.files)await session.read(join(source.path,...f.path.split('/')));
+    }
+    const verifierPaths=[PRODUCTION_VERIFIER,join(dirname(PRODUCTION_VERIFIER),'CloudflareProductionVerifier.psm1')];
+    const executableTrust={verifierFiles:await Promise.all(verifierPaths.map(async path=>({path,sha256:sha(await session.read(path))})))};
+    const postStages=['PRODUCTION_PENDING','PRODUCTION_CONFIRMED','CLOSED'];
+    let contextPromise,uploadedPromise,livePromise,postPromise,smokePromise;
+    const post=()=>postPromise??=(async()=>{
+      const p=await readPostPromotionState(releaseDir);
+      if(p.state.stage!=='PROMOTED_VERIFIED'||p.state.postPromotionTrafficVerified!==true||
+        p.state.candidateManifestSha256!==artifacts.candidate.inputs.candidateManifestSha256)
+        fail('Post-promotion state is inconsistent');
+      return p.state;
+    })();
+    const ctx=()=>contextPromise??=(async()=>{
+      if(stage==='NO_CHANGES'){
+        await validatePreparationInputs(prep,REPO,{historical});
+        return {workflow,plan:null};
+      }
+      const selected=postStages.includes(stage)?(await post()).versionId:null;
+      return context(runDir,{allowSelectedVersion:selected,historical});
+    })();
+    const uploaded=()=>uploadedPromise??=(async()=>{
+      const {plan}=await ctx();
+      const checked=await readVerifiedReleaseForCheck(releaseDir);
+      const value=checked.selected;
+      if(checked.plan.releasePlanSha256!==plan.releasePlanSha256||
+        value.baseState.candidateManifestSha256!==plan.candidateManifestSha256||
+        value.baseState.releasePlanSha256!==plan.releasePlanSha256||
+        value.baseState.versionId===plan.productionVersion)fail('Uploaded state does not bind the candidate');
+      await record(join(releaseDir,'release-plan.json'),'release-plan','createdAtUtc');
+      await record(value.baseStatePath,'uploaded-state','uploadedAtUtc');
+      for(const [name,label] of [['upload-authorization.json','retained-upload-authorization'],
+        ['wrangler-upload-output.json','retained-upload-output'],['asset-upload-verification.json','retained-asset-verification']])
+        await record(join(releaseDir,name),label);
+      await session.tree(join(releaseDir,'upload-source'));
+      await verifyUploadedProvenanceForCheck({plan,baseState:value.baseState,releaseDir});
+      await resolveRollbackIdentities(plan);
+      return value;
+    })();
+    const liveBundle=()=>livePromise??=(async()=>{
+      if(!live)return null;
+      const c=await ctx();
+      const u=['UPLOADED','UPLOADED_INCOMPLETE','PREVIEW_VERIFIED','BEFORE_PROMOTION',...postStages].includes(stage)?await uploaded():null;
+      return (dependencies.collectLive??collectCheckLive)({stage,plan:c.plan,workflow:c.workflow,runDir,releaseDir,uploaded:u,deploymentRoot},{...dependencies,executableTrust});
+    })();
+    const livePreflight=once(async()=>{
+      const bundle=await liveBundle();if(!bundle?.preflight)return null;
+      const {report,reportPath,workerPath}=bundle.preflight,{plan}=await ctx();
+      const stored=await record(reportPath,'live-preflight','generatedAtUtc');
+      if(stored.schema!=='pcm-unified-deployment-preflight-owner-attested/v1')fail('Unsupported live preflight schema');
+      checkFreshTimestamp(stored.generatedAtUtc);
+      validatePreflightReport(stored,plan.productionVersion,plan.baselineClassification??null);
+      await resolveRollbackIdentities(plan);
+      if(JSON.stringify(stored.approvedChanges)!==JSON.stringify(plan.approvedChanges))fail('Live preflight change scope differs');
+      const worker=await record(workerPath,'live-production-evidence','verified_at_utc');
+      if(worker.schema!=='pcm-cloudflare-production-verification/v1')fail('Unsupported live production evidence schema');
+      validateAccountEvidence(worker,plan.account.id,plan.productionVersion);
+      if(worker.result!=='PASS'||report.status!==stored.status||
+        !worker.checks?.some(c=>c.name==='rollback version identity'&&c.status==='PASS')||
+        !worker.api_evidence?.some(e=>e.endpoint?.endsWith('/versions/'+plan.rollbackVersion)&&e.http_status===200&&e.success===true))
+        fail('Fresh production or rollback evidence is incomplete');
+      return {stored,worker};
+    });
+    const uploadedEvidence=once(async()=>{
+      const u=await uploaded(),{plan}=await ctx(),bundle=await liveBundle();
+      if(bundle?.uploaded){
+        const doc=await record(bundle.uploaded.path,'live-uploaded-version','verifiedAtUtc');
+        if(doc.schema!=='pcm-candidate-check-uploaded/v1'||doc.versionId!==u.baseState.versionId||
+          doc.candidateManifestSha256!==plan.candidateManifestSha256||doc.releasePlanSha256!==plan.releasePlanSha256)
+          fail('Live uploaded-version evidence does not bind the candidate');
+        const retained=await inspectRetainedUploadedForCheck({plan,baseState:u.baseState,releaseDir});
+        if(retained && (retained.scriptEtag!==doc.evidence?.scriptEtag||
+          retained.compatibilityDate!==doc.evidence?.compatibilityDate||
+          JSON.stringify(retained.bindings)!==JSON.stringify(doc.evidence?.bindings)))
+          fail('Live uploaded version differs from the bound retained version');
+        return doc.evidence;
+      }
+      if(live)return null; // A retained record cannot satisfy an explicitly live check.
+      const evidence=await inspectRetainedUploadedForCheck({plan,baseState:u.baseState,releaseDir,historical});
+      if(evidence)await record(u.baseState.uploadedVersionVerificationPath,'retained-uploaded-version');
+      return evidence;
+    });
+    const productionEvidence=once(async()=>{
+      if(historical){
+        const {plan}=await ctx(),state=await post();
+        const evidence=await record(join(releaseDir,'post-promotion-verification.json'),'historical-production','verified_at_utc');
+        const uploadedVersion=await uploadedEvidence();
+        if(!uploadedVersion?.scriptEtag)fail('Historical uploaded fingerprint is unavailable');
+        validateRetainedProductionForCheck({evidence,plan,versionId:state.versionId,
+          rollbackVersion:state.productionVersionBeforeUpload,settings:baseline.expected_settings,
+          scriptEtag:uploadedVersion.scriptEtag,deploymentId:state.productionDeploymentIdAfterPromotion});
+        return evidence;
+      }
+      const bundle=await liveBundle();if(!bundle?.production)return null;
+      const {plan}=await ctx(),state=await post();
+      const evidence=await record(bundle.production.path,'live-production','verified_at_utc');
+      if(bundle.production.exitCode!==0)fail('Production verifier did not pass');
+      validateLiveProduction(evidence,plan,state,baseline,await uploadedEvidence());return evidence;
+    });
+    const confirmation=once(async()=>{
+      const state=await post(),{plan}=await ctx(),c=await record(join(runDir,'production-confirmed.json'),'production-confirmation');
+      if(c.status!=='PRODUCTION_CONFIRMED_BASELINE_PENDING'||c.smoke?.versionId!==state.versionId||
+        c.smoke?.candidateManifestSha256!==plan.candidateManifestSha256||c.publicBytes?.status!=='PASS')
+        fail('Production confirmation does not bind the candidate');
+      return c;
+    });
+    const smoke=()=>smokePromise??=(async()=>{
+      const state=await post(),{plan,workflow}=await ctx(),c=await confirmation();
+      const result=await validateSmoke({evidencePath:c.smoke.evidencePath,plan,state,phase:'production',
+        policyOverride:await effectiveSmokePolicy(workflow,plan),sourceOwners:workflow.owners,
+        expectedHomepageTitle:state.previewSmokeExpectedHomepageTitle,releaseDir});
+      if(result.sha256!==c.smoke.sha256)fail('Production smoke hash changed');
+      await record(c.smoke.evidencePath,'production-smoke','verifiedAtUtc');return result;
+    })();
+
+    let localPromise,previewPromise,manifestPromise;
+    const manifest=()=>manifestPromise??=record(join(runDir,'candidate-manifest.json'),'candidate-manifest');
+    const local=()=>localPromise??=(async()=>{
+      const c=await ctx(),summary=await record(join(runDir,'summary.json'),'candidate-summary');
+      const verification=await record(join(runDir,'local-verification.json'),'local-verification');
+      await reconcileManagedSummary(artifacts,summary,c.plan,workflow,verification);
+      if(workflow.noChanges){
+        const zero=await record(join(runDir,'zero-change-verification.json'),'zero-change-verification');
+        validatePreflightReport(zero,workflow.productionVersion);
+      }
+      return verification;
+    })();
+    const preview=()=>previewPromise??=(async()=>{
+      const c=await ctx(),u=await uploaded();
+      const result=await validateManagedPreviewEvidence({releaseDir,plan:c.plan,workflow,uploaded:u});
+      await record(u.state.previewSmokeEvidencePath,'preview-smoke','verifiedAtUtc');
+      return result;
+    })();
+    const validators={
+      'candidate-identity':async()=>checkResult(),
+      'package-integrity':async()=>{await manifest();return checkResult();},
+      'baseline-integrity':async()=>{await ctx();return checkResult();},
+      'ownership-authority':async()=>{
+        if(historical){
+          const authorityPaths=['tools/route-page-ownership.mjs',...['route-ownership-authority.json','route-ownership-authority.sig',
+            'route-ownership-provenance.json','route-ownership-snapshot.json','route-ownership-owner-public-key.pem'].map(n=>'tools/deployment-preflight/'+n)];
+          for(const path of authorityPaths){
+            const bound=prep.inputs.tooling.files.find(f=>f.path===path);
+            if(!bound||sha(await session.read(join(REPO,...path.split('/'))))!==bound.sha256)
+              return checkResult('UNAVAILABLE');
+          }
+        }
+        const authority=await verifyProductionRouteOwnership(REPO);
+        if(!authority)fail('Ownership authority could not be verified');
+        return checkResult();
+      },
+      'tooling-integrity':async()=>{
+        if(historical&&(!Array.isArray(prep.inputs.tooling?.files)||identityHash(prep.inputs.tooling.files)!==prep.inputs.tooling.filesSha256))
+          fail('Historical tooling identity is incomplete');
+        return checkResult();
+      },
+      'source-integrity':async()=>{await ctx();return checkResult();},
+      'local-tests':async()=>{await local();return checkResult();},
+      'production-preflight':async()=>await livePreflight()?checkResult('PASS','live-get'):checkResult('UNAVAILABLE'),
+      'account-binding':async()=>await livePreflight()?checkResult('PASS','live-get'):checkResult('UNAVAILABLE'),
+      'uploaded-version':async()=>{
+        const e=await uploadedEvidence(),u=await uploaded();
+        if(!e)return checkResult('UNAVAILABLE');
+        if(e.versionId!==u.baseState.versionId||!e.scriptEtag||!e.compatibilityDate||!Array.isArray(e.bindings))
+          fail('Uploaded version evidence is inconsistent');
+        return checkResult(e.status==='MISMATCH'?'FAIL':'PASS',live?'live-get':'retained');
+      },
+      'uploaded-configuration':async()=>{
+        const e=await uploadedEvidence();
+        if(!e||e.status==='INCOMPLETE')return checkResult('UNAVAILABLE');
+        return checkResult(e.status==='PASS'?'PASS':'FAIL',live?'live-get':'retained');
+      },
+      'release-state-reconciliation':async()=>checkResult('UNAVAILABLE'),
+      'live-uploaded-version':async()=>{
+        const e=await uploadedEvidence();
+        if(!live||!e||e.status==='INCOMPLETE')return checkResult('UNAVAILABLE');
+        return checkResult(e.status==='PASS'?'PASS':'FAIL','live-get');
+      },
+      'release-plan-binding':async()=>{
+        const {plan}=await ctx(),u=await uploaded();
+        if(u.baseState.releasePlanSha256!==plan.releasePlanSha256)fail('Release plan differs');
+        return checkResult();
+      },
+      'protected-preview':async()=>{await preview();return checkResult();},
+      'smoke-evidence':async()=>{await preview();return checkResult();},
+      'post-promotion-state':async()=>{
+        const p=await post(),u=await uploaded(),{plan}=await ctx();
+        for(const name of ['promotion-authorization.json','wrangler-promotion-output.json'])
+          await record(join(releaseDir,name),'retained-'+name);
+        await verifyPromotionProvenanceForCheck({plan,postState:p,uploaded:u,releaseDir});
+        if(p.versionId!==u.baseState.versionId||p.releasePlanSha256!==plan.releasePlanSha256||
+          p.productionVersionBeforeUpload!==plan.productionVersion||!p.productionDeploymentIdAfterPromotion)
+          fail('Promotion does not bind the uploaded candidate');
+        return checkResult();
+      },
+      'production-live':async()=>await productionEvidence()?checkResult('PASS',historical?'retained':'live-get'):checkResult('UNAVAILABLE'),
+      'rollback-evidence':async()=>{
+        const evidence=await productionEvidence(),{plan}=await ctx(),state=await post();
+        if(!evidence)return checkResult('UNAVAILABLE');
+        const rollback=evidence.api_evidence?.find(e=>e.endpoint?.endsWith('/versions/'+state.productionVersionBeforeUpload));
+        if(state.productionVersionBeforeUpload!==plan.productionVersion||rollback?.http_status!==200||
+          rollback.success!==true||rollback.result?.id?.value!==plan.productionVersion)fail('Rollback identity evidence is incomplete');
+        return checkResult('PASS',historical?'retained':'live-get');
+      },
+      'production-confirmation':async()=>{await confirmation();return checkResult();},
+      'production-smoke':async()=>{await smoke();return checkResult();},
+      'public-byte-checks':async()=>{
+        const {plan}=await ctx(),m=await manifest();
+        const b=await liveBundle();
+        if(b?.publicBytes){
+          const value=await record(b.publicBytes.path,'live-public-bytes','verifiedAtUtc');
+          checkFreshTimestamp(value.verifiedAtUtc);validatePublicCheckRecord(value,plan,m);
+          return checkResult('PASS','live-get');
+        }
+        const c=await confirmation();validatePublicCheckRecord(c.publicBytes,plan,m);return checkResult();
+      },
+      'rollback-availability':async()=>{
+        const e=postStages.includes(stage)?await productionEvidence():await livePreflight();
+        return e?checkResult('PASS','live-get'):checkResult('UNAVAILABLE');
+      },
+      'baseline-acceptance':async()=>{
+        const {plan,workflow}=await ctx(),p=await post(),close=await record(join(runDir,'release-closeout.json'),'release-closeout');
+        const selected=historical?await historicalAcceptedSelection(deploymentRoot,close,session,workflow.selection.path):await readAcceptedSelection(workflow.selection.path);
+        const baseline=await record(selected.baselinePath,'selected-production-baseline');
+        if(selected.workerVersion!==p.versionId||baseline.package?.linked_version_id!==p.versionId||
+          baseline.production_evidence?.retained_release?.manifest?.sha256!==plan.candidateManifestSha256)
+          fail('Selected baseline does not bind this release');
+        return checkResult();
+      },
+      'closeout-record':async()=>{
+        const c=await record(join(runDir,'release-closeout.json'),'release-closeout','closedAtUtc');
+        const p=await post(),{plan,workflow}=await ctx(),selected=historical?await historicalAcceptedSelection(deploymentRoot,c,session,workflow.selection.path):await readAcceptedSelection(workflow.selection.path);
+        if(c.schema!=='pcm-release-closeout/v1'||c.status!=='FULLY_VERIFIED_AND_CLOSED'||c.fullyVerifiedAndClosed!==true||
+          c.versionId!==p.versionId||c.deploymentId!==p.productionDeploymentIdAfterPromotion||c.trafficPercentage!==100||
+          c.candidateManifestSha256!==plan.candidateManifestSha256||c.baselineSelectionSha256!==(historical?selected.baselineSelectionSha256:sha(await session.read(workflow.selection.path)))||
+          c.baselineSha256!==sha(await readFile(selected.baselinePath)))fail('Closeout record does not bind the accepted baseline');
+        return checkResult();
+      },
+      'rollback-record':async()=>{
+        const c=await record(join(releaseDir,'release-state-post-rollback.json'),'rollback-state'),{plan}=await ctx();
+        const u=await uploaded();
+        if(c.schema!=='pcm-guarded-release-state/v1'||c.stage!=='ROLLED_BACK_VERIFIED'||c.postRollbackTrafficVerified!==true||
+          c.candidateManifestSha256!==plan.candidateManifestSha256||c.releasePlanSha256!==plan.releasePlanSha256||
+          c.versionId!==u.baseState.versionId||c.rollbackVersion!==plan.productionVersion||
+          c.rollbackAuthorizationSha256!==sha(await session.read(join(releaseDir,'rollback-authorization.json'))))
+          fail('Rollback record does not bind the verified release');
+        const auth=await record(join(releaseDir,'rollback-authorization.json'),'retained-rollback-authorization');
+        const before=await record(join(releaseDir,'pre-rollback-verification.json'),'retained-pre-rollback','verified_at_utc');
+        const evidence=await record(join(releaseDir,'post-rollback-verification.json'),'retained-rollback-verification','verified_at_utc');
+        const output=await record(join(releaseDir,'wrangler-rollback-output.json'),'retained-rollback-output');
+        const uploadedVersion=await uploadedEvidence();
+        await verifyRollbackProvenanceForCheck({plan,uploaded:u,releaseDir,settings:baseline.expected_settings,uploadedVersion});
+        return checkResult();
+      }
+    };
+    const checks=await evaluateChecks(stage,validators,{live});
+    const limitations=[];
+    if(checks.find(c=>c.id==='local-tests')?.outcome==='PASS'){
+      const {plan}=await ctx();
+      const accepted=plan?.acceptedLimitations??baselineAcceptedLimitations(JSON.parse((await session.read(paths.baseline)).toString('utf8')));
+      for(const item of accepted??[])if(typeof item==='string')limitations.push(item);
+      if(limitations.includes('historical-asset-inventory-owner-attested'))
+        checks.push(makeCheck('historical-asset-inventory','INAPPLICABLE',{mandatory:false,
+          justification:'historical-asset-inventory-owner-attested'}));
+    }
+    await dependencies.beforeFinalValidation?.(); // isolated mutation-test injection
+    if(!historical){
+      const finalTooling=await verifyTrackedCheckout(REPO,{requireDependencies:true});
+      if(identityHash(finalTooling)!==identityHash(currentTooling))fail('Tooling or Git identity changed during verification');
+      if(sourceTree&&identityHash(await verifyTrackedCheckout(source.path,{requireDependencies:true}))!==identityHash(sourceTree))
+        fail('Source or dependency identity changed during verification');
+    }
+    await session.stable();
+    const report=buildReport({candidateId,preparationId,stage,checks,limitations,evidence:session.references(),live,
+      currentEligibilityAllowed:!historical,identityContext:{boundBaselineVersion:prep.inputs.selection.workerVersion,
+        currentBaselineVersion:selected?.workerVersion??null,currentToolingMatches:toolingCurrent}});
+    if(historical)report.historicalValidity=report.result.startsWith('PASS')?'VALID':report.result==='FAIL'||report.result==='BLOCKED'?'FAILED':'INCOMPLETE';
+    return {format,report};
+  }catch(error){
+    return blockedReport();
+  }
 }

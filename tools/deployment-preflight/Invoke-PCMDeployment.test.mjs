@@ -161,3 +161,41 @@ test('entry point rejects Node preload and module search overrides before starti
     assert.match(result.stderr,/NODE_OPTIONS|NODE_PATH/);
   }
 });
+
+test('check accepts PowerShell 5.1 argument arrays and returns blocked for invalid identities',async()=>{
+  const result=await invokePowerShell(command("-Action check -RunnerArguments @('--candidate-id','invalid','--format','json')"));
+  assert.equal(result.status,2,result.stderr);
+  const report=JSON.parse(result.stdout);
+  assert.equal(report.schema,'pcm-candidate-verification/v1');
+  assert.equal(report.result,'BLOCKED');
+  assert.equal(report.authorization,'NOT_EVALUATED');
+});
+test('check rejects missing inputs and cannot invoke consequential actions',async()=>{
+  const missing=await invokePowerShell(command('-Action check'));
+  assert.equal(missing.status,2);
+  assert.match(missing.stderr,/missing required runner input/);
+  const invalid=await invokePowerShell(command("-Action check -RunnerArguments @('--candidate-id','invalid','--action','promote','--format','json')"));
+  assert.equal(invalid.status,2);
+  assert.equal(JSON.parse(invalid.stdout).result,'BLOCKED');
+});
+test('Windows PowerShell 5.1 propagates every check exit code from an isolated runner',async()=>{
+  const root=join(tempRoot,'exit-fixture'),tools=join(root,'tools'),source=join(repoRoot,'tools');
+  await mkdir(root);
+  await cp(source,tools,{recursive:true,filter:path=>!/[\\/]node_modules(?:[\\/]|$)/i.test(path)});
+  const dep=join(tools,'deployment-preflight','node_modules');await mkdir(dep,{recursive:true});
+  for(const name of ['parse5','entities'])await cp(join(source,'deployment-preflight','node_modules',name),join(dep,name),{recursive:true});
+  const fixtureEntry=join(tools,'deployment-preflight','Invoke-PCMDeployment.ps1');
+  const runner=join(tools,'deployment-preflight','guarded-deployment-runner.mjs');
+  await writeFile(fixtureEntry,(await readFile(fixtureEntry,'utf8')).replace("C:\\Users\\HP\\PCM-website",root.replaceAll("'","''")));
+  const code=await readFile(runner,'utf8'),needle='const {runUnifiedCandidateCheck}=await import(\'./deployment-workflow.mjs\');';
+  assert.ok(code.includes(needle));
+  await writeFile(runner,code.replace(needle,"process.exit(Number(process.env.PCM_FIXTURE_EXIT));"+needle));
+  for(const args of [['init','-q'],['add','.'],['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','isolated exit fixture']]){
+    const r=spawnSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);
+  }
+  for(const exit of [0,1,2,3,4]){
+    const body=`& ${psQuote(fixtureEntry)} -Action check -RunnerArguments @('--candidate-id','cand-${'a'.repeat(64)}')\nexit $LASTEXITCODE\n`;
+    const r=await invokePowerShell(body,{env:{...process.env,PCM_FIXTURE_EXIT:String(exit)}});
+    assert.equal(r.status,exit,r.stderr);
+  }
+});

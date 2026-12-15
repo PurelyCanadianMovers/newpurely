@@ -18,7 +18,7 @@ through the normal approved dependency initialization first. An offline cache
 miss leaves the preparation reserved for inspection.
 
 ```powershell
-$entry = 'C:\Users\HP\PCM-website\tools\deployment-preflight\Invoke-PCMDeployment.ps1'
+$entry = (Resolve-Path '.\tools\deployment-preflight\Invoke-PCMDeployment.ps1').Path
 $request = 'C:\Users\HP\PCM-deployment\requests\EXACT-request.json'
 & $entry -Action prepare -RunnerArguments @('--changes', $request)
 & $entry -Action list
@@ -482,3 +482,139 @@ entry point, bootstrap, pins and verifier. Existing Wrangler plan and upload
 guards remain in force.
 
 Node preload and module-search overrides (NODE_OPTIONS and NODE_PATH) must be unset for guarded execution.
+
+
+## Phase 7 unified candidate verification
+
+Use the permanent Windows PowerShell entry point with a full candidate ID.
+The default reads retained evidence only and makes no network requests or
+release-state changes.
+
+```powershell
+$entry = 'C:\Users\HP\PCM-website\tools\deployment-preflight\Invoke-PCMDeployment.ps1'
+& $entry -Action check -RunnerArguments @('--candidate-id', $candidateId)
+& $entry -Action check -RunnerArguments @('--candidate-id', $candidateId, '--format', 'json')
+& $entry -Action check -RunnerArguments @('--candidate-id', $candidateId, '--live', 'true')
+```
+
+The last command explicitly requests fresh authenticated GET-only checks.
+It can create a new uniquely named evidence directory under
+PCM-deployment/evidence/phase7-checks. Delegated preflight and production
+verifiers write their normal evidence there. Production byte probes also use
+GET. Existing evidence, candidate payloads and release state are unchanged.
+No check generates or consumes an approval. No upload, promotion, rollback
+or baseline acceptance is performed. Use the existing separate guarded
+approval workflows for consequential operations.
+
+The lifecycle determines the stage. An explicit --stage may select the current
+stage or BEFORE_UPLOAD from PREPARED, or BEFORE_PROMOTION from
+PREVIEW_VERIFIED. With --live true those two stages are selected automatically
+for prepared and preview-verified candidates. A retained-only report cannot
+satisfy a mandatory live check. Unknown, locked or uncertain states fail closed.
+Completed, rolled-back and superseded candidates can be inspected against their
+original bound baseline and retained evidence. Historical validity does not
+grant current eligibility. Changed tooling makes an active candidate stale.
+An incomplete upload remains ineligible until
+the existing guarded recovery or revalidation procedure resolves its state.
+
+### Mandatory checks by stage
+
+All stages require candidate identity, package integrity, baseline integrity,
+signed ownership authority, tooling integrity, source integrity and local tests.
+The following checks are added to that common set.
+
+| Stage | Additional mandatory checks |
+| --- | --- |
+| PREPARED, NO_CHANGES | None |
+| BEFORE_UPLOAD | Production preflight, account binding, rollback availability |
+| UPLOADED | Uploaded version, release-plan binding, uploaded configuration |
+| UPLOADED_INCOMPLETE | Uploaded checks and release-state reconciliation |
+| PREVIEW_VERIFIED | Uploaded checks, protected preview, smoke evidence |
+| BEFORE_PROMOTION | Preview-verified checks, fresh production preflight, account binding, live uploaded version, rollback availability |
+| PRODUCTION_PENDING | Uploaded checks, post-promotion state, live production, rollback availability |
+| PRODUCTION_CONFIRMED | Uploaded checks, post-promotion state, production verification, production confirmation, production smoke, public byte checks, rollback evidence |
+| CLOSED | Production-confirmed checks, baseline acceptance, closeout record |
+| ROLLED_BACK | Verified rollback record |
+
+The existing risk-derived smoke policy and validators determine required
+browser and HTTP evidence. Ambiguous or functional changes retain the
+conservative policy. Smoke validation retains the bounded collection,
+finalization, clock-skew and bundle-age rules. Authenticated production
+evidence must be fresh within five minutes. Historical asset inventory
+attestation remains an accepted limitation where applicable.
+
+### Report and exit codes
+
+JSON uses schema pcm-candidate-verification/v1. It includes candidateId,
+preparationId, stage, result, technicalEligibility, authorization, mode,
+nextPermittedAction, mandatoryChecks, contextualChecks, acceptedLimitations,
+evidence and exitCode. Evidence references contain a source label, SHA-256,
+observedAtUtc and ageSeconds when known. Check outcomes are PASS, FAIL, STALE,
+UNAVAILABLE and INAPPLICABLE. An inapplicable check requires a stated policy
+justification and cannot satisfy a mandatory check. Authorization is always
+NOT_EVALUATED. A technical review result confers no permission.
+
+| Result | Exit | Meaning |
+| --- | --- | --- |
+| PASS | 0 | All mandatory checks passed |
+| PASS_WITH_ACCEPTED_LIMITATIONS | 0 | All mandatory checks passed with recorded accepted limitations |
+| FAIL | 1 | A check failed |
+| BLOCKED | 2 | State, schema, selection or evidence consistency could not be trusted |
+| INCOMPLETE | 3 | Mandatory evidence is unavailable or inapplicable |
+| STALE | 4 | Mandatory evidence is stale |
+
+Structural blocking takes precedence, followed by mandatory failure, mandatory
+staleness, then missing or inapplicable mandatory evidence. A contextual
+failure also prevents success. Accepted limitations never override a failed
+mandatory check. Validation and byte snapshots are reused only during one
+invocation; watched files and directory membership are rechecked before the
+report is returned. The report is not a release-state authority. Consequential
+operations still require their own fresh checks and separate owner approvals.
+Shared consequential-operation locking remains a Phase 8 requirement.
+
+Uploaded-stage checks also validate the retained upload approval's original
+scope and recorded time, the upload output, asset verification and the complete
+staged payload. Older records without a verifiable upload timestamp or bound
+receipts remain inspectable but cannot establish eligibility through check.
+
+Post-promotion checks also validate the retained promotion approval scope,
+release-state binding and successful Wrangler output. The original promotion
+record does not independently timestamp the operation. Live production
+verification is required for a current production result.
+
+### Historical inspection and recovery boundaries
+
+The check validates the original preparation, baseline, acceptance and retained
+release records under supported schemas. It reports historical validity and
+current baseline/tooling identity separately. Closed, rolled-back and
+superseded candidates remain ineligible for further release operations. Historical
+inspection does not execute the historical tooling or collect live evidence.
+Incomplete historical bindings remain incomplete. The existing guarded recovery
+procedures govern uncertain operations. Orphaned output, staging, authorization,
+receipt, confirmation and closeout artifacts block a new preparation-stage action.
+
+Retained rollback evidence is checked against the original release context,
+authorization window, both version observations, output and configuration.
+Historical approval expiry is evaluated at the recorded operation time. It grants
+no permission for another operation. Retained production evidence must satisfy
+the applicable production verification contract. The report's authorization is
+always NOT_EVALUATED, with an explicit authorization notice in both formats.
+INAPPLICABLE is limited to an explicitly registered contextual policy and its
+allowed stages and limitation. Mandatory evidence cannot be waived this way.
+
+### Snapshot and executable boundaries
+
+The candidate tree is inventoried before stage derivation. Watched file bytes
+and directory membership are checked again before returning a result. Current
+source, tooling, Git and dependency identities and baseline selection are
+rechecked for current eligibility. A changed snapshot fails closed. These checks
+cannot prevent changes after the final read. Phase 8 must introduce shared locks
+for consequential operations and revalidate immediately before each operation.
+
+Live check execution pins the repository verifier script and module to the
+validated checkout, uses the fixed Windows PowerShell location, and validates
+the plan-pinned Wrangler bundle before credential handoff. The fixed version-view
+bootstrap accepts built-in Node modules only. An incompatible bundle fails
+closed. Windows, Node, Git and the reviewed checkout remain trust anchors.
+No owner key is needed for inspection. Protected filesystem access and review
+of changes to the guard and verifier remain necessary.

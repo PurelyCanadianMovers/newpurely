@@ -609,3 +609,101 @@ test('import rejects an explicitly declared redirect when the Worker diff also c
   await assert.rejects(importCandidateWorkflow({selectionPath:f.options.selectionPath,changesPath,approvedChangesPath:allowPath,candidatePackagePath:candidateRoot,candidateManifestSha256:manifestSha,runDir},f.deps),/declared Worker redirect must be bound to verified literal redirect entries and handler behavior/);
   await assert.rejects(stat(runDir),{code:'ENOENT'});
 });
+
+test('unified check validates retained upload provenance and rejects changed staging or receipts',async t=>{
+  const f=await uploadedFixture(t);
+  const {verifyUploadedProvenanceForCheck}=await import('./guarded-deployment-runner.mjs');
+  const plan=await load(join(f.releaseDir,'release-plan.json')),baseState=await load(join(f.releaseDir,'release-state.json'));
+  const verify=()=>verifyUploadedProvenanceForCheck({plan,baseState,releaseDir:f.releaseDir});
+  assert.equal(await verify(),true);
+  for(const path of [join(f.releaseDir,'wrangler-upload-output.json'),join(f.releaseDir,'asset-upload-verification.json'),
+    join(f.releaseDir,'upload-authorization.json'),join(f.releaseDir,'upload-source','wrangler.toml')]){
+    const bytes=await readFile(path);
+    await writeFile(path,Buffer.concat([bytes,Buffer.from('\nchanged')]));
+    await assert.rejects(verify());
+    await writeFile(path,bytes);
+  }
+  const wrong={...baseState,productionVersionBeforeUpload:uploaded};
+  await assert.rejects(()=>verifyUploadedProvenanceForCheck({plan,baseState:wrong,releaseDir:f.releaseDir}));
+  assert.equal(f.uploadCount(),1);
+});
+
+test('unified check validates retained promotion provenance without consuming approval',async t=>{
+  const f=await promotedFixture(t);
+  const {verifyPromotionProvenanceForCheck,readGuardedUploadedState}=await import('./guarded-deployment-runner.mjs');
+  const plan=await load(join(f.releaseDir,'release-plan.json')),postState=await load(join(f.releaseDir,'release-state-post-promotion.json'));
+  const uploaded=await readGuardedUploadedState(f.releaseDir);
+  const verify=()=>verifyPromotionProvenanceForCheck({plan,postState,uploaded,releaseDir:f.releaseDir});
+  const authPath=join(f.releaseDir,'promotion-authorization.json'),auth=await readFile(authPath);
+  assert.equal(await verify(),true);
+  assert.deepEqual(await readFile(authPath),auth);
+  for(const path of [authPath,join(f.releaseDir,'wrangler-promotion-output.json')]){
+    const bytes=await readFile(path);await writeFile(path,'{}');
+    await assert.rejects(verify());await writeFile(path,bytes);
+  }
+  await assert.rejects(()=>verifyPromotionProvenanceForCheck({plan,postState:{...postState,rollbackVersion:uploaded.baseState.versionId},uploaded,releaseDir:f.releaseDir}));
+});
+
+test('live check rejects altered executable dependencies before credential handoff',async t=>{
+  const f=await fixture(t);
+  const {validateCheckWrangler,validateCheckExecutableChain,PRODUCTION_VERIFIER,inspectUploadedVersionForCheck,runAuthenticatedWrangler}=await import('./guarded-deployment-runner.mjs');
+  const verifierFiles=await Promise.all([PRODUCTION_VERIFIER,join(dirname(PRODUCTION_VERIFIER),'CloudflareProductionVerifier.psm1')].map(async path=>({path,sha256:sha(await readFile(path))})));
+  const trust={verifierFiles},dist=join(f.root,'cli.js'),external=join(f.root,'unpinned.cjs'),sentinel=join(f.root,'executed');
+  await writeFile(dist,'module.exports = 1;');
+  const info={dist,sha256:sha(await readFile(dist))};
+  assert.equal(await validateCheckWrangler(trust,info,{expectedDist:dist}),dist);
+  await writeFile(dist,'module.exports = 2;');
+  await assert.rejects(validateCheckWrangler(trust,info,{expectedDist:dist}),/fingerprint/);
+  await assert.rejects(validateCheckExecutableChain({verifierFiles:verifierFiles.map(f=>({...f,sha256:'0'.repeat(64)}))}),/fingerprint/);
+  let called=0;
+  await assert.rejects(inspectUploadedVersionForCheck({plan:{productionVersion:version,wranglerIntegrity:info},versionId:uploaded,releaseDir:f.root},
+    {executableTrust:trust,viewVersion:()=>{called++;}}));
+  assert.equal(called,0);
+  await writeFile(external,`require('node:fs').writeFileSync(${JSON.stringify(sentinel)},'bad');`);
+  await writeFile(dist,`require(${JSON.stringify(external)});`);
+  let payload;
+  runAuthenticatedWrangler(dist,['versions','view',uploaded,'--name','newpurely','--json'],f.root,{
+    accountId:'87d37152261b38bd2744258ef6120ec7',versionView:true,checkExecutableTrust:true,
+    spawnWrapperSync:(_exe,_args,opts)=>{payload=JSON.parse(Buffer.from(opts.env.PCM_WRANGLER_PAYLOAD,'base64').toString());return {status:1};}
+  });
+  const result=spawnSync(process.execPath,['-e',payload.fixedViewGuard,'--',dist,'versions','view',uploaded,'--name','newpurely','--json'],{encoding:'utf8'});
+  assert.notEqual(result.status,0);assert.match(result.stderr,/Unpinned module/);
+  await assert.rejects(stat(sentinel),{code:'ENOENT'});
+  await writeFile(dist,`const path=require('node:path'); if(require.main===module) console.log(path.basename(process.argv[1])+':'+process.argv[2]);`);
+  const allowed=spawnSync(process.execPath,['-e',payload.fixedViewGuard,'--',dist,'versions','view',uploaded,'--name','newpurely','--json'],{encoding:'utf8'});
+  assert.equal(allowed.status,0,allowed.stderr);assert.match(allowed.stdout,/cli\.js:versions/);
+});
+
+test('retained rollback verifies original approval, identity and full production evidence',async t=>{
+  const f=await promotedFixture(t),{rollbackRelease,readVerifiedReleaseForCheck,verifyRollbackProvenanceForCheck,inspectRetainedUploadedForCheck}=await import('./guarded-deployment-runner.mjs');
+  const auth=await approval(f,'ROLLBACK',{rollback_version:version,expected_active_version:uploaded,target_version:version,accepted_limitations:[]});
+  markBaselineVerificationPass(f);
+  const originalProduction=structuredClone(f.evidence),candidateProduction=productionEvidence(f);
+  const withoutRollback=e=>({...structuredClone(e),verified_at_utc:new Date().toISOString(),result:'PASS',checks:e.checks.filter(c=>c.name!=='rollback version identity')});
+  let calls=0;
+  await rollbackRelease({releaseDir:f.releaseDir,authorizationPath:auth},{
+    deployVersion:async()=>{calls++;return {exitCode:0,stdout:`Deployed newpurely version ${version} at 100%`};},
+    verifyProduction:async({versionId,evidencePath})=>{
+      const evidence=withoutRollback(versionId===uploaded?candidateProduction:originalProduction);
+      await save(evidencePath,evidence);return {exitCode:0,evidence};
+    }
+  });
+  assert.equal(calls,1);
+  const {plan,selected:uploadedState}=await readVerifiedReleaseForCheck(f.releaseDir);
+  const uploadedVersion=await inspectRetainedUploadedForCheck({plan,baseState:uploadedState.baseState,releaseDir:f.releaseDir,historical:true});
+  const verify=()=>verifyRollbackProvenanceForCheck({plan,uploaded:uploadedState,releaseDir:f.releaseDir,settings:f.baseline.expected_settings,uploadedVersion});
+  assert.equal(await verify(),true);
+  for(const name of ['rollback-authorization.json','pre-rollback-verification.json','post-rollback-verification.json','wrangler-rollback-output.json']){
+    const path=join(f.releaseDir,name),bytes=await readFile(path);
+    try{await writeFile(path,'{}');await assert.rejects(verify(),undefined,name);}
+    finally{await writeFile(path,bytes);}
+  }
+  const path=join(f.releaseDir,'rollback-authorization.json'),bytes=await readFile(path);
+  const altered=JSON.parse(bytes);altered.release_plan_sha256='0'.repeat(64);
+  await save(path,altered);
+  const statePath=join(f.releaseDir,'release-state-post-rollback.json'),stateBytes=await readFile(statePath);
+  try{
+    const state=JSON.parse(stateBytes);state.rollbackAuthorizationSha256=sha(await readFile(path));await save(statePath,state);
+    await assert.rejects(verify(),/authorization does not match/i);
+  }finally{await writeFile(path,bytes);await writeFile(statePath,stateBytes);}
+});

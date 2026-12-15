@@ -257,12 +257,12 @@ export function validatePreparationIdentity(record) {
   return true;
 }
 
-export async function validatePreparationInputs(record, repoRoot, { allowSelectionChange = false, allowToolingSuccessor = false } = {}) {
+export async function validatePreparationInputs(record, repoRoot, { allowSelectionChange = false, allowToolingSuccessor = false, historical = false } = {}) {
   validatePreparationIdentity(record);
   const paths = record.provenance?.paths, observed = record.provenance?.observedHashes;
   if (!paths || !observed || !samePath(paths.repository, repoRoot)) fail('Preparation operational provenance does not match this repository');
   for (const key of ['selection', 'baseline', 'acceptance', 'request']) {
-    if (key === 'selection' && allowSelectionChange) continue;
+    if (key === 'selection' && (allowSelectionChange || historical)) continue;
     await ordinaryFile(paths[key]);
     if (sha(await readFile(paths[key])) !== observed[key]) fail(`Preparation ${key} changed after reservation`);
   }
@@ -270,9 +270,11 @@ export async function validatePreparationInputs(record, repoRoot, { allowSelecti
   if(identityHash(selectionIdentity)!==identityHash(record.inputs.selection))fail('Accepted baseline payload identity changed');
   const request = await canonicalRequest(paths.request, repoRoot);
   if (identityHash(request.identity) !== identityHash(record.inputs.request)) fail('Preparation request or replacement bytes changed');
-  const currentTooling=await toolingFingerprint(repoRoot);
-  if (!allowToolingSuccessor && identityHash(currentTooling) !== identityHash(record.inputs.tooling))
-    fail('Deployment tooling identity changed without an approved successor');
+  if (!historical) {
+    const currentTooling=await toolingFingerprint(repoRoot);
+    if (!allowToolingSuccessor && identityHash(currentTooling) !== identityHash(record.inputs.tooling))
+      fail('Deployment tooling identity changed without an approved successor');
+  }
   return true;
 }
 export function validateCandidateIdentity(record) {
@@ -350,11 +352,18 @@ export async function listPreparationRoots(phase6Root) {
       if (previewState.previewBaseReleaseStateSha256 !== sha(await readFile(selectedPath))) previewState = null;
     }
     const lock = await readRecord(join(root, 'preparation.lock.json')).catch(error => error.code === 'ENOENT' ? null : Promise.reject(error));
+    // Include interrupted operations whose authorization or final state was lost.
+    // A release plan and the prepared package are ordinary preparation outputs.
     const operationMarkers = {};
-    for (const [key, file] of [['upload','upload-authorization.json'],['promotion','promotion-authorization.json'],['rollback','rollback-authorization.json']]) {
-      const path = join(runDir, 'release', file);
-      try { await ordinaryFile(path); operationMarkers[key] = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    const releaseNames = await readdir(join(runDir,'release')).catch(error => error.code === 'ENOENT' ? [] : Promise.reject(error));
+    for (const file of releaseNames) {
+      if (/^(?:upload-authorization.*|upload-source|wrangler-upload-output\.json|asset-(?:upload-(?:guard|verification)|request-verification).*|uploaded-version-verification.*|uploaded-version-revalidation.*|release-state(?:-revalidated|-upload-failed)?\.json|upload-(?:recovery|receipt).*|owner-authorization-upload.*)/i.test(file)) operationMarkers.upload=true;
+      if (/^(?:promotion-authorization.*|owner-authorization-promote.*|wrangler-promotion-output\.json|post-promotion-.*|release-state-post-promotion.*|promotion-(?:recovery|receipt).*)/i.test(file)) operationMarkers.promotion=true;
+      if (/^(?:rollback-authorization.*|wrangler-rollback-output\.json|(?:pre|post)-rollback-.*|release-state-post-rollback.*)/i.test(file)) operationMarkers.rollback=true;
     }
+    const runNames=await readdir(runDir).catch(error=>error.code==='ENOENT'?[]:Promise.reject(error));
+    if(runNames.some(file=>/^(?:production-confirmed|production-confirmation|release-closeout|baseline-acceptance|(?:new-)?baseline-draft|post-promotion-verification|post-rollback-verification)(?:[.-]|$)/i.test(file)))
+      operationMarkers.promotion=true;
     const lifecycle = deriveLifecycleState({ summary, releaseState, promotedState, previewState, rollbackState, failedState, operationMarkers, productionConfirmed, closeout, preparationStatus: lock ? 'PREPARING' : null });
     const changes = workflow?.changes ?? preparation?.inputs?.request?.changes ?? [];
     rows.push({ preparationId: preparation?.preparationId ?? name, candidateId: candidate?.candidateId ?? null, createdAtUtc: candidate?.provenance?.createdAtUtc ?? preparation?.provenance?.createdAtUtc ?? null, status: lifecycle, requestedChanges: changes.map(change => change.path), changeSummary: changes.slice(0,3).map(change => ({path:change.path,reason:change.reason})), nextAction: candidate ? nextAction(lifecycle) : 'inspect incomplete preparation; preserve records; use explicit recovery or a distinct request', root, runDir, lock });
