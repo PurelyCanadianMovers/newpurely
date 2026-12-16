@@ -15,6 +15,8 @@ param(
     [ValidatePattern('^$|^[a-f0-9]{64}$')][string]$ExpectedManifestSha256,
     [string]$BinaryApprovalFile,
     [ValidatePattern('^$|^[a-f0-9]{64}$')][string]$BinaryApprovalSha256,
+    [string]$HistoricalFile,
+    [ValidatePattern('^$|^[a-f0-9]{64}$')][string]$HistoricalSha256,
     [string]$SevenZip = 'C:\Program Files\7-Zip\7z.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -39,6 +41,9 @@ if ($BinaryApprovalFile -or $BinaryApprovalSha256) {
         throw 'Binary approval requires a file and independent SHA-256 for Plan or Snapshot.'
     }
 }
+if ($HistoricalFile -or $HistoricalSha256) {
+    if ($Action -notin @('Plan','Snapshot') -or -not $HistoricalFile -or -not $HistoricalSha256) { throw 'Historical coverage requires an independently pinned policy for Plan or Snapshot.' }
+}
 $node = (Get-Command node.exe -ErrorAction Stop).Source
 $arguments = @(
     (Join-Path $PSScriptRoot 'backup.mjs'), $Action.ToLowerInvariant(),
@@ -54,5 +59,6 @@ if ($RestoreDestination) { $arguments += @('--restore-destination', [IO.Path]::G
 if ($ExpectedArchiveSha256) { $arguments += @('--expected-archive-sha256', $ExpectedArchiveSha256) }
 if ($PayloadRoot) { $arguments += @('--payload-root', [IO.Path]::GetFullPath($PayloadRoot), '--worktree-index', [string]$WorktreeIndex, '--expected-manifest-sha256', $ExpectedManifestSha256) }
 if ($BinaryApprovalFile) { $arguments += @('--binary-approval-file', [IO.Path]::GetFullPath($BinaryApprovalFile), '--binary-approval-sha256', $BinaryApprovalSha256) }
+if ($HistoricalFile) { $arguments += @('--historical-file', [IO.Path]::GetFullPath($HistoricalFile), '--historical-sha256', $HistoricalSha256) }
 & $node @arguments
 exit $LASTEXITCODE

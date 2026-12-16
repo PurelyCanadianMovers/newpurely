@@ -27,10 +27,10 @@ function git(cwd,args,input){
 }
 const gt=(cwd,args,input)=>git(cwd,args,input).toString('utf8').trim();
 const split0=b=>b.toString('utf8').split('\0').filter(Boolean);
-const excludedParts=new Set(['.git','node_modules','.wrangler','.cache','__pycache__','chrome-profiles','edge-profiles','browser-profiles','credentials','secrets','private-keys','backup-output']);
+const excludedParts=new Set(['cdp-profile','cdp-profiles','user data','.git','node_modules','.wrangler','.cache','__pycache__','chrome-profiles','edge-profiles','browser-profiles','credentials','secrets','private-keys','backup-output']);
 export function excluded(p){
   const parts=p.toLowerCase().split(/[\\/]/);
-  return parts.some(x=>excludedParts.has(x)||/^(?:chrome|edge|browser)-profile(?:-|$)/.test(x)||/^\.env(?:\.|$)/.test(x)||/\.(?:key|pfx|p12|kdbx|pem\.private|sqlite-wal|sqlite-shm)$/.test(x)||/^cookies(?:$|[-_](?:journal|wal|shm)$|\.(?:sqlite|db)(?:$|[-_]))/.test(x)||/(?:^|[-_.])(?:private-key|signing-private|credential-store|login-data|access-token|api-token)(?:$|[-_.])/.test(x));
+  return parts.some(x=>excludedParts.has(x)||/^(?:cdp|chromium|firefox|chrome|edge|browser)-profiles?(?:-|$)/.test(x)||/^(?:chrome|edge|browser)-profile(?:-|$)/.test(x)||/^\.env(?:\.|$)/.test(x)||/\.(?:key|pfx|p12|kdbx|pem\.private|sqlite-wal|sqlite-shm)$/.test(x)||/^cookies(?:$|[-_](?:journal|wal|shm)$|\.(?:sqlite|db)(?:$|[-_]))/.test(x)||/(?:^|[-_.])(?:private-key|signing-private|credential-store|login-data|access-token|api-token)(?:$|[-_.])/.test(x));
 }
 export function sensitiveBytes(b){
   const s=b.toString('latin1');
@@ -43,7 +43,7 @@ function walk(dir,visit,base=dir,onSkip=()=>{}){
   plainDir(dir);
   for(const e of fs.readdirSync(dir,{withFileTypes:true})){
     const p=path.join(dir,e.name),r=rel(base,p);
-    if(excluded(r)){onSkip(r);continue;}
+    if(excluded(r)){onSkip(r,p);continue;}
     if(e.isSymbolicLink())fail('Reparse point requires review');
     if(e.isDirectory())walk(p,visit,base,onSkip);
     else if(e.isFile())visit(p,r);
@@ -146,14 +146,52 @@ function binaryPolicy(file,expected){
   if(Object.keys(doc).some(k=>!['schema','sha256'].includes(k))||doc.schema!=='pcm-backup-binary-approvals/v1'||!Array.isArray(doc.sha256)||doc.sha256.some(h=>!/^[a-f0-9]{64}$/.test(h))||new Set(doc.sha256).size!==doc.sha256.length)fail('Invalid binary approval policy');
   return {file,hash:expected,hashes:doc.sha256};
 }
-function collect(repo,dep,mode,st,policy=null){
+
+
+export function verifyHistoricalReferences(entries,dep=null){
+  if(!Array.isArray(entries))fail('Invalid historical references');
+  const checked=new Map(),manifests=new Map(),proofs=new Map(),result=new Map();
+  function dependency(d){
+    if(!d||!path.isAbsolute(d.path??'')||!/^[a-f0-9]{64}$/.test(d.sha256??''))fail('Invalid historical dependency');
+    const key=d.path+'|'+d.sha256;
+    if(!checked.has(key)){plainFile(d.path);if(hashFile(d.path)!==d.sha256)fail('Historical dependency checksum mismatch');checked.set(key,true);}
+  }
+  for(const e of entries){
+    if(!safeRel(e.sourcePath)||excluded(e.sourcePath)||result.has(e.sourcePath)||!Number.isSafeInteger(e.bytes)||e.bytes<0||!/^[a-f0-9]{64}$/.test(e.sha256??'')||e.manifestEntry!=='deployment/'+e.sourcePath)fail('Invalid historical entry');
+    dependency(e.manifest);dependency(e.restoration);
+    if(!Array.isArray(e.volumes)||!e.volumes.length||!Array.isArray(e.dependencies)||!e.dependencies.length)fail('Historical recovery dependencies missing');
+    for(const d of [...e.volumes,...e.dependencies])dependency(d);
+    let proof=proofs.get(e.restoration.path);
+    if(!proof){proof=json(e.restoration.path);if(proof.schema!=='pcm-historical-restoration/v1'||proof.state!=='PRIOR_RESTORE_OWNER_ACCEPTED'||!proof.acceptanceEvidence)fail('Invalid historical restoration evidence');dependency(proof.acceptanceEvidence);proofs.set(e.restoration.path,proof);}
+    if(proof.manifestSha256!==e.manifest.sha256||JSON.stringify(proof.volumeSha256)!==JSON.stringify(e.volumes.map(d=>d.sha256)))fail('Historical restoration binding mismatch');
+    let index=manifests.get(e.manifest.path);
+    if(!index){index=new Map();for(const line of fs.readFileSync(e.manifest.path,'utf8').split(/\r?\n/)){
+      if(!line)continue;const r=JSON.parse(line);
+      if(index.has(r.path))fail('Duplicate historical manifest path');index.set(r.path,r);
+    }manifests.set(e.manifest.path,index);}
+    const record=index.get(e.manifestEntry);if(!record||record.bytes!==e.bytes||record.sha256!==e.sha256)fail('Historical manifest identity mismatch');
+    if(dep){const src=path.join(dep,...e.sourcePath.split('/'));plainFile(src);if(fs.statSync(src).size!==e.bytes||hashFile(src)!==e.sha256)fail('Historical source changed');}
+    result.set(e.sourcePath,e);
+  }
+  return result;
+}
+export function historicalCoverage(file,expected,dep){
+  if(!file&&!expected)return new Map();
+  if(!file||!/^[a-f0-9]{64}$/.test(expected??''))fail('Historical policy requires independent SHA-256');
+  plainFile(file);if(hashFile(file)!==expected)fail('Historical policy checksum mismatch');
+  const doc=json(file);
+  if(doc.schema!=='pcm-historical-coverage/v1'||!Array.isArray(doc.entries))fail('Invalid historical coverage policy');
+  return verifyHistoricalReferences(doc.entries,dep);
+}
+
+function collect(repo,dep,mode,st,policy=null,historical=new Map(),planning=false,historicalFile=null){
   const selection=json(path.join(dep,'current-selection.json'));
   for(const k of ['baseline','acceptance']){
     if(!selection[k]?.path||!inside(dep,selection[k].path)||hashFile(selection[k].path)!==selection[k].sha256)fail('Baseline selection binding failed');
   }
   const baseline=json(selection.baseline.path),pkg=baseline.package?.root;
   if(!pkg||!inside(dep,pkg))fail('Selected package path outside deployment root');plainDir(pkg);
-  const allowed=new Set(policy?.hashes??[]),items=new Map(),skipped=[];
+  const allowed=new Set(policy?.hashes??[]),items=new Map(),skipped=[],unresolved=[],historicalUsed=[],excludedCounts={files:0,bytes:0,links:0,byCategory:{}};
   const add=(src,dest,allow=false)=>{
     if(!safeRel(dest)||excluded(dest))fail('Unsafe backup path');
     if(items.has(dest)){if(items.get(dest)!==src)fail('Duplicate backup path');return;}
@@ -167,6 +205,7 @@ function collect(repo,dep,mode,st,policy=null){
   }
   for(const p of [path.join(dep,'current-selection.json'),selection.baseline.path,selection.acceptance.path])add(p,'deployment/'+rel(dep,p));
   if(policy)add(policy.file,'policy/binary-approvals.json');
+  if(historicalFile)add(historicalFile,'policy/historical-coverage.json');
   for(const w of st.worktrees)for(const f of w.working)if(!f.deleted)add(path.join(w.root,...f.path.split('/')),'worktrees/'+w.index+'/'+f.path);
   if(mode==='pilot'){
     const run=path.dirname(path.dirname(pkg));
@@ -183,13 +222,33 @@ function collect(repo,dep,mode,st,policy=null){
       add(p,'deployment/'+rel(dep,p));
     }
   }else if(mode==='full'){
-    walk(dep,(src)=>{const key='deployment/'+rel(dep,src);if(!items.has(key))add(src,key);},dep,()=>skipped.push('excluded-entry'));
+    walk(dep,(src,r)=>{const key='deployment/'+r;if(historical.has(r)&&!items.has(key)){historicalUsed.push(r);return;}if(!items.has(key))add(src,key);},dep,(r,p)=>{
+      skipped.push(r);
+      const parts=r.toLowerCase().split(/[\\/]/);
+      const browser=parts.some(x=>/^(?:cdp|chromium|firefox|chrome|edge|browser)-profiles?(?:-|$)/.test(x)||x==='user data');
+      const reproducible=parts.some(x=>['node_modules','.cache','__pycache__'].includes(x));
+      const category=browser?'browser-profile':reproducible?'dependency-cache':parts.includes('.git')?'git-metadata':'other-excluded';
+      function count(q){const st=fs.lstatSync(q);
+        if(st.isSymbolicLink()){excludedCounts.links++;return;}
+        if(st.isDirectory()){for(const e of fs.readdirSync(q))count(path.join(q,e));return;}
+        if(!st.isFile()){excludedCounts.links++;return;}
+        const v=excludedCounts.byCategory[category]??={files:0,bytes:0};
+        v.files++;v.bytes+=st.size;excludedCounts.files++;excludedCounts.bytes+=st.size;
+      }count(p);
+    });
   }else fail('Mode must be pilot or full');
   const records=[];
   for(const [dest,src] of [...items].sort(([a],[b])=>a.localeCompare(b))){
-    const fp=checkedSource(src,allowed);records.push({path:dest,src,...fp});
+    let fp;
+    if(planning){
+      const st=plainFile(src),b=fs.readFileSync(src),h=sha(b);
+      const binary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
+      if(sensitiveBytes(b)||(binary&&!allowed.has(h))){unresolved.push({bytes:st.size,sha256:h,extension:(path.extname(dest).toLowerCase().match(/^\.[a-z0-9]{1,12}$/)?.[0]??'(none)'),reason:sensitiveBytes(b)?'sensitive-screen':'unclassified-binary'});continue;}
+      fp={bytes:st.size,sha256:h};
+    }else fp=checkedSource(src,allowed);
+    records.push({path:dest,src,...fp});
   }
-  return {records,allowed,packageEntries:baseline.file_hashes.length,skipped};
+  return {records,allowed,packageEntries:baseline.file_hashes.length,skipped,unresolved,historicalUsed,excludedCounts};
 }
 function manifestHash(m){return sha(JSON.stringify(m));}
 function readManifest(snapshot){const m=json(path.join(snapshot,'payload','manifest.json'));if(m.schema!=='pcm-backup/v1'||!Array.isArray(m.files)||!['full','incremental'].includes(m.kind))fail('Invalid snapshot manifest');return m;}
@@ -204,12 +263,13 @@ function chain(snapshot,seen=new Set(),allowPrepared=false){
   }
   return result;
 }
-export function snapshot({repo,dep,dest,mode='full',previous,binaryApprovalFile,binaryApprovalSha256}){
+export function snapshot({repo,dep,dest,mode='full',previous,binaryApprovalFile,binaryApprovalSha256,historicalFile,historicalSha256}){
   const started=Date.now();
   repo=path.resolve(repo);dep=path.resolve(dep);dest=path.resolve(dest);assertDestination(dest,repo,dep);
   const before={...state(repo,dep),deploymentRoot:dep};screenHistory(repo,before.worktrees);
   const policy=binaryPolicy(binaryApprovalFile,binaryApprovalSha256);
-  const collected=collect(repo,dep,mode,before,policy);
+  const historical=historicalCoverage(historicalFile,historicalSha256,dep);
+  const collected=collect(repo,dep,mode,before,policy,historical,false,historicalFile);
   const parent=previous?chain(previous):null;if(parent&&parent[0].m.scope!==mode)fail('Incremental scope mismatch');
   const prior=new Map(parent?.[0].m.files.map(f=>[f.path,f])??[]);
   fs.mkdirSync(dest);const payload=path.join(dest,'payload'),scratch=path.join(dest,'work');fs.mkdirSync(payload);fs.mkdirSync(scratch);
@@ -241,12 +301,12 @@ export function snapshot({repo,dep,dest,mode='full',previous,binaryApprovalFile,
     }
     files.push(entry);
   }
-  const after={...state(repo,dep),deploymentRoot:dep},again=collect(repo,dep,mode,after,binaryPolicy(binaryApprovalFile,binaryApprovalSha256));
+  const after={...state(repo,dep),deploymentRoot:dep},again=collect(repo,dep,mode,after,binaryPolicy(binaryApprovalFile,binaryApprovalSha256),historicalCoverage(historicalFile,historicalSha256,dep),false,historicalFile);
   const sig=a=>sha(JSON.stringify(a.map(({path,bytes,sha256})=>({path,bytes,sha256}))));
   if(manifestHash(before)!==manifestHash(after)||sig(collected.records)!==sig(again.records)){
     writeJson(path.join(dest,'snapshot-status.json'),{state:'INCOMPLETE',reason:'Source or operation state changed during capture'});fail('Snapshot changed during capture');
   }
-  const coverage={scope:mode,skippedEntries:collected.skipped.length,reasons:[...new Set(collected.skipped)],binaryPolicySha256:policy?.hash??null};
+  const coverage={scope:mode,skippedEntries:collected.skipped.length,reasons:[...new Set(collected.skipped)],binaryPolicySha256:policy?.hash??null,historicalPolicySha256:historicalSha256??null,historicalReferences:collected.historicalUsed.map(p=>historical.get(p))};
   const m={schema:'pcm-backup/v1',scope:mode,kind:parent?'incremental':'full',createdAtUtc:new Date().toISOString(),parentManifestSha256:parent?manifestHash(parent[0].m):null,coverage,files};
   writeJson(path.join(payload,'manifest.json'),m);
   const status={state:'LOCAL_PREPARED',manifestSha256:manifestHash(m),parentRoot:previous?path.resolve(previous):null,files:files.length,storedFiles:stored,logicalBytes:files.reduce((n,f)=>n+f.bytes,0),storedBytes:files.filter(f=>f.stored).reduce((n,f)=>n+f.bytes,0),sourceStateSha256:manifestHash(before),elapsedSeconds:(Date.now()-started)/1000,offDevice:'PENDING'};
@@ -254,6 +314,11 @@ export function snapshot({repo,dep,dest,mode='full',previous,binaryApprovalFile,
 }
 export function verifyLocal(snapshot,allowPrepared=false){
   const c=chain(snapshot,new Set(),allowPrepared),effective=new Map();
+  for(const item of c){
+    verifyHistoricalReferences(item.m.coverage?.historicalReferences??[]);
+    const pin=item.m.coverage?.historicalPolicySha256;
+    if((item.m.coverage?.historicalReferences?.length&&!pin)||(pin&&!item.m.files.some(f=>f.path==='policy/historical-coverage.json'&&f.sha256===pin)))fail('Historical policy binding missing');
+  }
   for(const item of c){
     verifyPayload(path.join(item.snapshot,'payload'),item.m,{incremental:item.m.kind==='incremental'});
     for(const f of item.m.files){
@@ -428,6 +493,9 @@ export async function verifyRestored(dest,baseDir,expectedManifestSha256){
   const m=json(path.join(dest,'manifest.json'));
   if(manifestHash(m)!==expectedManifestSha256||m.schema!=='pcm-backup/v1'||m.kind!=='full'||!Array.isArray(m.files))fail('Restored manifest mismatch');
   verifyRestoredInventory(dest,m);
+  const refs=m.coverage?.historicalReferences??[];verifyHistoricalReferences(refs);
+  const pin=m.coverage?.historicalPolicySha256;
+  if((refs.length&&!pin)||(pin&&(!m.files.some(f=>f.path==='policy/historical-coverage.json'&&f.sha256===pin)||hashFile(path.join(dest,'files','policy','historical-coverage.json'))!==pin)))fail('Restored historical policy binding missing');
   const suffix=crypto.randomUUID(),scratch=path.join(baseDir,'restore-check-'+suffix+'.git');
   const bundle=path.join(dest,'files','git','history.bundle');git(baseDir,['clone','--mirror',bundle,scratch]);git(scratch,['fsck','--full','--no-reflogs']);
   const state=json(path.join(dest,'files','git','worktree-state.json'));
@@ -457,7 +525,7 @@ export async function verifyRestored(dest,baseDir,expectedManifestSha256){
   for(const f of b.file_hashes){if(!safeRel(f.path))fail('Invalid package path');const p=path.join(pkg,...f.path.split('/'));plainFile(p);if(fs.statSync(p).size!==f.bytes||hashFile(p)!==f.sha256)fail('Restored package mismatch');}
   const checkout=path.join(baseDir,'restored-source-'+suffix);git(baseDir,['clone','--no-local','--branch','main',scratch,checkout]);
   const authority=await verifyProductionRouteOwnership(checkout);if(authority.snapshot.routes.length!==64)fail('Restored ownership mappings mismatch');
-  return {files:m.files.length,packageEntries:b.file_hashes.length,gitRefs:state.refs.length,worktreeCommits:state.worktrees.length,workingState,authenticatedMappings:authority.snapshot.routes.length,restoredSource:checkout};
+  return {files:m.files.length,packageEntries:b.file_hashes.length,gitRefs:state.refs.length,worktreeCommits:state.worktrees.length,workingState,authenticatedMappings:authority.snapshot.routes.length,historicalReferencesVerified:refs.length,restoredSource:checkout};
 }
 // Reconstruct supported Git index and changed working files in a new checkout.
 export function restoreGitWorkingState({payloadRoot,worktreeIndex,destination,repo,dep,expectedManifestSha256}){
@@ -542,14 +610,14 @@ export async function restoreArchive(snapshot,exe,{repo,dep,archiveDirectory,enc
     elapsedSeconds:(Date.now()-started)/1000,offDevice:'PENDING',downloadedCopy:'NOT_VERIFIED'};
   const statusPath=path.join(snapshot,'restoration-status.json');writeJson(fs.existsSync(statusPath)?path.join(snapshot,'restoration-status-'+crypto.randomUUID()+'.json'):statusPath,result);return result;
 }
-export function plan({repo,dep,mode,binaryApprovalFile,binaryApprovalSha256}){
-  const st=state(repo,dep),c=collect(repo,dep,mode,st,binaryPolicy(binaryApprovalFile,binaryApprovalSha256));
-  return {state:'PLAN_ONLY',scope:mode,files:c.records.length,logicalBytes:c.records.reduce((n,f)=>n+f.bytes,0),worktrees:st.worktrees.length,refs:st.refs.length,packageEntries:c.packageEntries,operationStateSha256:st.operationSha256,offDevice:'PENDING'};
+export function plan({repo,dep,mode,binaryApprovalFile,binaryApprovalSha256,historicalFile,historicalSha256}){
+  const st=state(repo,dep),h=historicalCoverage(historicalFile,historicalSha256,dep),c=collect(repo,dep,mode,st,binaryPolicy(binaryApprovalFile,binaryApprovalSha256),h,true,historicalFile);
+  return {state:c.unresolved.length?'PLAN_BLOCKED':'PLAN_ONLY',scope:mode,unresolvedFiles:c.unresolved.length,unresolvedBytes:c.unresolved.reduce((n,f)=>n+f.bytes,0),historicallyCovered:c.historicalUsed.length,excludedEntries:c.skipped.length,excludedFiles:c.excludedCounts.files,excludedBytes:c.excludedCounts.bytes,excludedLinks:c.excludedCounts.links,excludedByCategory:c.excludedCounts.byCategory,unresolvedUniqueHashes:new Set(c.unresolved.map(f=>f.sha256)).size,unresolvedByExtension:c.unresolved.reduce((a,f)=>(a[f.extension]=(a[f.extension]??0)+1,a),{}),unresolvedByReason:c.unresolved.reduce((a,f)=>(a[f.reason]=(a[f.reason]??0)+1,a),{}),files:c.records.length,logicalBytes:c.records.reduce((n,f)=>n+f.bytes,0),worktrees:st.worktrees.length,refs:st.refs.length,packageEntries:c.packageEntries,operationStateSha256:st.operationSha256,offDevice:'PENDING'};
 }
 function args(a){const o={};for(let i=0;i<a.length;i+=2){if(!a[i]?.startsWith('--')||!a[i+1]||o[a[i]])fail('Invalid arguments');o[a[i]]=a[i+1];}return o;}
 async function main(){
   const [action,...rest]=process.argv.slice(2),a=args(rest);
-  const opts={repo:a['--repo'],dep:a['--deployment'],dest:a['--destination'],mode:a['--mode']??'pilot',previous:a['--previous'],binaryApprovalFile:a['--binary-approval-file'],binaryApprovalSha256:a['--binary-approval-sha256']};
+  const opts={repo:a['--repo'],dep:a['--deployment'],dest:a['--destination'],mode:a['--mode']??'pilot',previous:a['--previous'],binaryApprovalFile:a['--binary-approval-file'],binaryApprovalSha256:a['--binary-approval-sha256'],historicalFile:a['--historical-file'],historicalSha256:a['--historical-sha256']};
   const exe=a['--7zip']??'C:\\Program Files\\7-Zip\\7z.exe';const encryption={encryptedDestination:a['--encrypted-destination'],repo:opts.repo,dep:opts.dep};let result;
   if(action==='plan')result=plan(opts);
   else if(action==='snapshot')result=snapshot(opts);
