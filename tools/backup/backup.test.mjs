@@ -189,7 +189,7 @@ test('restore modes reject conflicts, missing and mismatched independent hashes'
 test('full scope includes unclassified root records and requires independently approved binaries',()=>{
   const f=fixture();f.put(path.join(f.dep,'legacy-record.json'),'{"legacy":true}');
   const binary=Buffer.from([0,1,2,3]),file=path.join(f.dep,'evidence','sample.bin');f.put(file,binary);
-  assert.throws(()=>plan({...f,mode:'full'}),/Unclassified binary/);
+  assert.equal(plan({...f,mode:'full'}).state,'PLAN_BLOCKED');
   const policy=f.dest('approvals.json');f.put(policy,JSON.stringify({schema:'pcm-backup-binary-approvals/v1',sha256:[sha(binary)]}));
   const opts={...f,mode:'full',binaryApprovalFile:policy,binaryApprovalSha256:sha(fs.readFileSync(policy))};
   assert.equal(plan(opts).state,'PLAN_ONLY');
@@ -238,4 +238,63 @@ test('rejects excluded historical paths even after their removal',()=>{
   assert.throws(()=>snapshot({...f,dest:f.dest('blocked'),mode:'pilot'}),/Excluded historical Git path/);
   assert.equal(fs.existsSync(f.dest('blocked')),false);
   assert.equal(excluded('server/_core/cookies.ts'),false);
+});
+
+import {historicalCoverage} from './backup.mjs';
+test('browser profiles are excluded at every depth',()=>{
+  for(const p of ['runs/x/cdp-profile/Default/Cookies','x/CDP-Profile/Local State','x/User Data/Default/Login Data'])assert.equal(excluded(p),true);
+});
+test('historical references require pinned evidence, exact source and all dependencies',()=>{
+  const f=fixture(),sourcePath='old/asset.js',body=Buffer.from('synthetic historical bytes');
+  f.put(path.join(f.dep,...sourcePath.split('/')),body);
+  const dep=(name,bytes)=>{const p=f.dest(name);f.put(p,bytes);return {path:p,sha256:sha(fs.readFileSync(p))};};
+  const manifest=dep('manifest.jsonl',JSON.stringify({path:'deployment/'+sourcePath,bytes:body.length,sha256:sha(body)})+'\n');
+  const volume=dep('volume.7z','synthetic volume'),dependency=dep('instructions.txt','synthetic recovery instructions');
+  const restoration=dep('restore.json',JSON.stringify({schema:'pcm-historical-restoration/v1',state:'PRIOR_RESTORE_OWNER_ACCEPTED',manifestSha256:manifest.sha256,volumeSha256:[volume.sha256],acceptanceEvidence:dependency}));
+  const entry={sourcePath,bytes:body.length,sha256:sha(body),manifest,manifestEntry:'deployment/'+sourcePath,restoration,volumes:[volume],dependencies:[dependency]};
+  function policy(e){const p=f.dest('policy.json');fs.writeFileSync(p,JSON.stringify({schema:'pcm-historical-coverage/v1',entries:[e]}));return [p,sha(fs.readFileSync(p)),f.dep];}
+  assert.equal(historicalCoverage(...policy(entry)).size,1);
+  assert.throws(()=>historicalCoverage(...policy({...entry,volumes:[]})),/dependencies/);
+  const args=policy(entry);fs.writeFileSync(volume.path,'changed');assert.throws(()=>historicalCoverage(...args),/checksum/);
+  fs.writeFileSync(volume.path,'synthetic volume');
+  fs.writeFileSync(path.join(f.dep,...sourcePath.split('/')),'changed');assert.throws(()=>historicalCoverage(...policy(entry)),/source changed/);
+});
+test('full plan reports unclassified files without capturing or reading profile contents',()=>{
+  const f=fixture();f.put(path.join(f.dep,'old','cdp-profile','Default','Cookies'),Buffer.from([0,1]));
+  f.put(path.join(f.dep,'unknown.bin'),Buffer.from([0,2,3]));
+  const result=plan({...f,mode:'full'});assert.equal(result.state,'PLAN_BLOCKED');assert.ok(result.unresolvedFiles>=1);assert.ok(result.excludedEntries>=1);
+});
+
+test('historical proof must bind accepted restoration, manifest and every volume',()=>{
+  const f=fixture(),body=Buffer.from('fixture historical bytes'),sourcePath='old/file.js';
+  f.put(path.join(f.dep,'old','file.js'),body);
+  const make=(n,b)=>{const p=f.dest(n);f.put(p,b);return {path:p,sha256:sha(fs.readFileSync(p))};};
+  const manifest=make('manifest.jsonl',JSON.stringify({path:'deployment/'+sourcePath,bytes:body.length,sha256:sha(body)})+'\n');
+  const volume=make('volume.7z','fixture'),evidence=make('acceptance.txt','fixture acceptance');
+  const proof=make('proof.json',JSON.stringify({schema:'pcm-historical-restoration/v1',state:'PRIOR_RESTORE_OWNER_ACCEPTED',manifestSha256:manifest.sha256,volumeSha256:[volume.sha256],acceptanceEvidence:evidence}));
+  const entry={sourcePath,bytes:body.length,sha256:sha(body),manifest,manifestEntry:'deployment/'+sourcePath,restoration:proof,volumes:[volume],dependencies:[evidence]};
+  const p=make('policy.json',JSON.stringify({schema:'pcm-historical-coverage/v1',entries:[entry]}));
+  assert.equal(historicalCoverage(p.path,p.sha256,f.dep).size,1);
+  fs.writeFileSync(volume.path,'changed');assert.throws(()=>historicalCoverage(p.path,p.sha256,f.dep),/checksum mismatch/);
+  fs.writeFileSync(volume.path,'fixture');
+  const bad=make('bad-proof.json',JSON.stringify({schema:'pcm-historical-restoration/v1',state:'PRIOR_RESTORE_OWNER_ACCEPTED',manifestSha256:manifest.sha256,volumeSha256:[],acceptanceEvidence:evidence}));
+  const q=make('bad-policy.json',JSON.stringify({schema:'pcm-historical-coverage/v1',entries:[{...entry,restoration:bad}]}));
+  assert.throws(()=>historicalCoverage(q.path,q.sha256,f.dep),/binding mismatch/);
+});
+
+test('full snapshots retain the historical policy and reject missing recovery dependencies',()=>{
+  const f=fixture(),sourcePath='old/retained.bin',body=Buffer.from([0,17,42]);
+  f.put(path.join(f.dep,'old','retained.bin'),body);
+  const make=(name,b)=>{const p=f.dest(name);f.put(p,b);return {path:p,sha256:sha(fs.readFileSync(p))};};
+  const manifest=make('historical.jsonl',JSON.stringify({path:'deployment/'+sourcePath,bytes:body.length,sha256:sha(body)})+'\n');
+  const volume=make('volume.7z','synthetic volume'),evidence=make('evidence.txt','synthetic acceptance');
+  const restoration=make('proof.json',JSON.stringify({schema:'pcm-historical-restoration/v1',state:'PRIOR_RESTORE_OWNER_ACCEPTED',manifestSha256:manifest.sha256,volumeSha256:[volume.sha256],acceptanceEvidence:evidence}));
+  const entry={sourcePath,bytes:body.length,sha256:sha(body),manifest,manifestEntry:'deployment/'+sourcePath,restoration,volumes:[volume],dependencies:[evidence]};
+  const policy=make('policy.json',JSON.stringify({schema:'pcm-historical-coverage/v1',entries:[entry]}));
+  const dest=f.dest('full-history');snapshot({...f,dest,mode:'full',historicalFile:policy.path,historicalSha256:policy.sha256});
+  const m=verifyLocal(dest).manifest;
+  assert.equal(m.coverage.historicalReferences.length,1);
+  assert.ok(m.files.some(x=>x.path==='policy/historical-coverage.json'&&x.sha256===policy.sha256));
+  assert.ok(!m.files.some(x=>x.path==='deployment/'+sourcePath));
+  fs.writeFileSync(volume.path,'changed');assert.throws(()=>verifyLocal(dest),/checksum mismatch/);
 });
