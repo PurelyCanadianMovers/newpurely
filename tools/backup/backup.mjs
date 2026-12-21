@@ -50,10 +50,64 @@ function walk(dir,visit,base=dir,onSkip=()=>{}){
     else fail('Special file requires review');
   }
 }
-function checkedSource(p,allowedBinaryHashes=new Set()){
+
+// Only deployment run JSON gets strict decoded inspection. Original bytes remain authoritative.
+export function inspectBackupContent(b, logicalPath=''){
+  if(sensitiveBytes(b))return 'sensitive';
+  const legacyBinary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
+  if(!legacyBinary||!safeRel(logicalPath)||!/^deployment\/runs\/.+\.json$/i.test(logicalPath)){
+    return legacyBinary?'binary':'text';
+  }
+  if(b.includes(0))return 'binary';
+  try{
+    const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
+    const value=JSON.parse(text);
+    if(!value||typeof value!=='object'||Array.isArray(value))return 'binary';
+    // JSON.parse accepts duplicate keys. Reject them before interpreting the parsed object.
+    const stack=[];
+    const tokens=/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]]/g;
+    for(const match of text.matchAll(tokens)){
+      const token=match[0];
+      if(token==='{'){stack.push(new Set());}
+      else if(token==='['){stack.push(null);}
+      else if(token==='}'||token===']'){stack.pop();}
+      else{
+        let end=match.index+token.length;
+        while(end<text.length&&/\s/.test(text[end]))end++;
+        if(text[end]===':'){
+          const keys=stack.at(-1),key=JSON.parse(token);
+          if(!(keys instanceof Set)||keys.has(key))return 'binary';
+          keys.add(key);
+        }
+      }
+      if(stack.length>128)return 'binary';
+    }
+    const pending=[value];
+    while(pending.length){
+      const item=pending.pop();
+      if(typeof item==='string'){
+        if(Buffer.from(item,'utf8').toString('utf8')!==item)return 'binary';
+        if(sensitiveBytes(Buffer.from(item,'utf8')))return 'sensitive';
+      }else if(item&&typeof item==='object'){
+        for(const [key,val] of Object.entries(item)){
+          if(Buffer.from(key,'utf8').toString('utf8')!==key)return 'binary';
+          if(sensitiveBytes(Buffer.from(key,'utf8')))return 'sensitive';
+          const normalized=key.toLowerCase().replace(/[_-]/g,'');
+          if(/^(?:password|passphrase|secret|token|credential|credentials|clientsecret|privatekey|signingprivatekey|apikey|apitoken|accesstoken|refreshtoken|sessiontoken|bearertoken|authorization|cloudflareapitoken|cfapitoken|resendapikey)$/.test(normalized)
+             &&val!==null&&val!==''&&val!==false)return 'sensitive';
+          pending.push(val);
+        }
+      }
+    }
+    return 'text';
+  }catch{return 'binary';}
+}
+
+function checkedSource(p,allowedBinaryHashes=new Set(),logicalPath=''){
   const st=plainFile(p),b=fs.readFileSync(p),h=sha(b);
-  if(sensitiveBytes(b))fail('Sensitive-content finding; backup stopped for owner review');
-  const binary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
+  const classification=inspectBackupContent(b,logicalPath);
+  if(classification==='sensitive')fail('Sensitive-content finding; backup stopped for owner review');
+  const binary=classification==='binary';
   if(binary&&!allowedBinaryHashes.has(h))fail('Unclassified binary requires owner review');
   return {bytes:st.size,sha256:h};
 }
@@ -242,10 +296,10 @@ function collect(repo,dep,mode,st,policy=null,historical=new Map(),planning=fals
     let fp;
     if(planning){
       const st=plainFile(src),b=fs.readFileSync(src),h=sha(b);
-      const binary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
-      if(sensitiveBytes(b)||(binary&&!allowed.has(h))){unresolved.push({bytes:st.size,sha256:h,extension:(path.extname(dest).toLowerCase().match(/^\.[a-z0-9]{1,12}$/)?.[0]??'(none)'),reason:sensitiveBytes(b)?'sensitive-screen':'unclassified-binary'});continue;}
+      const classification=inspectBackupContent(b,dest);
+      if(classification==='sensitive'||(classification==='binary'&&!allowed.has(h))){unresolved.push({bytes:st.size,sha256:h,extension:(path.extname(dest).toLowerCase().match(/^\.[a-z0-9]{1,12}$/)?.[0]??'(none)'),reason:classification==='sensitive'?'sensitive-screen':'unclassified-binary'});continue;}
       fp={bytes:st.size,sha256:h};
-    }else fp=checkedSource(src,allowed);
+    }else fp=checkedSource(src,allowed,dest);
     records.push({path:dest,src,...fp});
   }
   return {records,allowed,packageEntries:baseline.file_hashes.length,skipped,unresolved,historicalUsed,excludedCounts};

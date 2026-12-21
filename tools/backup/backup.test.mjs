@@ -298,3 +298,55 @@ test('full snapshots retain the historical policy and reject missing recovery de
   assert.ok(!m.files.some(x=>x.path==='deployment/'+sourcePath));
   fs.writeFileSync(volume.path,'changed');assert.throws(()=>verifyLocal(dest),/checksum mismatch/);
 });
+
+
+import {inspectBackupContent} from './backup.mjs';
+test('run JSON classification strictly decodes and screens original and decoded content',()=>{
+  const logical='deployment/runs/example/release/preflight.json';
+  const good=Buffer.from(JSON.stringify({message:'\uFFFD',nested:{items:['ordinary']}}));
+  assert.equal(inspectBackupContent(good,logical),'text');
+  assert.equal(inspectBackupContent(good,'deployment/evidence/preflight.json'),'binary');
+  assert.equal(inspectBackupContent(good,'deployment/runs/../preflight.json'),'binary');
+  for(const b of [
+    Buffer.concat([Buffer.from('{"x":"'),Buffer.from([0xff]),Buffer.from('"}')]),
+    Buffer.from('{"x":"\uFFFD"'),
+    Buffer.concat([good,Buffer.from([0])]),
+    Buffer.from([0x89,0x50,0x4e,0x47,0,0xff]),
+    Buffer.from('["\uFFFD"]'),
+    Buffer.from('{"x":"\uFFFD","x":"duplicate"}'),
+    Buffer.from('{"x":"\uFFFD","\\u0078":"duplicate"}')
+  ])assert.equal(inspectBackupContent(b,logical),'binary');
+  const token=['ghp_','A'.repeat(36)].join('');
+  const escaped=token.split('').map(c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')).join('');
+  assert.equal(inspectBackupContent(Buffer.from(JSON.stringify({message:token})),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","nested":{"items":["'+escaped+'"]}}'),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","nested":{"pass\\u0077ord":"synthetic"}}'),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","nested":{"'+escaped+'":"value"}}'),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","password":"synthetic"}'),logical),'sensitive');
+});
+
+test('planning and incremental snapshots preserve exact validated run JSON bytes and existing policy',()=>{
+  const f=fixture(),logical=path.join(f.dep,'runs','example','release','preflight.json');
+  const bytes=Buffer.from(JSON.stringify({message:'\uFFFD',nested:{value:'unchanged'}})+'\n');
+  f.put(logical,bytes);
+  const policy=f.dest('binary-policy.json');
+  f.put(policy,JSON.stringify({schema:'pcm-backup-binary-approvals/v1',sha256:[]}));
+  const pin=sha(fs.readFileSync(policy));
+  const opts={...f,mode:'full',binaryApprovalFile:policy,binaryApprovalSha256:pin};
+  assert.equal(plan(opts).state,'PLAN_ONLY');
+  const first=f.dest('full'),next=f.dest('delta');
+  snapshot({...opts,dest:first});
+  const saved=verifyLocal(first).files.find(x=>x.path==='deployment/runs/example/release/preflight.json');
+  assert.equal(saved.sha256,sha(bytes));assert.deepEqual(fs.readFileSync(saved.source),bytes);
+  f.put(logical,Buffer.from(JSON.stringify({message:'\uFFFD',nested:{value:'updated'}})+'\n'));
+  snapshot({...opts,dest:next,previous:first});
+  const v=verifyLocal(next);
+  assert.equal(v.manifest.parentManifestSha256,JSON.parse(fs.readFileSync(path.join(first,'snapshot-status.json'))).manifestSha256);
+  assert.equal(v.manifest.coverage.binaryPolicySha256,pin);
+  assert.equal(sha(fs.readFileSync(policy)),pin);
+  f.put(logical,'{"note":"\uFFFD","nested":{"password":"synthetic"}}');
+  assert.equal(plan(opts).state,'PLAN_BLOCKED');
+  const blocked=f.dest('blocked');
+  assert.throws(()=>snapshot({...opts,dest:blocked}),/Sensitive-content/);
+  assert.equal(fs.existsSync(blocked),false);
+});
