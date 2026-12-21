@@ -298,3 +298,142 @@ test('full snapshots retain the historical policy and reject missing recovery de
   assert.ok(!m.files.some(x=>x.path==='deployment/'+sourcePath));
   fs.writeFileSync(volume.path,'changed');assert.throws(()=>verifyLocal(dest),/checksum mismatch/);
 });
+
+
+import {inspectBackupContent} from './backup.mjs';
+test('run JSON classification strictly decodes and screens original and decoded content',()=>{
+  const logical='deployment/runs/example/release/preflight.json';
+  const good=Buffer.from(JSON.stringify({message:'\uFFFD',nested:{items:['ordinary']}}));
+  assert.equal(inspectBackupContent(good,logical),'text');
+  assert.equal(inspectBackupContent(good,'deployment/evidence/preflight.json'),'binary');
+  assert.equal(inspectBackupContent(good,'deployment/runs/../preflight.json'),'binary');
+  for(const b of [
+    Buffer.concat([Buffer.from('{"x":"'),Buffer.from([0xff]),Buffer.from('"}')]),
+    Buffer.from('{"x":"\uFFFD"'),
+    Buffer.concat([good,Buffer.from([0])]),
+    Buffer.from([0x89,0x50,0x4e,0x47,0,0xff]),
+    Buffer.from('["\uFFFD"]'),
+    Buffer.from('{"x":"\uFFFD","x":"duplicate"}'),
+    Buffer.from('{"x":"\uFFFD","\\u0078":"duplicate"}')
+  ])assert.equal(inspectBackupContent(b,logical),'binary');
+  const token=['ghp_','A'.repeat(36)].join('');
+  const escaped=token.split('').map(c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')).join('');
+  assert.equal(inspectBackupContent(Buffer.from(JSON.stringify({message:token})),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","nested":{"items":["'+escaped+'"]}}'),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","nested":{"pass\\u0077ord":"synthetic"}}'),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","nested":{"'+escaped+'":"value"}}'),logical),'sensitive');
+  assert.equal(inspectBackupContent(Buffer.from('{"note":"\uFFFD","password":"synthetic"}'),logical),'sensitive');
+});
+
+test('planning and incremental snapshots preserve exact validated run JSON bytes and existing policy',()=>{
+  const f=fixture(),logical=path.join(f.dep,'runs','example','release','preflight.json');
+  const bytes=Buffer.from(JSON.stringify({message:'\uFFFD',nested:{value:'unchanged'}})+'\n');
+  f.put(logical,bytes);
+  const policy=f.dest('binary-policy.json');
+  f.put(policy,JSON.stringify({schema:'pcm-backup-binary-approvals/v1',sha256:[]}));
+  const pin=sha(fs.readFileSync(policy));
+  const opts={...f,mode:'full',binaryApprovalFile:policy,binaryApprovalSha256:pin};
+  assert.equal(plan(opts).state,'PLAN_ONLY');
+  const first=f.dest('full'),next=f.dest('delta');
+  snapshot({...opts,dest:first});
+  const saved=verifyLocal(first).files.find(x=>x.path==='deployment/runs/example/release/preflight.json');
+  assert.equal(saved.sha256,sha(bytes));assert.deepEqual(fs.readFileSync(saved.source),bytes);
+  f.put(logical,Buffer.from(JSON.stringify({message:'\uFFFD',nested:{value:'updated'}})+'\n'));
+  snapshot({...opts,dest:next,previous:first});
+  const v=verifyLocal(next);
+  assert.equal(v.manifest.parentManifestSha256,JSON.parse(fs.readFileSync(path.join(first,'snapshot-status.json'))).manifestSha256);
+  assert.equal(v.manifest.coverage.binaryPolicySha256,pin);
+  assert.equal(sha(fs.readFileSync(policy)),pin);
+  f.put(logical,'{"note":"\uFFFD","nested":{"password":"synthetic"}}');
+  assert.equal(plan(opts).state,'PLAN_BLOCKED');
+  const blocked=f.dest('blocked');
+  assert.throws(()=>snapshot({...opts,dest:blocked}),/Sensitive-content/);
+  assert.equal(fs.existsSync(blocked),false);
+});
+
+// Recovery fixtures use the public 64-route evidence and disposable Ed25519 keys.
+// No owner private key is accessed.
+import {verifyCapturedOwnership} from './backup.mjs';
+import {canonicalJson,ownershipMappingSha256} from '../deployment-preflight/route-ownership-authority.mjs';
+const ownershipPaths=[
+  'tools/deployment-preflight/route-ownership-authority.json',
+  'tools/deployment-preflight/route-ownership-authority.sig',
+  'tools/deployment-preflight/route-ownership-owner-public-key.pem',
+  'tools/deployment-preflight/route-ownership-provenance.json',
+  'tools/deployment-preflight/route-ownership-snapshot.json',
+  'tools/route-page-ownership.mjs'
+];
+function ownershipFixture(t,count=64){
+  const f=fixture(),source=fileURLToPath(new URL('../../',import.meta.url));
+  t.after(()=>fs.rmSync(f.base,{recursive:true,force:true}));
+  for(const p of ownershipPaths)f.put(path.join(f.repo,p),fs.readFileSync(path.join(source,p)));
+  let keyPin;
+  const at=i=>path.join(f.repo,ownershipPaths[i]);
+  if(count!==64){
+    const {privateKey,publicKey}=crypto.generateKeyPairSync('ed25519');
+    const pem=publicKey.export({format:'pem',type:'spki'});
+    keyPin=sha(publicKey.export({format:'der',type:'spki'}));
+    fs.writeFileSync(at(2),pem);
+    const snapshot=JSON.parse(fs.readFileSync(at(4)));
+    while(snapshot.routes.length<count)snapshot.routes.push({...snapshot.routes[0],path:'/synthetic-'+snapshot.routes.length+'/'});
+    const snapshotBytes=Buffer.from(canonicalJson(snapshot)+'\n');
+    fs.writeFileSync(at(4),snapshotBytes);
+    const authority=JSON.parse(fs.readFileSync(at(0)));
+    authority.routeCount=count;authority.snapshotSha256=sha(snapshotBytes);authority.mappingSha256=ownershipMappingSha256(snapshot);
+    const payload=Buffer.from(canonicalJson(authority)+'\n');
+    fs.writeFileSync(at(0),payload);fs.writeFileSync(at(1),crypto.sign(null,payload,privateKey));
+  }
+  const commit=()=>{
+    fixtureGit(f.repo,['add','--',...ownershipPaths]);
+    fixtureGit(f.repo,['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','commit','-m','ownership fixture']);
+    return fixtureGit(f.repo,['rev-parse','HEAD']).trim();
+  };
+  const revision=commit();
+  return {...f,at,commit,revision,options:keyPin?{trustedOwnerKeySha256:keyPin}:undefined};
+}
+
+test('recovery authenticates existing and larger signed ownership sets',async t=>{
+  for(const count of [64,67,70]){
+    const f=ownershipFixture(t,count);
+    const result=await verifyCapturedOwnership(f.repo,f.revision,f.options);
+    assert.equal(result.snapshot.routes.length,count);
+  }
+});
+
+test('recovery rejects unbound revisions, keys, signatures and missing evidence',async t=>{
+  const f=ownershipFixture(t,67);
+  await assert.rejects(verifyCapturedOwnership(f.repo,'0'.repeat(40),f.options),/revision mismatch/);
+  await assert.rejects(verifyCapturedOwnership(f.repo,f.revision,{trustedOwnerKeySha256:'0'.repeat(64)}),/key fingerprint/);
+  fs.writeFileSync(f.at(1),Buffer.alloc(64));
+  await assert.rejects(verifyCapturedOwnership(f.repo,f.revision,f.options),/Git binding mismatch/);
+  const changed=f.commit();
+  await assert.rejects(verifyCapturedOwnership(f.repo,changed,f.options),/signature/);
+  fs.unlinkSync(f.at(3));
+  await assert.rejects(verifyCapturedOwnership(f.repo,changed,f.options));
+});
+
+test('recovery rejects signed mapping, provenance and registry substitutions',async t=>{
+  for(const [index,pattern] of [[4,/snapshot fingerprint/],[3,/provenance capsule fingerprint/],[5,/registry blob|source disagree/]]){
+    const f=ownershipFixture(t,70);
+    fs.appendFileSync(f.at(index),'\n');
+    const changed=f.commit();
+    await assert.rejects(verifyCapturedOwnership(f.repo,changed,f.options),pattern);
+  }
+});
+
+test('recovery rejects a valid signed authority substituted outside its captured Git revision',async t=>{
+  const a=ownershipFixture(t,67),b=ownershipFixture(t,70);
+  for(const i of [0,1,2,4])fs.copyFileSync(b.at(i),a.at(i));
+  await assert.rejects(verifyCapturedOwnership(a.repo,a.revision,a.options),/Git binding mismatch/);
+});
+
+import {verifyRestored} from './backup.mjs';
+test('full restoration authenticates the captured main and rejects an altered manifest',async t=>{
+  const f=ownershipFixture(t,64),dest=f.dest('ownership-full');
+  const status=snapshot({...f,dest,mode:'full'});
+  const payload=path.join(dest,'payload');
+  await assert.rejects(verifyRestored(payload,f.base,'0'.repeat(64)),/manifest mismatch/);
+  const result=await verifyRestored(payload,f.base,status.manifestSha256);
+  assert.equal(result.authenticatedMappings,64);
+  assert.equal(fixtureGit(result.restoredSource,['rev-parse','HEAD']).trim(),f.revision);
+});

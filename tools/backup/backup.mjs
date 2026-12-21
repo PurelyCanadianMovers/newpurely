@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {spawn,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {verifyProductionRouteOwnership} from '../deployment-preflight/route-ownership-authority.mjs';
+import {PINNED_OWNER_PUBLIC_KEY_DER_SHA256,verifyRouteOwnershipAuthority} from '../deployment-preflight/route-ownership-authority.mjs';
 
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const fail=m=>{throw Error(m);};
@@ -50,10 +50,64 @@ function walk(dir,visit,base=dir,onSkip=()=>{}){
     else fail('Special file requires review');
   }
 }
-function checkedSource(p,allowedBinaryHashes=new Set()){
+
+// Only deployment run JSON gets strict decoded inspection. Original bytes remain authoritative.
+export function inspectBackupContent(b, logicalPath=''){
+  if(sensitiveBytes(b))return 'sensitive';
+  const legacyBinary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
+  if(!legacyBinary||!safeRel(logicalPath)||!/^deployment\/runs\/.+\.json$/i.test(logicalPath)){
+    return legacyBinary?'binary':'text';
+  }
+  if(b.includes(0))return 'binary';
+  try{
+    const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
+    const value=JSON.parse(text);
+    if(!value||typeof value!=='object'||Array.isArray(value))return 'binary';
+    // JSON.parse accepts duplicate keys. Reject them before interpreting the parsed object.
+    const stack=[];
+    const tokens=/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]]/g;
+    for(const match of text.matchAll(tokens)){
+      const token=match[0];
+      if(token==='{'){stack.push(new Set());}
+      else if(token==='['){stack.push(null);}
+      else if(token==='}'||token===']'){stack.pop();}
+      else{
+        let end=match.index+token.length;
+        while(end<text.length&&/\s/.test(text[end]))end++;
+        if(text[end]===':'){
+          const keys=stack.at(-1),key=JSON.parse(token);
+          if(!(keys instanceof Set)||keys.has(key))return 'binary';
+          keys.add(key);
+        }
+      }
+      if(stack.length>128)return 'binary';
+    }
+    const pending=[value];
+    while(pending.length){
+      const item=pending.pop();
+      if(typeof item==='string'){
+        if(Buffer.from(item,'utf8').toString('utf8')!==item)return 'binary';
+        if(sensitiveBytes(Buffer.from(item,'utf8')))return 'sensitive';
+      }else if(item&&typeof item==='object'){
+        for(const [key,val] of Object.entries(item)){
+          if(Buffer.from(key,'utf8').toString('utf8')!==key)return 'binary';
+          if(sensitiveBytes(Buffer.from(key,'utf8')))return 'sensitive';
+          const normalized=key.toLowerCase().replace(/[_-]/g,'');
+          if(/^(?:password|passphrase|secret|token|credential|credentials|clientsecret|privatekey|signingprivatekey|apikey|apitoken|accesstoken|refreshtoken|sessiontoken|bearertoken|authorization|cloudflareapitoken|cfapitoken|resendapikey)$/.test(normalized)
+             &&val!==null&&val!==''&&val!==false)return 'sensitive';
+          pending.push(val);
+        }
+      }
+    }
+    return 'text';
+  }catch{return 'binary';}
+}
+
+function checkedSource(p,allowedBinaryHashes=new Set(),logicalPath=''){
   const st=plainFile(p),b=fs.readFileSync(p),h=sha(b);
-  if(sensitiveBytes(b))fail('Sensitive-content finding; backup stopped for owner review');
-  const binary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
+  const classification=inspectBackupContent(b,logicalPath);
+  if(classification==='sensitive')fail('Sensitive-content finding; backup stopped for owner review');
+  const binary=classification==='binary';
   if(binary&&!allowedBinaryHashes.has(h))fail('Unclassified binary requires owner review');
   return {bytes:st.size,sha256:h};
 }
@@ -242,10 +296,10 @@ function collect(repo,dep,mode,st,policy=null,historical=new Map(),planning=fals
     let fp;
     if(planning){
       const st=plainFile(src),b=fs.readFileSync(src),h=sha(b);
-      const binary=b.includes(0)||b.toString('utf8').includes('\uFFFD');
-      if(sensitiveBytes(b)||(binary&&!allowed.has(h))){unresolved.push({bytes:st.size,sha256:h,extension:(path.extname(dest).toLowerCase().match(/^\.[a-z0-9]{1,12}$/)?.[0]??'(none)'),reason:sensitiveBytes(b)?'sensitive-screen':'unclassified-binary'});continue;}
+      const classification=inspectBackupContent(b,dest);
+      if(classification==='sensitive'||(classification==='binary'&&!allowed.has(h))){unresolved.push({bytes:st.size,sha256:h,extension:(path.extname(dest).toLowerCase().match(/^\.[a-z0-9]{1,12}$/)?.[0]??'(none)'),reason:classification==='sensitive'?'sensitive-screen':'unclassified-binary'});continue;}
       fp={bytes:st.size,sha256:h};
-    }else fp=checkedSource(src,allowed);
+    }else fp=checkedSource(src,allowed,dest);
     records.push({path:dest,src,...fp});
   }
   return {records,allowed,packageEntries:baseline.file_hashes.length,skipped,unresolved,historicalUsed,excludedCounts};
@@ -489,6 +543,38 @@ export function verifyRestoredInventory(dest,m){
   }
   inspect(dest);
 }
+// Recovery uses the trusted tool's owner-key pin. The signed payload determines
+// the mapping count; production's separate fixed-payload pin remains unchanged.
+export async function verifyCapturedOwnership(checkout,commit,{trustedOwnerKeySha256=PINNED_OWNER_PUBLIC_KEY_DER_SHA256}={}){
+  if(!/^[a-f0-9]{40}$/.test(commit??'')||!/^[a-f0-9]{64}$/.test(trustedOwnerKeySha256??''))fail('Invalid recovery ownership binding');
+  if(gt(checkout,['rev-parse','HEAD'])!==commit)fail('Recovered ownership revision mismatch');
+  const paths=[
+    'tools/deployment-preflight/route-ownership-authority.json',
+    'tools/deployment-preflight/route-ownership-authority.sig',
+    'tools/deployment-preflight/route-ownership-owner-public-key.pem',
+    'tools/deployment-preflight/route-ownership-provenance.json',
+    'tools/deployment-preflight/route-ownership-snapshot.json',
+    'tools/route-page-ownership.mjs'
+  ];
+  for(const p of paths){
+    const file=path.join(checkout,...p.split('/'));plainFile(file);
+    if(!fs.readFileSync(file).equals(git(checkout,['cat-file','blob',commit+':'+p])))fail('Recovered ownership Git binding mismatch');
+  }
+  const base=path.join(checkout,'tools','deployment-preflight');
+  const pem=fs.readFileSync(path.join(base,'route-ownership-owner-public-key.pem'),'utf8');
+  let key;
+  try{key=crypto.createPublicKey(pem);}catch{fail('Invalid recovery ownership public key');}
+  if(key.asymmetricKeyType!=='ed25519'||sha(key.export({format:'der',type:'spki'}))!==trustedOwnerKeySha256)fail('Recovery ownership key fingerprint mismatch');
+  const payload=fs.readFileSync(path.join(base,'route-ownership-authority.json'));
+  const signature=fs.readFileSync(path.join(base,'route-ownership-authority.sig'));
+  if(signature.length!==64||!crypto.verify(null,payload,key,signature))fail('Invalid recovery ownership signature');
+  // The payload hash is trusted only after verification with the pinned owner key.
+  // The existing verifier also checks canonical encoding, provenance and signed mappings.
+  const authority=await verifyRouteOwnershipAuthority({root:checkout,trustedPublicKeyPem:pem,
+    trustedPublicKeyDerSha256:trustedOwnerKeySha256,trustedAuthorityPayloadSha256:sha(payload)});
+  return authority;
+}
+
 export async function verifyRestored(dest,baseDir,expectedManifestSha256){
   const m=json(path.join(dest,'manifest.json'));
   if(manifestHash(m)!==expectedManifestSha256||m.schema!=='pcm-backup/v1'||m.kind!=='full'||!Array.isArray(m.files))fail('Restored manifest mismatch');
@@ -524,7 +610,9 @@ export async function verifyRestored(dest,baseDir,expectedManifestSha256){
   const b=json(bp),pkg=mapOriginal(b.package.root);
   for(const f of b.file_hashes){if(!safeRel(f.path))fail('Invalid package path');const p=path.join(pkg,...f.path.split('/'));plainFile(p);if(fs.statSync(p).size!==f.bytes||hashFile(p)!==f.sha256)fail('Restored package mismatch');}
   const checkout=path.join(baseDir,'restored-source-'+suffix);git(baseDir,['clone','--no-local','--branch','main',scratch,checkout]);
-  const authority=await verifyProductionRouteOwnership(checkout);if(authority.snapshot.routes.length!==64)fail('Restored ownership mappings mismatch');
+  const mainRefs=state.refs.filter(ref=>ref.startsWith('refs/heads/main\t'));
+  const mainCommit=mainRefs.length===1?mainRefs[0].split('\t')[1]:null;
+  const authority=await verifyCapturedOwnership(checkout,mainCommit);
   return {files:m.files.length,packageEntries:b.file_hashes.length,gitRefs:state.refs.length,worktreeCommits:state.worktrees.length,workingState,authenticatedMappings:authority.snapshot.routes.length,historicalReferencesVerified:refs.length,restoredSource:checkout};
 }
 // Reconstruct supported Git index and changed working files in a new checkout.
