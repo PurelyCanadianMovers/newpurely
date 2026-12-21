@@ -350,3 +350,90 @@ test('planning and incremental snapshots preserve exact validated run JSON bytes
   assert.throws(()=>snapshot({...opts,dest:blocked}),/Sensitive-content/);
   assert.equal(fs.existsSync(blocked),false);
 });
+
+// Recovery fixtures use the public 64-route evidence and disposable Ed25519 keys.
+// No owner private key is accessed.
+import {verifyCapturedOwnership} from './backup.mjs';
+import {canonicalJson,ownershipMappingSha256} from '../deployment-preflight/route-ownership-authority.mjs';
+const ownershipPaths=[
+  'tools/deployment-preflight/route-ownership-authority.json',
+  'tools/deployment-preflight/route-ownership-authority.sig',
+  'tools/deployment-preflight/route-ownership-owner-public-key.pem',
+  'tools/deployment-preflight/route-ownership-provenance.json',
+  'tools/deployment-preflight/route-ownership-snapshot.json',
+  'tools/route-page-ownership.mjs'
+];
+function ownershipFixture(t,count=64){
+  const f=fixture(),source=fileURLToPath(new URL('../../',import.meta.url));
+  t.after(()=>fs.rmSync(f.base,{recursive:true,force:true}));
+  for(const p of ownershipPaths)f.put(path.join(f.repo,p),fs.readFileSync(path.join(source,p)));
+  let keyPin;
+  const at=i=>path.join(f.repo,ownershipPaths[i]);
+  if(count!==64){
+    const {privateKey,publicKey}=crypto.generateKeyPairSync('ed25519');
+    const pem=publicKey.export({format:'pem',type:'spki'});
+    keyPin=sha(publicKey.export({format:'der',type:'spki'}));
+    fs.writeFileSync(at(2),pem);
+    const snapshot=JSON.parse(fs.readFileSync(at(4)));
+    while(snapshot.routes.length<count)snapshot.routes.push({...snapshot.routes[0],path:'/synthetic-'+snapshot.routes.length+'/'});
+    const snapshotBytes=Buffer.from(canonicalJson(snapshot)+'\n');
+    fs.writeFileSync(at(4),snapshotBytes);
+    const authority=JSON.parse(fs.readFileSync(at(0)));
+    authority.routeCount=count;authority.snapshotSha256=sha(snapshotBytes);authority.mappingSha256=ownershipMappingSha256(snapshot);
+    const payload=Buffer.from(canonicalJson(authority)+'\n');
+    fs.writeFileSync(at(0),payload);fs.writeFileSync(at(1),crypto.sign(null,payload,privateKey));
+  }
+  const commit=()=>{
+    fixtureGit(f.repo,['add','--',...ownershipPaths]);
+    fixtureGit(f.repo,['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','commit','-m','ownership fixture']);
+    return fixtureGit(f.repo,['rev-parse','HEAD']).trim();
+  };
+  const revision=commit();
+  return {...f,at,commit,revision,options:keyPin?{trustedOwnerKeySha256:keyPin}:undefined};
+}
+
+test('recovery authenticates existing and larger signed ownership sets',async t=>{
+  for(const count of [64,67,70]){
+    const f=ownershipFixture(t,count);
+    const result=await verifyCapturedOwnership(f.repo,f.revision,f.options);
+    assert.equal(result.snapshot.routes.length,count);
+  }
+});
+
+test('recovery rejects unbound revisions, keys, signatures and missing evidence',async t=>{
+  const f=ownershipFixture(t,67);
+  await assert.rejects(verifyCapturedOwnership(f.repo,'0'.repeat(40),f.options),/revision mismatch/);
+  await assert.rejects(verifyCapturedOwnership(f.repo,f.revision,{trustedOwnerKeySha256:'0'.repeat(64)}),/key fingerprint/);
+  fs.writeFileSync(f.at(1),Buffer.alloc(64));
+  await assert.rejects(verifyCapturedOwnership(f.repo,f.revision,f.options),/Git binding mismatch/);
+  const changed=f.commit();
+  await assert.rejects(verifyCapturedOwnership(f.repo,changed,f.options),/signature/);
+  fs.unlinkSync(f.at(3));
+  await assert.rejects(verifyCapturedOwnership(f.repo,changed,f.options));
+});
+
+test('recovery rejects signed mapping, provenance and registry substitutions',async t=>{
+  for(const [index,pattern] of [[4,/snapshot fingerprint/],[3,/provenance capsule fingerprint/],[5,/registry blob|source disagree/]]){
+    const f=ownershipFixture(t,70);
+    fs.appendFileSync(f.at(index),'\n');
+    const changed=f.commit();
+    await assert.rejects(verifyCapturedOwnership(f.repo,changed,f.options),pattern);
+  }
+});
+
+test('recovery rejects a valid signed authority substituted outside its captured Git revision',async t=>{
+  const a=ownershipFixture(t,67),b=ownershipFixture(t,70);
+  for(const i of [0,1,2,4])fs.copyFileSync(b.at(i),a.at(i));
+  await assert.rejects(verifyCapturedOwnership(a.repo,a.revision,a.options),/Git binding mismatch/);
+});
+
+import {verifyRestored} from './backup.mjs';
+test('full restoration authenticates the captured main and rejects an altered manifest',async t=>{
+  const f=ownershipFixture(t,64),dest=f.dest('ownership-full');
+  const status=snapshot({...f,dest,mode:'full'});
+  const payload=path.join(dest,'payload');
+  await assert.rejects(verifyRestored(payload,f.base,'0'.repeat(64)),/manifest mismatch/);
+  const result=await verifyRestored(payload,f.base,status.manifestSha256);
+  assert.equal(result.authenticatedMappings,64);
+  assert.equal(fixtureGit(result.restoredSource,['rev-parse','HEAD']).trim(),f.revision);
+});
