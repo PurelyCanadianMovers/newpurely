@@ -52,6 +52,7 @@ test("renders approved route facts, SEO, form, FAQ and structured data from inde
   assert.match(html, /fresh start in Quebec/);
   assert.match(html, /national agent-network support to coordinate your long-distance move/);
   assert.match(html, /business\. Your move is coordinated/);
+  assert.ok(html.includes("Ask your building manager about loading-dock hours and elevator booking windows before confirming delivery."));
   assert.match(html, /Understand Quebec Sales Taxes/);
   assert.match(html, /QST\) of 9\.975%/);
   assert.match(html, /Société de l'assurance automobile du Québec/);
